@@ -629,6 +629,7 @@
       if (!(o.leads || []).length) leads.appendChild(h('p', { class: 'lede', style: 'padding:10px 0', text: 'No call-back or booking requests yet.' }));
       wrap([h('p', { class: 'eyebrow', text: 'Admin' }), h('h2', { text: o.members + ' members · ' + (o.paid || 0) + ' paid · ' + o.bank + ' questions' }),
         h('p', { class: 'lede', html: 'Missions are edited in wp-admin → Pages → <b>Missions</b>.' }),
+        h('div', { class: 'spg-sec' }, [h('h3', { text: 'Website leads (' + (o.visitors_n || 0) + ')' }), visitorsBox(o.visitors || [], o.visitors_n || 0)]),
         h('div', { class: 'spg-sec' }, [h('h3', { text: 'Call-back & 1:1 requests' }), leads]),
         h('div', { class: 'spg-sec' }, [h('h3', { text: 'Paid members' }), membersBox(o.plans || {})]),
         h('div', { class: 'spg-sec' }, [h('h3', { text: 'The Rise Circle (Gold) price' }), goldBox((o.prices || {}).gold)]),
@@ -637,6 +638,28 @@
         h('div', { class: 'spg-sec' }, [h('h3', { text: 'Mission reflections' }), refl])]);
     }).catch(failed);
     function act(id, action) { api('admin/request', { id: id, action: action }).then(viewAdmin).catch(function (e) { alert(e.message); }); }
+  }
+  /* visitors who filled the popup on any page: newest 50 here, all of them as a CSV */
+  function visitorsBox(list, total) {
+    var box = h('div', { class: 'spg-list' });
+    list.forEach(function (v) {
+      var wa = 'https://wa.me/' + String(v.phone || '').replace(/\D/g, '');
+      box.appendChild(h('div', { class: 'spg-li' }, [h('div', null, [
+        h('p', null, [h('b', { text: v.name }), ' · ' + v.city + (v.visits > 1 ? ' · came back ' + v.visits + '×' : '')]),
+        h('p', { class: 'w', text: v.phone + ' · ' + v.email }),
+        h('p', { class: 'w', text: (v.page || '/') + (v.source ? ' · from ' + v.source : '') + ' · ' + when(v.at) })]),
+        h('a', { class: 'spg-btn ghost', href: wa, target: '_blank', rel: 'noopener', style: 'min-height:36px;padding:0 12px', text: 'WhatsApp' })]));
+    });
+    if (!list.length) box.appendChild(h('p', { class: 'lede', style: 'padding:10px 0', text: 'No website leads yet. The form opens for visitors after 25 seconds or half-way down a page.' }));
+    var dl = h('button', { class: 'spg-btn', type: 'button', style: 'min-height:38px;padding:0 14px;margin-top:10px', text: 'Download all ' + total + ' as CSV', onclick: function () {
+      dl.disabled = true;
+      api('admin/visitors').then(function (r) {
+        var url = URL.createObjectURL(new Blob(['\uFEFF' + r.csv], { type: 'text/csv;charset=utf-8' }));
+        var a = h('a', { href: url, download: 'shashipallava-leads-' + new Date().toISOString().slice(0, 10) + '.csv' });
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); dl.disabled = false;
+      }).catch(function (e) { alert(e.message); dl.disabled = false; });
+    } });
+    return h('div', null, [box, dl]);
   }
   /* The Rise Circle follows the price of 10g of 24K gold: change it here and the Member Space shows it */
   function goldBox(now) {

@@ -35,6 +35,11 @@ function get_transient( $k ) { return isset( $GLOBALS['tr'][ $k ] ) ? $GLOBALS['
 function set_transient( $k, $v ) { $GLOBALS['tr'][ $k ] = $v; }
 class WP_Error { public $c; public $m; function __construct( $c, $m ) { $this->c = $c; $this->m = $m; } }
 class Req { public $p; function __construct( $p ) { $this->p = $p; } function get_param( $k ) { return isset( $this->p[ $k ] ) ? $this->p[ $k ] : null; } }
+if ( ! function_exists( 'sanitize_email' ) ) { function sanitize_email( $e ) { return trim( (string) $e ); } }
+if ( ! function_exists( 'is_email' ) ) { function is_email( $e ) { return (bool) filter_var( $e, FILTER_VALIDATE_EMAIL ); } }
+if ( ! function_exists( 'esc_url_raw' ) ) { function esc_url_raw( $u ) { return (string) $u; } }
+if ( ! function_exists( 'home_url' ) ) { function home_url( $p = '' ) { return 'https://shashipallava.com' . $p; } }
+if ( ! function_exists( 'wp_mail' ) ) { function wp_mail( $to, $s, $b, $h = array() ) { $GLOBALS['mails'][] = array( $to, $s ); return true; } }
 $code = file_get_contents( __DIR__ . '/sp-game.php' );
 eval( '?>' . $code );
 
@@ -107,4 +112,16 @@ $r = call( '/mission', array( 'id' => $m['weeks'][0]['id'], 'reflection' => 'I s
 ok( 'member completes mission 1 and is paid', is_array( $r ) && $r['awarded'] === $m['weeks'][0]['points'] && $r['points'] === $before + $r['awarded'] );
 ok( 'same mission twice refused', call( '/mission', array( 'id' => $m['weeks'][0]['id'], 'reflection' => 'Again, trying for points twice.' ) ) instanceof WP_Error );
 ok( 'me says member with plan Gold', sp_g_me()['member'] && 'The Rise Circle (Gold)' === sp_g_me()['plan'] );
+// website visitor leads
+$GLOBALS['mails'] = array();
+$v = array( 'name' => 'Asha', 'city' => 'Ludhiana', 'cc' => '91', 'phone' => '98140 12345', 'email' => 'asha@example.com', 'consent' => 1, 'page' => '/blog/x/' );
+ok( 'lead without city refused', call( '/lead', array_merge( $v, array( 'city' => '' ) ) ) instanceof WP_Error );
+ok( 'lead without consent refused', call( '/lead', array_merge( $v, array( 'consent' => 0 ) ) ) instanceof WP_Error );
+ok( 'lead with a bad email refused', call( '/lead', array_merge( $v, array( 'email' => 'asha@' ) ) ) instanceof WP_Error );
+$r = call( '/lead', $v );
+ok( 'lead saved', is_array( $r ) && 1 === count( $GLOBALS['opts']['sp_g_visitors'] ) && '+91 9814012345' === $GLOBALS['opts']['sp_g_visitors'][0]['phone'] );
+ok( 'lead mails Shashi and the visitor', 2 === count( $GLOBALS['mails'] ) );
+$r2 = call( '/lead', array_merge( $v, array( 'city' => 'Chandigarh' ) ) );
+ok( 'same person again updates the row', 1 === count( $GLOBALS['opts']['sp_g_visitors'] ) && 2 === $GLOBALS['opts']['sp_g_visitors'][0]['visits'] && 'Chandigarh' === $GLOBALS['opts']['sp_g_visitors'][0]['city'] && $r2['id'] === $r['id'] );
+ok( 'no second round of emails for a repeat', 2 === count( $GLOBALS['mails'] ) );
 echo empty( $GLOBALS['fail'] ) ? "ALL PASS\n" : "SOME FAILED\n";

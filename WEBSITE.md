@@ -717,6 +717,28 @@ certificates, automation). The Phase 1 audit is
   (`p=none`) are all published. `POST /sp/v1/admin/mailtest {to}` sends a
   sample sign-in email.
 
+## 7i. Website visitor leads (2 Dec 2026)
+
+Owner: "koi bhi site par visit kare to uska lead ban jaye - name, city,
+WhatsApp, email". A browser cannot hand over a visitor's identity, so every
+page offers a form in return for the **free webinar invite**.
+
+- **Popup**: snippet **SP Lead** (id 8, `website/seo/sp-lead.php`, published by
+  `push_seo.py`). Opens once per visit after 25 s, half-way down the page, or on
+  a desktop exit - whichever first. Never for signed-in members or on
+  `/policy/`. *Not now* rests it 3 days; a sent form stops it for good on that
+  browser (localStorage `sp-lead` + cookie `sp_lead`). Any button can call
+  `window.SPLead.open()`. Required consent tick (WhatsApp + email contact).
+- **Backend**: `POST /sp/v1/lead` (SP Game) - name, city, cc+phone, email all
+  required; honeypot; 5 per hour per IP. One row per person in option
+  `sp_g_visitors` (a repeat with the same phone or email updates the row and
+  counts the visit). New leads email Shashi and send the visitor a branded
+  welcome with the webinar link. Admin `dry` skips the emails.
+- **Admin**: Play & Grow -> Admin -> *Website leads (n)* - newest 50 with a
+  WhatsApp button, and **Download all as CSV** (`GET /sp/v1/admin/visitors`;
+  formula-safe cells, phone without its plus sign for Excel).
+- Policy page says what the form collects (updated 2 Dec 2026).
+
 ## 8. Sharing
 
 There were **no Open Graph tags at all**, which is why WhatsApp showed no

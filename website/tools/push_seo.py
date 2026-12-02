@@ -23,6 +23,7 @@ SEO = pathlib.Path(__file__).resolve().parent.parent / "seo"
 SNIPPETS = [
     ("sp-seo.php", "SP SEO", "Entity schema and /llms.txt."),
     ("sp-lang.php", "SP Lang", "English / Hindi switch on every page."),
+    ("sp-lead.php", "SP Lead", "Website visitor lead form (name, city, WhatsApp, email)."),
 ]
 
 

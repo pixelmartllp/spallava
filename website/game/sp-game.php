@@ -825,6 +825,8 @@ add_action( 'rest_api_init', function () {
 			'requests'    => array_slice( get_option( 'sp_g_requests', array() ), 0, 100 ),
 			'reflections' => array_slice( get_option( 'sp_g_reflections', array() ), 0, 60 ),
 			'leads'       => array_slice( get_option( 'sp_g_leads', array() ), 0, 100 ),
+			'visitors'    => array_slice( get_option( 'sp_g_visitors', array() ), 0, 50 ),
+			'visitors_n'  => count( get_option( 'sp_g_visitors', array() ) ),
 			'mail_err'    => get_option( 'sp_g_mail_err', null ),
 			// never the password: only who the site sends as, and whether the test mail went
 			'smtp'        => array_intersect_key( (array) get_option( 'sp_g_smtp', array() ), array_flip( array( 'host', 'port', 'secure', 'user', 'from', 'ok' ) ) ),
@@ -967,6 +969,97 @@ See you inside: " . home_url( '/member-space/' ) );
 		return array( 'ok' => (bool) $sent, 'error' => $err ? $err['msg'] : '' );
 	} ) );
 
+	/* Website visitors: the popup on every page asks name, city, WhatsApp and
+	   email in return for the free webinar invite. One row per person - a
+	   second visit with the same phone or email updates the row. */
+	register_rest_route( $ns, '/lead', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
+		if ( '' !== (string) $req->get_param( 'website' ) ) {
+			return sp_g_err( 'sp_spam', 'Please try again.' );
+		}
+		$name  = sanitize_text_field( (string) $req->get_param( 'name' ) );
+		$city  = sanitize_text_field( (string) $req->get_param( 'city' ) );
+		$email = sanitize_email( (string) $req->get_param( 'email' ) );
+		$phone = sp_g_phone( $req->get_param( 'cc' ), $req->get_param( 'phone' ) );
+		if ( strlen( $name ) < 2 ) {
+			return sp_g_err( 'sp_name', 'Please enter your name.' );
+		}
+		if ( strlen( $city ) < 2 ) {
+			return sp_g_err( 'sp_city', 'Please enter your city.' );
+		}
+		if ( is_wp_error( $phone ) ) {
+			return $phone;
+		}
+		if ( ! is_email( $email ) ) {
+			return sp_g_err( 'sp_email', 'Please enter a valid email address.' );
+		}
+		if ( ! $req->get_param( 'consent' ) ) {
+			return sp_g_err( 'sp_consent', 'Please tick the box so Shashi can send you the invite.' );
+		}
+		if ( ! sp_g_throttle( 'visit', 5, HOUR_IN_SECONDS ) ) {
+			return sp_g_err( 'sp_slow', 'Too many requests from here. Please try again later.', 429 );
+		}
+		$page = esc_url_raw( (string) $req->get_param( 'page' ) );
+		$src  = sanitize_text_field( (string) $req->get_param( 'source' ) );
+		$all  = get_option( 'sp_g_visitors', array() );
+		$seen = null;
+		foreach ( $all as $i => $v ) {
+			if ( $v['phone'] === $phone || strtolower( $v['email'] ) === strtolower( $email ) ) {
+				$seen = $i;
+				break;
+			}
+		}
+		$row = array(
+			'id' => null === $seen ? 'V-' . strtoupper( wp_generate_password( 6, false ) ) : $all[ $seen ]['id'],
+			'name' => substr( $name, 0, 80 ), 'city' => substr( $city, 0, 60 ), 'phone' => $phone, 'email' => $email,
+			'page' => substr( $page, 0, 200 ), 'source' => substr( $src, 0, 80 ), 'uid' => get_current_user_id(),
+			'visits' => null === $seen ? 1 : (int) $all[ $seen ]['visits'] + 1,
+			'first' => null === $seen ? time() : $all[ $seen ]['first'], 'at' => time(),
+		);
+		if ( null !== $seen ) {
+			array_splice( $all, $seen, 1 );
+		}
+		array_unshift( $all, $row );
+		update_option( 'sp_g_visitors', array_slice( $all, 0, 5000 ), false );
+		if ( null === $seen && ! ( sp_g_is_admin() && $req->get_param( 'dry' ) ) ) {
+			$wa = 'https://wa.me/' . preg_replace( '/\D/', '', $phone );
+			wp_mail( sp_g_conf()['notify'], 'New website lead: ' . $name . ', ' . $city,
+				implode( "\n", array( 'Someone asked for the free webinar invite on the website (' . $row['id'] . ').', '',
+					'Name: ' . $name, 'City: ' . $city, 'WhatsApp: ' . $phone . ' - ' . $wa, 'Email: ' . $email,
+					'Page: ' . ( $page ? $page : home_url( '/' ) ) . ( $src ? ' (' . $src . ')' : '' ), '',
+					'All leads: ' . home_url( '/#admin' ) ) ),
+				array( 'Content-Type: text/plain; charset=UTF-8', 'Reply-To: ' . $name . ' <' . $email . '>' ) );
+			sp_g_mail( $email, 'Your free webinar invite',
+				'Hi ' . $name . ",\n\nThank you for reaching out. I am glad you are here.\n\n"
+				. "My free live webinar is where most women begin - an hour to understand what is really going on inside, and what you can start changing this week.\n\n"
+				. 'Save your seat here: ' . home_url( '/#register' ) . "\n\n"
+				. "I will also send you the next date on WhatsApp. If you would like to talk before that, just reply to this email or message me: https://wa.me/919876732099\n\n"
+				. 'While you wait, the Member Space has free Brain Games and reflections: ' . home_url( '/member-space/' ) );
+		}
+		return array( 'ok' => true, 'id' => $row['id'] );
+	} ) );
+
+	/* every visitor lead as a spreadsheet */
+	register_rest_route( $ns, '/admin/visitors', array( 'methods' => 'GET', 'permission_callback' => $admin, 'callback' => function () {
+		$rows = array( array( 'ID', 'Name', 'City', 'WhatsApp', 'Email', 'Page', 'Source', 'Visits', 'First seen', 'Last seen' ) );
+		foreach ( get_option( 'sp_g_visitors', array() ) as $v ) {
+			// the number without its plus sign, which Excel would read as a formula
+			$rows[] = array( $v['id'], $v['name'], $v['city'], ltrim( $v['phone'], '+' ), $v['email'], $v['page'], $v['source'], $v['visits'],
+				wp_date( 'Y-m-d H:i', $v['first'] ), wp_date( 'Y-m-d H:i', $v['at'] ) );
+		}
+		$csv = '';
+		foreach ( $rows as $r ) {
+			$csv .= implode( ',', array_map( function ( $c ) {
+				$c = (string) $c;
+				// a cell starting with = + - @ would run as a formula in Excel
+				if ( preg_match( '/^[=+\-@]/', $c ) ) {
+					$c = "'" . $c;
+				}
+				return '"' . str_replace( '"', '""', $c ) . '"';
+			}, $r ) ) . "\r\n";
+		}
+		return array( 'csv' => $csv, 'count' => count( $rows ) - 1 );
+	} ) );
+
 	/* The Rise Circle (Gold) is priced at 10g of 24K gold, so its price moves */
 	register_rest_route( $ns, '/admin/price', array( 'methods' => 'POST', 'permission_callback' => $admin, 'callback' => function ( $req ) {
 		$price = (int) $req->get_param( 'gold' );
@@ -1021,7 +1114,7 @@ add_action( 'wp_footer', function () {
 
 /* a deleted member takes their reflections and requests with them */
 add_action( 'deleted_user', function ( $uid ) {
-	foreach ( array( 'sp_g_reflections', 'sp_g_requests', 'sp_g_leads' ) as $opt ) {
+	foreach ( array( 'sp_g_reflections', 'sp_g_requests', 'sp_g_leads', 'sp_g_visitors' ) as $opt ) {
 		$list = get_option( $opt, array() );
 		$keep = array_values( array_filter( $list, function ( $r ) use ( $uid ) {
 			return (int) $r['uid'] !== (int) $uid;
