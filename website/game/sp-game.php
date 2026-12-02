@@ -391,6 +391,27 @@ add_filter( 'allowed_http_origins', function ( $origins ) {
 	return $origins;
 } );
 
+/* The Member Space page (405) now sends everyone to the Member Portal
+   (owner, 2 Dec 2026). Old links carried ?tab=...; each lands on the
+   matching portal section. 302, so it can be undone by deleting this block;
+   an administrator can still open the old page with ?stay=1. */
+add_action( 'template_redirect', function () {
+	if ( ! is_page( 'member-space' ) ) {
+		return;
+	}
+	if ( isset( $_GET['stay'] ) && current_user_can( 'manage_options' ) ) {
+		return;
+	}
+	$map = array(
+		'pulse' => 'dashboard', 'brain' => 'learning', 'membership' => 'membership', 'levelup' => 'membership',
+		'feed' => 'community', 'sessions' => 'live', 'programs' => 'membership', 'wins' => 'rewards',
+		'ask' => 'help', 'challenges' => 'assignments', 'missions' => 'assignments',
+	);
+	$tab = isset( $_GET['tab'] ) ? sanitize_key( wp_unslash( $_GET['tab'] ) ) : '';
+	wp_redirect( 'https://members.shashipallava.com/' . ( isset( $map[ $tab ] ) ? '#/' . $map[ $tab ] : '' ), 302, 'Shashi Pallava' );
+	exit;
+} );
+
 /* COOKIE_DOMAIN became .shashipallava.com on 2 Dec 2026 so one sign-in covers
    the portal too. Cookies set before that were host-only, and WordPress only
    clears the domain ones on logout - so clear the old kind as well, or a

@@ -820,6 +820,12 @@ accounts and SP Game API - no second user database.
   credentials; admin-ajax (the nonce) allows it through `allowed_http_origins`.
   Verified with a throw-away member: a cookie set on the main domain opens the
   portal dashboard, and the portal's logout works.
+- **Member Space now redirects to the portal** (2 Dec 2026, owner's choice):
+  `/member-space/` -> 302 -> members.shashipallava.com, and `?tab=` maps to
+  the matching section (membership, brain -> learning, wins -> rewards, ...).
+  The block is `template_redirect` in SP Game; page 405 is untouched, and an
+  administrator can still see it with `?stay=1`. Every "Member Area" link on
+  the site keeps working through this redirect.
 - Admin dashboard (Play & Grow -> Admin) was rebuilt the same day: six live
   numbers and tabs.
 
