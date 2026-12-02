@@ -391,6 +391,22 @@ add_filter( 'allowed_http_origins', function ( $origins ) {
 	return $origins;
 } );
 
+/* COOKIE_DOMAIN became .shashipallava.com on 2 Dec 2026 so one sign-in covers
+   the portal too. Cookies set before that were host-only, and WordPress only
+   clears the domain ones on logout - so clear the old kind as well, or a
+   member could not log out until the old cookie expired. */
+add_action( 'clear_auth_cookie', function () {
+	if ( ! defined( 'COOKIE_DOMAIN' ) || ! COOKIE_DOMAIN || headers_sent() ) {
+		return;
+	}
+	$past = time() - YEAR_IN_SECONDS;
+	foreach ( array( AUTH_COOKIE, SECURE_AUTH_COOKIE, LOGGED_IN_COOKIE ) as $c ) {
+		foreach ( array_unique( array( COOKIEPATH, SITECOOKIEPATH, ADMIN_COOKIE_PATH, PLUGINS_COOKIE_PATH ) ) as $path ) {
+			setcookie( $c, ' ', $past, $path );
+		}
+	}
+} );
+
 /* ---- DPDP Act 2023: consent records ----
    Every form that collects personal data needs a clear, specific tick, and
    the website must be able to show later what the person agreed to, when,

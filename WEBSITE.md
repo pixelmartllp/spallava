@@ -808,12 +808,18 @@ accounts and SP Game API - no second user database.
   1:1 booking and call-back (`/contact`), account details. Courses, live
   classes, recordings and certificates **do not exist yet** - those pages say
   so (no demo data, as the brief requires).
-- **Subdomain switch-over, still to do**: the owner creates `members` in
-  hPanel (Domains -> Subdomains, SSL on); then copy the three files to its
-  folder, and set `COOKIE_DOMAIN` to `.shashipallava.com` in `wp-config.php`
-  so one login covers both (this logs everyone out once). `portal.js` already
-  switches to cross-origin calls off the main host, and SP Game adds the
-  origin to `allowed_http_origins` for the admin-ajax nonce.
+- **Live on https://members.shashipallava.com since 2 Dec 2026.** The owner
+  created the subdomain in hPanel; its folder is
+  `~/domains/shashipallava.com/public_html/members/` (inside the main site's
+  folder - hPanel's choice). Deploy: `scp website/portal/{index.html,portal.css,portal.js,.htaccess}`
+  there. The `.htaccess` sends `shashipallava.com/members/` and the old
+  preview `/portal/` to the subdomain.
+- **One sign-in for both**: `define( 'COOKIE_DOMAIN', '.shashipallava.com' )`
+  in `wp-config.php` (backup in `~/sp-backups/`). SP Game also clears the old
+  host-only cookies on logout. REST answers the members origin with
+  credentials; admin-ajax (the nonce) allows it through `allowed_http_origins`.
+  Verified with a throw-away member: a cookie set on the main domain opens the
+  portal dashboard, and the portal's logout works.
 - Admin dashboard (Play & Grow -> Admin) was rebuilt the same day: six live
   numbers and tabs.
 

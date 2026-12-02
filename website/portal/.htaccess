@@ -1,0 +1,6 @@
+# This folder is the Member Portal's home (members.shashipallava.com).
+# Reached through the main site (shashipallava.com/members/ or /portal/), send
+# people to the subdomain, so there is only one address.
+RewriteEngine On
+RewriteCond %{HTTP_HOST} ^(www\.)?shashipallava\.com$ [NC]
+RewriteRule ^(.*)$ https://members.shashipallava.com/$1 [R=301,L]
