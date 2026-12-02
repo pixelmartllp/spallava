@@ -1,0 +1,60 @@
+<!-- wp:post-content {"layout":{"type":"default"}} /-->
+<!-- wp:html -->
+<style>.sp .tabs{grid-template-columns:repeat(5,1fr)}.dnav a{white-space:nowrap}.dnav a.acct{border:1px solid var(--gold);color:var(--gold);border-radius:999px;padding:6px 12px}.dnav a.acct:hover{background:var(--gold);color:#0A0A0B}</style>
+<script>
+/* Home page menus. Everything for members lives in the Member Portal
+   (members.shashipallava.com, 2 Dec 2026), so the menus carry one Member Area
+   link and a Login button that both open it; the side menu drops Brain Game,
+   Membership, Missions, Dashboard, Wallet and Account.
+   No ampersands, pipes or angle brackets. */
+(function(){
+  var PORTAL = 'https://members.shashipallava.com/';
+  var loggedIn = document.body.classList.contains('logged-in');
+  function link(href, text, cls){
+    var a = document.createElement('a');
+    a.href = href;
+    a.textContent = text;
+    if (cls) { a.className = cls; }
+    return a;
+  }
+  function drop(nav, hrefs){
+    hrefs.forEach(function(h){
+      nav.querySelectorAll('a[href="' + h + '"]').forEach(function(a){ a.remove(); });
+    });
+  }
+  function swap(nav, side){
+    if (!nav) { return; }
+    var game = nav.querySelector('a[href="#play"]');
+    var mem = nav.querySelector('a[href="/membership/"]');
+    var area = link(PORTAL, 'Member Area');
+    if (game) { nav.replaceChild(area, game); }
+    if (mem) {
+      if (game) { mem.remove(); } else { nav.replaceChild(area, mem); }
+    }
+    if (side) { drop(nav, ['#missions', '#dashboard', '#wallet', '#account']); }
+    else { drop(nav, ['#account']); }
+  }
+  var top = document.querySelector('.dnav');
+  swap(top, false);
+  if (top) { top.appendChild(link(PORTAL, loggedIn ? 'My Account' : 'Login', 'acct')); }
+  swap(document.querySelector('aside.menu nav'), true);
+  var tabs = document.querySelector('nav.tabs');
+  var work = tabs ? tabs.querySelector('a[href="#work"]') : null;
+  if (work) {
+    var t = link(PORTAL, '');
+    var ns = 'http://www.w3.org/2000/svg';
+    var svg = document.createElementNS(ns, 'svg');
+    svg.setAttribute('viewBox', '0 0 24 24');
+    var c = document.createElementNS(ns, 'circle');
+    c.setAttribute('cx', '12'); c.setAttribute('cy', '8'); c.setAttribute('r', '4');
+    var p = document.createElementNS(ns, 'path');
+    p.setAttribute('d', 'M4.5 21a7.5 7.5 0 0 1 15 0');
+    svg.appendChild(c);
+    svg.appendChild(p);
+    t.appendChild(svg);
+    t.appendChild(document.createTextNode('Members'));
+    tabs.insertBefore(t, work.nextSibling);
+  }
+})();
+</script>
+<!-- /wp:html -->

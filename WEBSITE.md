@@ -826,6 +826,13 @@ accounts and SP Game API - no second user database.
   The block is `template_redirect` in SP Game; page 405 is untouched, and an
   administrator can still see it with `?stay=1`. Every "Member Area" link on
   the site keeps working through this redirect.
+- **Menus point straight at the portal** (2 Dec 2026). The homepage menus are
+  rewritten by a script in the **Front Page block template** (wp_template 22,
+  `front-page` - not in `page.html`; copy kept in
+  `website/templates/front-page.live.html`): one *Member Area* link and a
+  *Login* button, both to the portal; the side menu no longer has Brain Game,
+  Membership, Missions, Dashboard, Wallet or Account. Blog and page templates:
+  *Member Area* and *Login* also go to the portal.
 - Admin dashboard (Play & Grow -> Admin) was rebuilt the same day: six live
   numbers and tabs.
 
