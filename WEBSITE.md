@@ -700,8 +700,22 @@ certificates, automation). The Phase 1 audit is
   webinars, cloud recordings, registration or participant reports - so
   attendance sync and replays wait for Zoom Pro.
 - **WhatsApp Business API**: he will buy one later.
-- Hostinger hPanel access: he will share it (needed for backups / staging
-  before payments go live).
+- **Server access (SSH)**: the owner added the key `~/.ssh/shashipallava_ed25519`
+  in hPanel on 2 Dec 2026; `ssh shashipallava` (u160513439@82.25.107.22:65002).
+  **The same Hostinger account hosts about ten other client sites** under
+  `~/domains/` - work only inside `~/domains/shashipallava.com`. WP-CLI works
+  except anything that shells out (`proc_open` is disabled), so database
+  exports use `mysqldump` with `MYSQL_PWD` read from `wp config get`.
+- **Backups**: `~/sp-backups/` (mode 700, files 600) - first full set taken
+  2 Dec 2026 07:50: database (30 tables, .sql.gz) and `public_html` without
+  caches (.tgz, 160 MB). Take a fresh pair before every phase.
+- **Email works** since 2 Dec 2026 (SMTP via rrr@shashipallava.com). Every
+  mail the site sends - our own and WordPress's - is wrapped in a branded HTML
+  template (`sp_g_mail_html()`, logo, signature, footer) with the original text
+  kept as the plain-text part; From name *Shashi Pallava*. SPF
+  (`include:_spf.mail.hostinger.com`), Hostinger DKIM (3 CNAMEs) and DMARC
+  (`p=none`) are all published. `POST /sp/v1/admin/mailtest {to}` sends a
+  sample sign-in email.
 
 ## 8. Sharing
 

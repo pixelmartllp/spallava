@@ -212,6 +212,44 @@ add_action( 'phpmailer_init', function ( $m ) {
 	$m->setFrom( ! empty( $c['from'] ) ? $c['from'] : $c['user'], 'Shashi Pallava', false );
 } );
 
+/* Every email the site sends - sign-in codes, booking alerts, WordPress's own
+   password mails - goes out in the Shashi Pallava look: a branded HTML body
+   with the original text kept as the plain-text part, which spam filters
+   expect to find. Mails that are already HTML are left alone. */
+add_action( 'phpmailer_init', function ( $m ) {
+	if ( 'text/plain' !== $m->ContentType || '' === trim( (string) $m->Body ) ) {
+		return;
+	}
+	$text      = (string) $m->Body;
+	$m->AltBody = $text;
+	$m->Body    = sp_g_mail_html( (string) $m->Subject, $text );
+	$m->isHTML( true );
+	$m->CharSet = 'UTF-8';
+}, 20 );
+
+function sp_g_mail_html( $subject, $text ) {
+	$home  = home_url( '/' );
+	$logo  = 'https://shashipallava.com/wp-content/uploads/2026/09/sp-logo-full.png';
+	$paras = array_filter( array_map( 'trim', preg_split( '/\R\s*\R/', $text ) ) );
+	$body  = '';
+	foreach ( $paras as $p ) {
+		$body .= '<p style="margin:0 0 16px;font-size:16px;line-height:1.6;color:#2b2b2b">' . make_clickable( nl2br( esc_html( $p ) ) ) . '</p>';
+	}
+	$body = preg_replace( '/<a /', '<a style="color:#9a6b06;font-weight:600" ', $body );
+	return '<!doctype html><html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . esc_html( $subject ) . '</title></head>'
+		. '<body style="margin:0;padding:0;background:#f4f1ea;font-family:Arial,Helvetica,sans-serif">'
+		. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f4f1ea;padding:24px 12px"><tr><td align="center">'
+		. '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:14px;overflow:hidden">'
+		. '<tr><td align="center" style="background:#0a0a0b;padding:24px 20px"><a href="' . esc_url( $home ) . '"><img src="' . esc_url( $logo ) . '" width="96" alt="Shashi Pallava" style="display:block;border:0;width:96px;height:auto"></a>'
+		. '</td></tr>'
+		. '<tr><td style="padding:30px 30px 14px"><h1 style="margin:0 0 18px;font-size:21px;line-height:1.3;color:#0a0a0b">' . esc_html( $subject ) . '</h1>' . $body . '</td></tr>'
+		. '<tr><td style="padding:0 30px 28px"><p style="margin:0;font-size:15px;color:#2b2b2b">Warmly,<br><b>Shashi Pallava</b><br><span style="color:#777">Life &amp; Relationship Coach</span></p></td></tr>'
+		. '<tr><td style="background:#faf7f2;padding:18px 30px;border-top:1px solid #eee5d6"><p style="margin:0;font-size:12px;line-height:1.6;color:#777">'
+		. '<a href="' . esc_url( $home ) . '" style="color:#9a6b06">shashipallava.com</a> &middot; <a href="https://www.instagram.com/ShashiPallava" style="color:#9a6b06">Instagram</a> &middot; <a href="https://wa.me/919876732099" style="color:#9a6b06">WhatsApp</a><br>'
+		. 'Chandigarh, Punjab, India. You are getting this email because of your account or a request on shashipallava.com.</p></td></tr>'
+		. '</table></td></tr></table></body></html>';
+}
+
 /** OTP sign-in only once the site has proved it can send mail */
 function sp_g_otp_ready() {
 	$c = get_option( 'sp_g_smtp', array() );
@@ -908,6 +946,25 @@ add_action( 'rest_api_init', function () {
 		update_user_meta( $uid, 'sp_plan', $plan );
 		update_user_meta( $uid, 'sp_plan_until', $until );
 		return array( 'ok' => true, 'plan' => $plan, 'until' => $until );
+	} ) );
+
+	/* a sample of what members receive, to check the look and the spam score */
+	register_rest_route( $ns, '/admin/mailtest', array( 'methods' => 'POST', 'permission_callback' => $admin, 'callback' => function ( $req ) {
+		$to = (string) $req->get_param( 'to' );
+		if ( ! is_email( $to ) ) {
+			return sp_g_err( 'sp_to', 'Give an email address to send the sample to.' );
+		}
+		delete_option( 'sp_g_mail_err' );
+		$sent = sp_g_mail( $to, 'Your sign-in code for Shashi Pallava',
+			"Hi,
+
+Your sign-in code is 482913. It works for the next 10 minutes.
+
+If you did not ask for this code, you can ignore this email - nobody can sign in without it.
+
+See you inside: " . home_url( '/member-space/' ) );
+		$err = get_option( 'sp_g_mail_err', null );
+		return array( 'ok' => (bool) $sent, 'error' => $err ? $err['msg'] : '' );
 	} ) );
 
 	/* The Rise Circle (Gold) is priced at 10g of 24K gold, so its price moves */
