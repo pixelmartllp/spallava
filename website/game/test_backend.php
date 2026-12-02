@@ -150,4 +150,21 @@ ok( 'a too-short UPI reference is refused', call( '/webinar/paid', array( 'id' =
 $p2 = call( '/webinar/paid', array( 'id' => $r['id'], 'utr' => '412345678901' ) );
 ok( 'UPI reference saved for Shashi to check', is_array( $p2 ) && 'payment_sent' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['status'] && '412345678901' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['utr'] );
 $GLOBALS['page'] = $keep_page;
+// webinar reminders
+$GLOBALS['page'] = (object) array( 'post_status' => 'publish', 'post_content' => '<p>Title: Test Webinar</p><p>Date: Sunday, 14 December 2026</p><p>Time: 7:00 PM IST</p><p>Fee: 0</p>' );
+$st = sp_g_webinar_start();
+ok( 'start read as India time', $st === ( new DateTime( '2026-12-14 19:00', new DateTimeZone( 'Asia/Kolkata' ) ) )->getTimestamp() );
+$GLOBALS['opts']['sp_g_webinar_regs'] = array();
+$GLOBALS['mails'] = array();
+call( '/webinar/register', array( 'first_name' => 'Asha', 'last_name' => 'Rani', 'cc' => '91', 'phone' => '9814012345', 'email' => 'asha@example.com', 'consent' => 1 ) );
+ok( 'free registration emails the confirmation', 2 === count( $GLOBALS['mails'] ) && ! empty( $GLOBALS['opts']['sp_g_webinar_regs'][0]['sent']['confirmed'] ) );
+$GLOBALS['opts']['sp_g_webinar_regs'][] = array( 'id' => 'W-UNPAID', 'webinar' => sp_g_webinar_key(), 'first' => 'Neha', 'last' => 'K', 'phone' => '+91 9876500000', 'email' => 'neha@example.com', 'fee' => 99, 'status' => 'unpaid', 'at' => 0 );
+$GLOBALS['mails'] = array();
+ok( 'two days before: nothing yet', 0 === sp_g_webinar_tick( $st - 2 * 86400 ) );
+ok( '23 hours before: the 24-hour reminder', 1 === sp_g_webinar_tick( $st - 23 * 3600 ) );
+ok( '... and only once', 0 === sp_g_webinar_tick( $st - 22 * 3600 ) );
+ok( '50 minutes before: the 1-hour reminder', 1 === sp_g_webinar_tick( $st - 50 * 60 ) );
+ok( 'unpaid registrations get no reminders', empty( $GLOBALS['opts']['sp_g_webinar_regs'][1]['sent'] ) );
+ok( 'after it ended: nothing', 0 === sp_g_webinar_tick( $st + 3 * 3600 ) );
+$GLOBALS['page'] = $keep_page;
 echo empty( $GLOBALS['fail'] ) ? "ALL PASS\n" : "SOME FAILED\n";

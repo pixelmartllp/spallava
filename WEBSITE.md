@@ -853,6 +853,21 @@ claimed. Details come from the page **webinar-details** (id 76): `Title:`,
   transaction ID. Shashi checks it in her UPI app and presses **Mark paid** in
   Play & Grow -> Admin -> **Webinar** (confirmation email goes out), or
   Reject. CSV download. Option `sp_g_webinar_regs`, kept 1 year.
+- **Automatic messages** (2 Dec 2026): on registration (free: "you are
+  registered"; paid: "complete your payment" with UPI details), on **Mark
+  paid**, **24 hours before** and **1 hour before** - by email now, and through
+  `sp_g_whatsapp()` once a WhatsApp Business API is set (option
+  `sp_g_whatsapp_api`; provider code to be written when chosen). Each sent
+  message is recorded on the registration (`sent`), so nothing goes twice.
+  Reminders go only to *registered* or *paid* people of the **current**
+  webinar (title + date match). Start time = page Date + Time read as IST; a
+  weekday in the date ("Sunday, ...") is ignored, because PHP would read it as
+  "next Sunday". WP-Cron event `sp_g_webinar_tick` every 15 minutes - **ask the
+  owner to add an hPanel cron** hitting `wp-cron.php` every 15 minutes, or
+  reminders wait for the next visit.
+- **Joining link**: Admin -> Webinar -> *Joining link and reminders* (option
+  `sp_g_webinar_link`, never public); it goes into the 24-hour and 1-hour
+  emails and the confirmation.
 - **Meta Pixel**: `META_PIXEL_ID` at the top of `webinar.js` - empty until the
   owner gives it; then PageView, Lead, InitiateCheckout, AddPaymentInfo fire.
 

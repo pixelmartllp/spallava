@@ -961,6 +961,9 @@ add_action( 'rest_api_init', function () {
 			'webinar_regs' => array_slice( get_option( 'sp_g_webinar_regs', array() ), 0, 100 ),
 			'webinar_n'   => count( get_option( 'sp_g_webinar_regs', array() ) ),
 			'webinar'     => sp_g_webinar(),
+			'webinar_link' => get_option( 'sp_g_webinar_link', '' ),
+			'webinar_start' => sp_g_webinar_start(),
+			'webinar_key' => sp_g_webinar_key(),
 			'mail_err'    => get_option( 'sp_g_mail_err', null ),
 			// never the password: only who the site sends as, and whether the test mail went
 			'smtp'        => array_intersect_key( (array) get_option( 'sp_g_smtp', array() ), array_flip( array( 'host', 'port', 'secure', 'user', 'from', 'ok' ) ) ),
@@ -1227,9 +1230,9 @@ See you inside: " . home_url( '/member-space/' ) );
 					'Fee: ' . ( $row['fee'] > 0 ? 'Rs ' . $row['fee'] . ' - waiting for payment' : 'free' ), 'Came from: ' . ( $row['source'] ? $row['source'] : '-' ),
 					$row['concern'] ? "\nWhat she is going through (confidential):\n" . $row['concern'] : '', '', 'All registrations: ' . home_url( '/#admin' ) ) ),
 				array( 'Content-Type: text/plain; charset=UTF-8' ) );
-			if ( $email && 0 === (int) $row['fee'] ) {
-				sp_g_mail( $email, 'You are registered: ' . $w['title'], sp_g_webinar_confirm_text( $prof['first'], $w ) );
-			}
+			$all = get_option( 'sp_g_webinar_regs', array() );
+			sp_g_webinar_send( $row['fee'] > 0 ? 'unpaid' : 'confirmed', $all[0], $w );
+			update_option( 'sp_g_webinar_regs', $all, false );
 		}
 		return array( 'ok' => true, 'id' => $row['id'], 'fee' => $row['fee'], 'status' => $row['status'] );
 	} ) );
@@ -1272,13 +1275,25 @@ See you inside: " . home_url( '/member-space/' ) );
 				$r['status'] = 'paid' === $act ? 'paid' : ( 'reject' === $act ? 'rejected' : $r['status'] );
 				$r['closed'] = time();
 				update_option( 'sp_g_webinar_regs', $all, false );
-				if ( 'paid' === $act && $r['email'] ) {
-					sp_g_mail( $r['email'], 'Payment received - you are registered', sp_g_webinar_confirm_text( $r['first'], sp_g_webinar() ) );
+				if ( 'paid' === $act ) {
+					sp_g_webinar_send( 'confirmed', $r, sp_g_webinar() );
+					update_option( 'sp_g_webinar_regs', $all, false );
+					// paid inside the last day: the reminder that is already due goes now
+					sp_g_webinar_tick();
 				}
 				return array( 'ok' => true, 'status' => $r['status'] );
 			}
 		}
 		return sp_g_err( 'sp_none', 'No such registration.', 404 );
+	} ) );
+
+	register_rest_route( $ns, '/admin/webinar-link', array( 'methods' => 'POST', 'permission_callback' => $admin, 'callback' => function ( $req ) {
+		$link = esc_url_raw( trim( (string) $req->get_param( 'link' ) ) );
+		if ( '' !== $link && ! preg_match( '#^https://#', $link ) ) {
+			return sp_g_err( 'sp_link', 'Paste the full https:// joining link from Zoom.' );
+		}
+		update_option( 'sp_g_webinar_link', $link, false );
+		return array( 'ok' => true, 'link' => $link );
 	} ) );
 
 	register_rest_route( $ns, '/admin/webinar.csv', array( 'methods' => 'GET', 'permission_callback' => $admin, 'callback' => function () {
@@ -1487,11 +1502,126 @@ function sp_g_webinar() {
 	return $out;
 }
 
+
+/* ---- webinar messages: registration, payment, 24 hours and 1 hour before ----
+   Email today. WhatsApp goes through sp_g_whatsapp(), which does nothing
+   until a WhatsApp Business API provider is configured (option
+   sp_g_whatsapp_api) - then each message below has a matching template. */
+
+/** when the webinar starts (Unix time), read as India time, or 0 if unknown */
+function sp_g_webinar_start( $w = null ) {
+	$w = $w ? $w : sp_g_webinar();
+	if ( '' === $w['date'] ) {
+		return 0;
+	}
+	$time = trim( preg_replace( '/\b(IST|India time)\b/i', '', $w['time'] ) );
+	try {
+		// "Sunday, 14 December" - PHP reads a weekday as "the next Sunday", so the date alone counts
+		$date = preg_replace( '/^\s*(mon|tues|wednes|thurs|fri|satur|sun)day,?\s*/i', '', $w['date'] );
+		$d    = new DateTime( $date . ' ' . ( '' !== $time ? $time : '7:00 PM' ), new DateTimeZone( 'Asia/Kolkata' ) );
+		return $d->getTimestamp();
+	} catch ( Exception $e ) {
+		return 0;
+	}
+}
+
+/** a registration belongs to the current webinar when its title and date match */
+function sp_g_webinar_key( $w = null ) {
+	$w = $w ? $w : sp_g_webinar();
+	return $w['title'] . ( $w['date'] ? ' - ' . $w['date'] : '' );
+}
+
+function sp_g_whatsapp( $phone, $template, $vars ) {
+	$api = get_option( 'sp_g_whatsapp_api', array() );
+	if ( empty( $api['provider'] ) ) {
+		return false; // not connected yet
+	}
+	/* provider-specific sending is added when the owner picks the provider */
+	return false;
+}
+
+/** the four messages, as plain text (the email template brands them) */
+function sp_g_webinar_message( $kind, $r, $w ) {
+	$when = trim( $w['date'] . ( $w['time'] ? ', ' . $w['time'] : '' ) );
+	$link = get_option( 'sp_g_webinar_link', '' );
+	$hi   = 'Hi ' . $r['first'] . ",\n\n";
+	$help = "\n\nIf you have a question, simply reply to this email or message Shashi on WhatsApp: https://wa.me/919876732099";
+	switch ( $kind ) {
+		case 'unpaid':
+			return array( 'Complete your registration: ' . $w['title'], $hi . 'Thank you for registering for ' . $w['title'] . ( $when ? ' on ' . $when : '' ) . ".\n\n"
+				. 'To confirm your seat, pay Rs ' . $r['fee'] . ' by UPI to ' . $w['upi'] . ' (' . $w['payee'] . '), with the note ' . $r['id'] . ".\n\n"
+				. 'Then open ' . home_url( '/webinar/' ) . ' and enter the UPI transaction ID, or send the payment screenshot to Shashi on WhatsApp with your registration number ' . $r['id'] . '.' . $help );
+		case 'confirmed':
+			return array( 'You are registered: ' . $w['title'], sp_g_webinar_confirm_text( $r['first'], $w ) );
+		case '24h':
+			return array( 'Tomorrow: ' . $w['title'], $hi . 'A reminder that ' . $w['title'] . ' is tomorrow' . ( $when ? ' - ' . $when : '' ) . ".\n\n"
+				. ( $link ? 'Your joining link: ' . $link . "\n\nKeep it handy - it is the same link tomorrow." : 'Your joining link comes one hour before we start.' )
+				. "\n\nFind a quiet corner, keep a notebook nearby, and come with one question you would like answered." . $help );
+		case '1h':
+			return array( 'Starting in 1 hour: ' . $w['title'], $hi . $w['title'] . ' starts in one hour' . ( $w['time'] ? ' (' . $w['time'] . ')' : '' ) . ".\n\n"
+				. ( $link ? 'Join here: ' . $link . "\n\nOn a phone, install the Zoom app first so you can join in one tap." : 'Shashi sends the joining link on WhatsApp now.' ) . $help );
+	}
+	return array( '', '' );
+}
+
+function sp_g_webinar_send( $kind, &$r, $w ) {
+	if ( ! empty( $r['sent'][ $kind ] ) ) {
+		return false;
+	}
+	list( $subject, $body ) = sp_g_webinar_message( $kind, $r, $w );
+	$ok = false;
+	if ( $r['email'] ) {
+		$ok = (bool) sp_g_mail( $r['email'], $subject, $body );
+	}
+	$wa = sp_g_whatsapp( $r['phone'], 'webinar_' . $kind, array( $r['first'], $w['title'] ) );
+	if ( ! isset( $r['sent'] ) || ! is_array( $r['sent'] ) ) {
+		$r['sent'] = array();
+	}
+	$r['sent'][ $kind ] = array( 'at' => time(), 'email' => $ok, 'wa' => (bool) $wa );
+	return $ok || $wa;
+}
+
+/** every 15 minutes: 24-hour and 1-hour reminders for the current webinar */
+function sp_g_webinar_tick( $now = null ) {
+	$now   = $now ? $now : time();
+	$w     = sp_g_webinar();
+	$start = sp_g_webinar_start( $w );
+	if ( ! $start || $now > $start + 30 * MINUTE_IN_SECONDS ) {
+		return 0;
+	}
+	$key  = sp_g_webinar_key( $w );
+	$all  = get_option( 'sp_g_webinar_regs', array() );
+	$sent = 0;
+	foreach ( $all as &$r ) {
+		if ( $r['webinar'] !== $key || ! in_array( $r['status'], array( 'registered', 'paid' ), true ) ) {
+			continue;
+		}
+		if ( $now >= $start - HOUR_IN_SECONDS ) {
+			$sent += sp_g_webinar_send( '1h', $r, $w ) ? 1 : 0;
+		} elseif ( $now >= $start - DAY_IN_SECONDS ) {
+			$sent += sp_g_webinar_send( '24h', $r, $w ) ? 1 : 0;
+		}
+	}
+	unset( $r );
+	update_option( 'sp_g_webinar_regs', $all, false );
+	return $sent;
+}
+add_filter( 'cron_schedules', function ( $s ) {
+	$s['sp_quarter'] = array( 'interval' => 15 * MINUTE_IN_SECONDS, 'display' => 'Every 15 minutes' );
+	return $s;
+} );
+add_action( 'sp_g_webinar_tick', 'sp_g_webinar_tick' );
+add_action( 'init', function () {
+	if ( ! wp_next_scheduled( 'sp_g_webinar_tick' ) ) {
+		wp_schedule_event( time() + 60, 'sp_quarter', 'sp_g_webinar_tick' );
+	}
+} );
+
 function sp_g_webinar_confirm_text( $first, $w ) {
 	$when = trim( $w['date'] . ( $w['time'] ? ', ' . $w['time'] : '' ) );
 	return 'Hi ' . $first . ",\n\nYou are registered for " . $w['title'] . ( $when ? ' on ' . $when : '' ) . ".\n\n"
 		. ( $w['duration'] ? 'It runs for ' . $w['duration'] . ".\n\n" : '' )
-		. "Shashi sends the joining link on WhatsApp before it starts. Keep this email - and if you have a question, simply reply to it.\n\n"
+		. "You will get reminders 24 hours and 1 hour before, with the joining link. Keep this email - and if you have a question, simply reply to it.\n\n"
 		. 'See you there: ' . home_url( '/webinar/' );
 }
 

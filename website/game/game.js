@@ -674,6 +674,7 @@
             sec('Redeem requests', mkReqs(3), pendRed ? pendRed + ' pending' : 'none pending')]));
         } else if (t === 'webinar') {
           var wd = o.webinar || {};
+          body.appendChild(sec('Joining link and reminders', linkBox(o)));
           body.appendChild(sec(wd.title || 'Webinar', webinarBox(o.webinar_regs || [], o.webinar_n || 0),
             [wd.date, wd.time, wd.fee ? '\u20B9' + wd.fee : 'free'].filter(Boolean).join(' · ')));
         } else if (t === 'leads') {
@@ -743,6 +744,25 @@
     var box = h('input', { type: 'checkbox' });
     var el = h('label', { class: 'spg-ok' }, [box, h('span', { html: 'I am 18 or older and agree that Shashi Pallava may use my name, email and WhatsApp number to run my account and contact me about it, as set out in the <a href="/policy/" target="_blank" rel="noopener">privacy notice</a>.' })]);
     return { box: box, el: el };
+  }
+  /* the Zoom link goes only into the emails of people who are registered or paid */
+  function linkBox(o) {
+    var st = o.webinar_start ? new Date(o.webinar_start * 1000) : null;
+    var fmt = function (d) { return d.toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }); };
+    var inp = h('input', { type: 'url', placeholder: 'https://us06web.zoom.us/j/...', value: o.webinar_link || '' });
+    var msg = h('span', { class: 'w' });
+    var save = h('button', { class: 'spg-btn', type: 'button', style: 'min-height:38px;padding:0 14px', text: 'Save', onclick: function () {
+      save.disabled = true; msg.textContent = '';
+      api('admin/webinar-link', { link: inp.value.trim() }).then(function () { msg.textContent = 'Saved ✓'; save.disabled = false; })
+        .catch(function (e) { msg.textContent = e.message; save.disabled = false; });
+    } });
+    var when = st ? 'Starts ' + fmt(st) + ' IST. Reminders: ' + fmt(new Date(st - 864e5)) + ' and ' + fmt(new Date(st - 36e5)) + '.'
+      : 'Add Date: and Time: on the page Webinar Details to switch the reminders on.';
+    return h('div', null, [
+      h('p', { class: 'lede', text: 'Emails go out on registration, when you mark a payment as paid, 24 hours before and 1 hour before - to everyone registered or paid for this webinar. The link below is added to the reminders; it is never shown on the website.' }),
+      h('p', { class: 'w', style: 'margin:6px 0 10px', text: when }),
+      h('div', { class: 'spg-memf' }, [inp, save, msg]),
+      h('p', { class: 'w', style: 'margin-top:8px', text: 'WhatsApp messages start once a WhatsApp Business API is connected.' })]);
   }
   /* webinar registrations from /webinar/: check UPI payments, mark them paid */
   function webinarBox(list, total) {
