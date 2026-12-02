@@ -383,6 +383,14 @@ function sp_g_missions_public() {
 
 /* ---------------------------------------------------------------- REST */
 
+/* The Member Portal on members.shashipallava.com calls this API from another
+   subdomain. REST already answers any origin with credentials; admin-ajax
+   (where the portal fetches its REST nonce) only answers allowed origins. */
+add_filter( 'allowed_http_origins', function ( $origins ) {
+	$origins[] = 'https://members.shashipallava.com';
+	return $origins;
+} );
+
 /* ---- DPDP Act 2023: consent records ----
    Every form that collects personal data needs a clear, specific tick, and
    the website must be able to show later what the person agreed to, when,

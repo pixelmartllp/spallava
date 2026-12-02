@@ -790,6 +790,33 @@ Login menu). `templates/head.html` now carries that menu. For small changes
 prefer `website/tools/patch_templates.py`, which patches the four live
 templates in place (palette, `--grad`, assistant) instead of overwriting them.
 
+## 7l. Member Portal - members.shashipallava.com (2 Dec 2026)
+
+Owner: "members ke liye alag subdomain, unka dashboard bhi alag", with a
+22-phase brief. **Phase 1 built**: a separate front end on the same WordPress
+accounts and SP Game API - no second user database.
+
+- Source `website/portal/` (`index.html`, `portal.css`, `portal.js`, vanilla).
+  Deployed by `scp` to `~/domains/shashipallava.com/public_html/portal/` -
+  **preview: https://shashipallava.com/portal/** until the subdomain exists.
+- Sign-in by email code (`/otp/send`, `/otp/verify`, `/otp/profile` with the
+  DPDP consent tick); logout `/logout`.
+- Sidebar with the brief's 14 items (desktop), bottom bar + drawer (phone);
+  black and gold, champagne light mode on the site's `sp-theme` key.
+- **Real data only**: membership and end date, points, ledger, redeem (form
+  posts `/redeem`), missions (`/missions`), Brain Game / Mindset progress,
+  1:1 booking and call-back (`/contact`), account details. Courses, live
+  classes, recordings and certificates **do not exist yet** - those pages say
+  so (no demo data, as the brief requires).
+- **Subdomain switch-over, still to do**: the owner creates `members` in
+  hPanel (Domains -> Subdomains, SSL on); then copy the three files to its
+  folder, and set `COOKIE_DOMAIN` to `.shashipallava.com` in `wp-config.php`
+  so one login covers both (this logs everyone out once). `portal.js` already
+  switches to cross-origin calls off the main host, and SP Game adds the
+  origin to `allowed_http_origins` for the admin-ajax nonce.
+- Admin dashboard (Play & Grow -> Admin) was rebuilt the same day: six live
+  numbers and tabs.
+
 ## 8. Sharing
 
 There were **no Open Graph tags at all**, which is why WhatsApp showed no
