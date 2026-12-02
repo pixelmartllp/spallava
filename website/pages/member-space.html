@@ -122,6 +122,15 @@
 .sms-tier .sms-row{flex-direction:column}
 .sms-foot{border-top:1px solid var(--line);text-align:center;padding:34px 20px;color:var(--muted);font-size:13px}
 .sms-foot img{width:64px;height:64px;object-fit:contain;display:block;margin:0 auto 8px}
+.sms-gate{display:none;padding:48px clamp(16px,5vw,56px) 56px;text-align:center}
+.sms-gate .sms-ic{width:64px;height:64px;margin:0 auto 16px}
+.sms-gate .sms-ic svg{width:28px;height:28px}
+.sms-gate .lede{max-width:520px;margin-left:auto;margin-right:auto}
+.sms-gate ul{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;list-style:none;margin:0 auto 26px;padding:0;max-width:620px}
+.sms-gate li{border:1px solid #4a3c18;color:var(--gold);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600}
+body:not(.logged-in) .sms:not(.in) .sms-p.lock{display:none!important}
+body:not(.logged-in) .sms:not(.in):not(.on-free) .sms-gate{display:block}
+body:not(.logged-in) .sms:not(.in) .sms-tabs{display:none}
 @media(min-width:820px){.sms-split{grid-template-columns:1fr 1fr}}
 @media(min-width:1000px){.sms-tiles{grid-template-columns:repeat(6,1fr)}}
 @media(max-width:600px){.sms-tiles{grid-template-columns:repeat(2,1fr)}}
@@ -144,18 +153,31 @@
     </div>
   </header>
   <nav class="sms-tabs" aria-label="Member Space">
-    <button type="button" data-tab="pulse" class="on"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Overview</button>
-    <button type="button" data-tab="brain"><svg viewBox="0 0 24 24"><path d="M9 3a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-2zM15 3a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/></svg>Brain Game</button>
+    <button type="button" data-tab="pulse" class="on lock"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Overview</button>
+    <button type="button" data-tab="brain" class="lock"><svg viewBox="0 0 24 24"><path d="M9 3a3 3 0 0 0-3 3 3 3 0 0 0-2 5 3 3 0 0 0 2 5 3 3 0 0 0 6 1V5a2 2 0 0 0-3-2zM15 3a3 3 0 0 1 3 3 3 3 0 0 1 2 5 3 3 0 0 1-2 5 3 3 0 0 1-6 1"/></svg>Brain Game</button>
     <button type="button" data-tab="membership"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg>Membership</button>
-    <button type="button" data-tab="feed"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.4"/><path d="M3 19c.8-3.2 3.1-5 6-5s5.2 1.8 6 5M15 14.6c2.6-.3 4.6 1.2 5.4 4.4"/></svg>Feed</button>
-    <button type="button" data-tab="sessions"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>Sessions</button>
-    <button type="button" data-tab="programs"><svg viewBox="0 0 24 24"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/></svg>Programs</button>
-    <button type="button" data-tab="wins"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg>Wins</button>
-    <button type="button" data-tab="ask"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Ask Shashi</button>
+    <button type="button" data-tab="feed" class="lock"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.2"/><circle cx="17" cy="9" r="2.4"/><path d="M3 19c.8-3.2 3.1-5 6-5s5.2 1.8 6 5M15 14.6c2.6-.3 4.6 1.2 5.4 4.4"/></svg>Feed</button>
+    <button type="button" data-tab="sessions" class="lock"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3"/></svg>Sessions</button>
+    <button type="button" data-tab="programs" class="lock"><svg viewBox="0 0 24 24"><path d="M3 5h7a2 2 0 0 1 2 2v13a2 2 0 0 0-2-2H3zM21 5h-7a2 2 0 0 0-2 2v13a2 2 0 0 1 2-2h7z"/></svg>Programs</button>
+    <button type="button" data-tab="wins" class="lock"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg>Wins</button>
+    <button type="button" data-tab="ask" class="lock"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Ask Shashi</button>
   </nav>
 
+  <!-- LOGIN GATE: guests see this instead of the member tabs -->
+  <section class="sms-gate">
+    <span class="sms-ic"><svg viewBox="0 0 24 24"><rect x="4" y="10" width="16" height="11" rx="2.5"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg></span>
+    <p class="eyebrow">Members only</p>
+    <h2>Log in to open your <span>Member Area</span></h2>
+    <p class="lede">Your missions, Brain Game, sessions, programs, wins and Ask Shashi open as soon as you log in. Creating an account is free.</p>
+    <ul><li>Monthly missions</li><li>Brain Game &amp; Mindset Challenge</li><li>Live sessions</li><li>Programs</li><li>Your points &amp; wins</li><li>Ask Shashi</li></ul>
+    <div class="sms-row">
+      <a class="sms-btn gold" href="#account">Log in / Create free account</a>
+      <button type="button" class="sms-btn ghost" data-to="membership">See memberships</button>
+    </div>
+  </section>
+
   <!-- PULSE -->
-  <section class="sms-p on" data-panel="pulse">
+  <section class="sms-p on lock" data-panel="pulse">
     <div class="sms-tiles">
       <button type="button" class="sms-tile" data-go="challenges">
         <span class="sms-ic"><svg viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0zM8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8 20h8"/></svg></span>
@@ -167,7 +189,7 @@
       </a>
       <button type="button" class="sms-tile" data-to="membership">
         <span class="sms-ic"><svg viewBox="0 0 24 24"><path d="M3 8l4.5 4L12 5l4.5 7L21 8l-2 11H5z"/></svg></span>
-        <h3>Membership</h3><p>Silver, Gold &amp; Platinum</p>
+        <h3>Membership</h3><p>Starter, Gold, Diamond &amp; 1:1</p>
       </button>
       <a class="sms-tile" href="#dashboard">
         <span class="sms-ic"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/></svg></span>
@@ -195,14 +217,14 @@
         <a class="sms-chip" href="#dashboard">&#9733; My points</a>
       </div>
       <div class="sms-mlist">
-        <a class="sms-m" href="#missions"><span class="ck">&#9733;</span><span class="tx"><b>Open this month&rsquo;s missions</b><small>Missions are open to Revive, Rise &amp; Relive, Silver, Gold and Platinum members</small></span><span class="go">&rsaquo;</span></a>
+        <a class="sms-m" href="#missions"><span class="ck">&#9733;</span><span class="tx"><b>Open this month&rsquo;s missions</b><small>Missions are open to Revive, Rise &amp; Relive and every paid membership</small></span><span class="go">&rsaquo;</span></a>
       </div>
       <p class="sms-note">Finish each mission, share your learning in the community, and mark it complete to earn your points.</p>
     </div>
   </section>
 
   <!-- BRAIN GAME -->
-  <section class="sms-p" data-panel="brain">
+  <section class="sms-p lock" data-panel="brain">
     <div class="center">
       <p class="eyebrow">Brain Game</p>
       <h2>Play &amp; <span>grow</span></h2>
@@ -230,7 +252,7 @@
   </section>
 
   <!-- FEED -->
-  <section class="sms-p" data-panel="feed">
+  <section class="sms-p lock" data-panel="feed">
     <p class="eyebrow">Feed</p>
     <h2>Thoughts to sit with</h2>
     <p class="lede">Short reads on boundaries, self-worth and relationships - two minutes each.</p>
@@ -248,7 +270,7 @@
   </section>
 
   <!-- SESSIONS -->
-  <section class="sms-p" data-panel="sessions">
+  <section class="sms-p lock" data-panel="sessions">
     <div class="center">
       <p class="eyebrow">Sessions</p>
       <h2>Live with <span>Shashi</span></h2>
@@ -266,7 +288,8 @@
         <h3>Personal session with Shashi</h3>
         <p>A private coaching conversation about what you are carrying right now - mindset, relationships, emotions or confidence. Included once in Revive, Rise &amp; Relive; points can be used towards it.</p>
         <div class="sms-row" style="justify-content:flex-start;margin-top:14px">
-          <button type="button" class="sms-btn gold" data-ask="1">Book in the assistant</button>
+          <button type="button" class="sms-btn gold" data-form="sp-one">Fill the 1:1 form</button>
+          <button type="button" class="sms-btn" data-ask="1">Book in the assistant</button>
           <a class="sms-btn" href="https://wa.me/919876732099?text=Hi%20Shashi%2C%20I%20would%20like%20a%201%3A1%20session" target="_blank" rel="noopener">WhatsApp</a>
         </div>
       </div>
@@ -274,7 +297,7 @@
   </section>
 
   <!-- PROGRAMS -->
-  <section class="sms-p" data-panel="programs">
+  <section class="sms-p lock" data-panel="programs">
     <p class="eyebrow">Programs</p>
     <h2>Grow with Shashi</h2>
     <p class="lede">Pick where you want to begin. Every step is online.</p>
@@ -284,12 +307,12 @@
       <div class="sms-course"><div class="sms-art"><span class="em">🎯</span><span>Monthly Missions</span></div><div class="bd"><span class="tag">MEMBERS</span><h3>Monthly Missions</h3><p class="by">Shashi Pallava</p><p class="meta">One small mission every week · earn points</p><a class="sms-btn" href="#missions">Open missions</a></div></div>
       <div class="sms-course"><div class="sms-art"><span class="em">🧠</span><span>Brain Game</span></div><div class="bd"><span class="tag">PLAY</span><h3>Brain Game</h3><p class="by">Shashi Pallava</p><p class="meta">Grade 1 to Grade 10 · every right answer earns points</p><a class="sms-btn" href="#play">Start playing</a></div></div>
       <div class="sms-course"><div class="sms-art"><span class="em">🌸</span><span>Mindset Challenge</span></div><div class="bd"><span class="tag">PLAY</span><h3>Mindset Challenge</h3><p class="by">Shashi Pallava</p><p class="meta">5 levels · questions about how you think and react</p><a class="sms-btn" href="#play">Start the challenge</a></div></div>
-      <div class="sms-course"><div class="sms-art"><span class="em">👑</span><span>Memberships</span></div><div class="bd"><span class="tag">GO DEEPER</span><h3>Silver, Gold &amp; Platinum</h3><p class="by">Shashi Pallava</p><p class="meta">For going deeper with Shashi</p><a class="sms-btn" href="/membership/">See memberships</a></div></div>
+      <div class="sms-course"><div class="sms-art"><span class="em">👑</span><span>Memberships</span></div><div class="bd"><span class="tag">GO DEEPER</span><h3>The Rise Circle, The Elite Inner Circle &amp; 1:1</h3><p class="by">Shashi Pallava</p><p class="meta">For going deeper with Shashi</p><a class="sms-btn" href="?tab=membership">See memberships</a></div></div>
     </div>
   </section>
 
   <!-- WINS -->
-  <section class="sms-p" data-panel="wins">
+  <section class="sms-p lock" data-panel="wins">
     <div class="center">
       <p class="eyebrow">Wins</p>
       <h2>Your <span>wins</span></h2>
@@ -307,7 +330,7 @@
   </section>
 
   <!-- ASK SHASHI -->
-  <section class="sms-p" data-panel="ask">
+  <section class="sms-p lock" data-panel="ask">
     <div class="sms-chat">
       <div class="sms-warn">&#9888;&#65039;&nbsp;Hi, welcome to Shashi&rsquo;s assistant! It answers from Shashi&rsquo;s own notes. It is coaching, not therapy, and can occasionally get things wrong - for anything personal, talk to Shashi directly. If you are in crisis in India, call Tele-MANAS on 14416, or 112 in an emergency.</div>
       <div class="sms-who"><img src="https://shashipallava.com/wp-content/uploads/2026/10/sp-logo-rrr-dark.png" alt="">Shashi Pallava <span class="v">&#10003;</span></div>
@@ -331,11 +354,134 @@
       <h2>Go <span>deeper</span> with Shashi</h2>
       <p class="lede">Choose the membership that fits where you are right now. Use your points: 1 point = &#8377;1 off.</p>
     </div>
+    <style>
+.sp-tier-n{font-size:22px;font-weight:800;color:#fff;margin:6px 0 4px;letter-spacing:.02em}
+.sp-tier-t{color:var(--dim);font-size:14px;margin:0 0 16px;min-height:42px}
+.sp-tier-x{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;list-style:none;margin:0 0 16px;padding:0}
+.sp-tier-x li{border:1px solid #4a3c18;color:var(--gold);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;line-height:1.4}
+.sp-seats{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#0A0A0B;background:var(--gold);border-radius:999px;padding:4px 10px;margin:0 0 10px}
+.sp-full{color:var(--muted);font-size:13px;margin:0 0 14px}
+.sp-forms{margin-bottom:22px}
+.sp-forms .sms-box{scroll-margin-top:90px}
+.sp-form{display:grid;grid-template-columns:1fr;gap:12px;margin-top:14px}
+.sp-form label{display:block;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);margin-bottom:6px}
+.sp-form input,.sp-form select,.sp-form textarea{width:100%;box-sizing:border-box;min-height:46px;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:rgba(255,255,255,.04);color:#fff;font:inherit;font-size:15px}
+.sp-form select option{color:#111}
+.sp-form textarea{min-height:90px;resize:vertical}
+.sp-form input:focus,.sp-form select:focus,.sp-form textarea:focus{outline:none;border-color:var(--gold)}
+.sp-form input[type=date]{color-scheme:dark}
+.sp-form .sp-two{display:grid;grid-template-columns:1fr;gap:12px}
+.sp-form .sms-btn{width:100%;margin-top:4px}
+.sp-done{display:none;color:var(--gold);font-weight:700;margin-top:12px}
+.sp-sent .sp-form{display:none}
+.sp-sent .sp-done{display:block}
+@media (min-width:640px){.sp-form .sp-two{grid-template-columns:1fr 1fr}}
+/* Membership, optimised: four equal cards in one row on desktop, two on tablet,
+   one on phones; buttons line up at the bottom; forms open only when asked for. */
+.sms .sms-tiers{grid-template-columns:1fr;max-width:1080px;gap:16px}
+.sms .sms-tier{display:flex;flex-direction:column;align-items:center;padding:24px 18px}
+.sms .sms-tier .sms-row{margin-top:auto;width:100%}
+.sms .sms-tier .sms-row .sms-btn{width:100%}
+.sms .sms-tier .pr{margin:0 0 14px}
+.sms [data-panel=membership] button.sms-btn{font-weight:700;font-size:14px}
+.sms .sms-tier .sp-seats{color:#0A0A0B}
+.sms .sp-tier-t{min-height:0}
+.sms .sms-tier .sp-gold{margin:-10px 0 14px;color:var(--muted);font-size:12px}
+.sms .sp-forms{grid-template-columns:1fr;max-width:640px}
+.sms.js .sp-forms .sms-box{display:none}
+.sms.js .sp-forms .sms-box.open{display:block}
+@media (min-width:640px){.sms .sms-tiers{grid-template-columns:1fr 1fr}.sms .sp-tier-t{min-height:44px}}
+@media (min-width:1100px){.sms .sms-tiers{grid-template-columns:repeat(4,1fr)}.sms .sp-tier-n{font-size:18px;min-height:50px}}
+</style>
     <div class="sms-tiers">
-      <div class="sms-tier"><p class="k">Silver</p><p class="pr">&#8377;9,999</p><div class="sms-row"><a class="sms-btn gold" href="https://wa.me/919876732099?text=Hi%20Shashi%2C%20I%27m%20interested%20in%20the%20Silver%20membership." target="_blank" rel="noopener">Enquire on WhatsApp</a><a class="sms-btn ghost" href="#wallet">Use my points</a></div></div>
-      <div class="sms-tier feat"><p class="k">Gold</p><p class="pr">&#8377;49,999</p><div class="sms-row"><a class="sms-btn gold" href="https://wa.me/919876732099?text=Hi%20Shashi%2C%20I%27m%20interested%20in%20the%20Gold%20membership." target="_blank" rel="noopener">Enquire on WhatsApp</a><a class="sms-btn ghost" href="#wallet">Use my points</a></div></div>
-      <div class="sms-tier"><p class="k">Platinum</p><p class="pr">&#8377;4,99,999</p><div class="sms-row"><a class="sms-btn gold" href="https://wa.me/919876732099?text=Hi%20Shashi%2C%20I%27m%20interested%20in%20the%20Platinum%20membership." target="_blank" rel="noopener">Enquire on WhatsApp</a><a class="sms-btn ghost" href="#wallet">Use my points</a></div></div>
+      <div class="sms-tier"><p class="k">01 &middot; Starter Membership</p><p class="sp-tier-n">UNLOCKING POWER</p><p class="sp-tier-t">Discover the power that already exists within you.</p><ul class="sp-tier-x"><li>Unleash Within</li><li>The Awakening</li><li>Rise &amp; Reclaim</li><li>Limitless Woman</li></ul><p class="pr">&#8377;9,999</p><div class="sms-row"><a class="sms-btn gold" href="https://wa.me/919876732099?text=Hi%20Shashi%2C%20I%27m%20interested%20in%20Unlocking%20Power%20%28Starter%20membership%29." target="_blank" rel="noopener">Enquire on WhatsApp</a><a class="sms-btn ghost" href="#wallet">Use my points</a></div></div>
+      <div class="sms-tier"><p class="k">02 &middot; Gold Membership</p><p class="sp-tier-n">THE RISE CIRCLE</p><p class="sp-tier-t">Learn. Grow. Connect. Rise.</p><ul class="sp-tier-x"><li>Inner Circle</li><li>Rise Together</li><li>Radiance Circle</li><li>The Growth Collective</li></ul><p class="pr" data-price="gold">&#8377;1,26,150</p><p class="sp-gold">Benchmarked to 10g of 24K gold</p><div class="sms-row"><a class="sms-btn gold" href="https://wa.me/919876732099?text=Hi%20Shashi%2C%20I%27m%20interested%20in%20The%20Rise%20Circle%20%28Gold%20membership%29." target="_blank" rel="noopener">Enquire on WhatsApp</a><a class="sms-btn ghost" href="#wallet">Use my points</a></div></div>
+      <div class="sms-tier feat"><p class="k">03 &middot; Diamond Membership</p><p class="sp-tier-n">THE ELITE INNER CIRCLE</p><p class="sp-tier-t">Elevate your mindset. Redefine your possibilities.</p><ul class="sp-tier-x"><li>Legacy Circle</li><li>Limitless Elite</li><li>The Ascend Society</li><li>Beyond Boundaries</li></ul><p class="pr">&#8377;4,99,999</p><p class="sp-seats">Limited seats</p><p class="sp-full">All seats are booked. You will be informed when it opens next time - fill the form below.</p><div class="sms-row"><button type="button" class="sms-btn gold" data-form="sp-wait">Join the waitlist</button></div></div>
+      <div class="sms-tier"><p class="k">04 &middot; One-to-One Mentorship</p><p class="sp-tier-n">PERSONAL BREAKTHROUGH WITH SHASHI</p><p class="sp-tier-t">Your journey. Your challenges. Your transformation.</p><ul class="sp-tier-x"><li>Personal Breakthrough</li><li>The Power Session</li><li>Transform With Shashi</li><li>Inner Shift Intensive</li></ul><p class="pr">&#8377;14,999</p><div class="sms-row"><button type="button" class="sms-btn gold" data-form="sp-one">Book your 1:1 session</button><a class="sms-btn ghost" href="#wallet">Use my points</a></div></div>
     </div>
+    <div class="sms-split sp-forms">
+      <div class="sms-box" id="sp-wait">
+        <p class="eyebrow">Diamond waitlist</p>
+        <h3>The Elite Inner Circle</h3>
+        <p>Seats are booked for now. Leave your details and you will be informed when it opens next time.</p>
+        <form class="sp-form" data-kind="wait">
+          <div><label for="spw-name">Full name</label><input id="spw-name" name="name" type="text" autocomplete="name" required></div>
+          <div><label for="spw-phone">WhatsApp number</label><input id="spw-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern="[0-9+ ]{10,16}" required></div>
+          <div><label for="spw-email">Email</label><input id="spw-email" name="email" type="email" autocomplete="email"></div>
+          <button type="submit" class="sms-btn gold">Add me to the waitlist</button>
+        </form>
+        <p class="sp-done">Thank you. WhatsApp has opened with your details - press send, and Shashi will inform you when seats open.</p>
+      </div>
+      <div class="sms-box" id="sp-one">
+        <p class="eyebrow">One-to-One</p>
+        <h3>Personal Breakthrough with Shashi</h3>
+        <p>Tell Shashi a little about yourself and pick a day that suits you. She will confirm the time on WhatsApp.</p>
+        <form class="sp-form" data-kind="one">
+          <div class="sp-two">
+            <div><label for="spo-name">Full name</label><input id="spo-name" name="name" type="text" autocomplete="name" required></div>
+            <div><label for="spo-age">Age</label><input id="spo-age" name="age" type="number" min="18" max="99" inputmode="numeric"></div>
+          </div>
+          <div class="sp-two">
+            <div><label for="spo-phone">WhatsApp number</label><input id="spo-phone" name="phone" type="tel" inputmode="tel" autocomplete="tel" pattern="[0-9+ ]{10,16}" required></div>
+            <div><label for="spo-email">Email</label><input id="spo-email" name="email" type="email" autocomplete="email"></div>
+          </div>
+          <div class="sp-two">
+            <div><label for="spo-edu">Education</label><select id="spo-edu" name="education" required><option value="">Select</option><option>Up to 10th</option><option>12th</option><option>Diploma</option><option>Graduate</option><option>Post-graduate</option><option>Doctorate (PhD)</option><option>Other</option></select></div>
+            <div><label for="spo-occ">Occupation</label><select id="spo-occ" name="occupation" required><option value="">Select</option><option>Homemaker</option><option>Student</option><option>Working professional</option><option>Business owner / Entrepreneur</option><option>Self-employed / Freelancer</option><option>Teacher / Educator</option><option>Doctor / Healthcare</option><option>Government service</option><option>Retired</option><option>Looking for work</option><option>Other</option></select></div>
+          </div>
+          <div class="sp-two">
+            <div><label for="spo-date">Preferred date</label><input id="spo-date" name="date" type="date" required></div>
+            <div><label for="spo-time">Preferred time</label><select id="spo-time" name="time" required><option value="">Select</option><option>Morning</option><option>Afternoon</option><option>Evening</option></select></div>
+          </div>
+          <div><label for="spo-about">What would you like to work on?</label><textarea id="spo-about" name="about" placeholder="Mindset, relationships, emotions, confidence..."></textarea></div>
+          <button type="submit" class="sms-btn gold">Request my 1:1 session</button>
+        </form>
+        <p class="sp-done">Thank you. WhatsApp has opened with your details - press send, and Shashi will confirm your session.</p>
+      </div>
+    </div>
+<script>
+/* Membership forms: open WhatsApp with the details. No ampersands, pipes or angle brackets. */
+(function(){
+  function goForm(id){
+    var tab = document.querySelector('[data-tab=membership]');
+    if (tab) { tab.click(); }
+    setTimeout(function(){
+      var box = document.getElementById(id);
+      if (box) { box.classList.add('open'); }
+      if (box) { box.scrollIntoView({behavior: 'smooth', block: 'start'}); }
+    }, 80);
+  }
+  document.querySelectorAll('[data-form]').forEach(function(b){
+    b.addEventListener('click', function(){ goForm(b.getAttribute('data-form')); });
+  });
+  if (location.hash === '#sp-one') { goForm('sp-one'); }
+  if (location.hash === '#sp-wait') { goForm('sp-wait'); }
+  var date = document.getElementById('spo-date');
+  if (date) { date.min = new Date().toISOString().slice(0, 10); }
+  document.querySelectorAll('.sp-form').forEach(function(form){
+    form.addEventListener('submit', function(ev){
+      ev.preventDefault();
+      var f = form.elements;
+      function v(name){ return f[name] ? f[name].value.trim() : ''; }
+      var lines;
+      if (form.getAttribute('data-kind') === 'wait') {
+        lines = ['Hi Shashi, please add me to the waitlist for The Elite Inner Circle (Diamond).', 'Name: ' + v('name'), 'WhatsApp: ' + v('phone')];
+      } else {
+        lines = ['Hi Shashi, I would like to book Personal Breakthrough with Shashi (1:1 session).', 'Name: ' + v('name'), 'WhatsApp: ' + v('phone')];
+        if (v('age')) { lines.push('Age: ' + v('age')); }
+        lines.push('Education: ' + v('education'));
+        lines.push('Occupation: ' + v('occupation'));
+        lines.push('Preferred date: ' + v('date'));
+        lines.push('Preferred time: ' + v('time'));
+        if (v('about')) { lines.push('I want to work on: ' + v('about')); }
+      }
+      if (v('email')) { lines.push('Email: ' + v('email')); }
+      form.parentNode.classList.add('sp-sent');
+      window.open('https://wa.me/919876732099?text=' + encodeURIComponent(lines.join('\n')), '_blank');
+    });
+  });
+})();
+</script>
     <div class="sms-split">
       <div class="sms-box">
         <h3>Use your points</h3>
@@ -345,7 +491,7 @@
       <div class="sms-box">
         <h3>How to join</h3>
         <p>Message Shashi on WhatsApp with the membership you want. She will share the details and payment personally, and apply any points you redeem.</p>
-        <div class="sms-row" style="justify-content:flex-start;margin-top:14px"><a class="sms-btn" href="/membership/">Full membership details</a></div>
+        <div class="sms-row" style="justify-content:flex-start;margin-top:14px"><a class="sms-btn" href="https://wa.me/919876732099?text=Hi%20Shashi%2C%20I%20would%20like%20to%20know%20more%20about%20the%20memberships." target="_blank" rel="noopener">Ask Shashi on WhatsApp</a></div>
       </div>
     </div>
   </section>
@@ -371,6 +517,7 @@
     });
     if (!found) { return show('pulse'); }
     tabs.forEach(function(b){ b.classList.toggle('on', b.getAttribute('data-tab') === name); });
+    root.classList.toggle('on-free', name === 'membership');
     history.replaceState(null, '', location.pathname + '?tab=' + name);
   }
   tabs.forEach(function(b){
@@ -428,8 +575,20 @@
     }).catch(function(){ return ''; });
   }
 
+  function drawPrices(me){
+    if (!me.conf) { return; }
+    if (!me.conf.prices) { return; }
+    Object.keys(me.conf.prices).forEach(function(k){
+      root.querySelectorAll('[data-price=' + k + ']').forEach(function(n){
+        n.textContent = '₹' + Number(me.conf.prices[k]).toLocaleString('en-IN');
+      });
+    });
+  }
+
   function drawMe(me){
+    drawPrices(me);
     if (!me.logged_in) { return; }
+    root.classList.add('in');
     var first = String(me.name ? me.name : '').split(' ')[0];
     if (first) { setAll('.sms-name', ', ' + first); }
     root.querySelector('.sms-sub').textContent = 'What would you like to work on today? Pick a place to start.';

@@ -265,13 +265,13 @@
     bot(['There are **two ways** to begin with Shashi:',
       '**1. Live Webinar - free.** Online and open to everyone. The easiest way to see whether this way of working is right for you.',
       '**2. ' + RRR + ' - ₹999 for 6 months.** Work on your mindset, confidence, emotional well-being and relationships: a private WhatsApp community, interactive live webinars, practical challenges and missions on Mentie Go, and **one personal 1:1 session** with Shashi. 100% online, for women aged 18 to 55.',
-      'Want to go deeper? There are also memberships: The Rise Circle (Silver), The Ascend Society (Diamond) and The Signature Transformation (one-to-one with Shashi).'], [
+      'Want to go deeper? There are four memberships: Unlocking Power (Starter), The Rise Circle (Gold), The Elite Inner Circle (Diamond) and Personal Breakthrough with Shashi (one-to-one mentorship).'], [
       ['Join the program', base + '#pay', true], ['Free webinar', base + '#register'], ['Memberships', '/member-space/?tab=membership'], ['How do I pay?', function(){ A.price(); }]]);
   };
   A.price = function(){
     bot(['**' + RRR + ': ₹999** for the full 6 months. The webinar is completely **free**.',
       'Pay by UPI: scan the QR code or send ₹999 to the UPI ID **shashipallav@ybl**, then share the screenshot on WhatsApp - Shashi adds you herself.',
-      'Card and netbanking are coming soon. Memberships: The Rise Circle (Silver) ₹9,999. The Ascend Society (Diamond) has limited seats - join the waitlist in the Member Area.'], [
+      'Card and netbanking are coming soon. Memberships: Unlocking Power (Starter) ₹9,999. The Rise Circle (Gold) ₹1,26,150, benchmarked to 10g of 24K gold, so the Member Area shows the current price. The Elite Inner Circle (Diamond) ₹4,99,999, limited seats. Personal Breakthrough with Shashi (one-to-one) ₹14,999.'], [
       ['Pay ₹999', base + '#pay', true],
       ['Send screenshot', wa('Hi Shashi, I have paid 999 for Revive, Rise and Relive. Sending the screenshot now.')],
       ['Memberships', '/member-space/?tab=membership']]);
@@ -532,7 +532,7 @@
     ['eq', ['iq', 'test', 'quiz', 'game', 'games', 'brain', 'puzzle', 'puzzles', 'play', 'level', 'levels']],
     ['missions', ['mission', 'missions', 'challenge', 'challenges', 'weekly', 'task']],
     ['wallet', ['wallet', 'points', 'point', 'redeem', 'signup', 'sign up', 'account', 'login', 'log in', 'otp']],
-    ['price', ['price', 'prices', 'fees', 'fee', 'cost', 'kitna', 'kitne', 'charges', 'charge', '999', 'rupees', 'rs', 'pay', 'payment', 'upi', 'paid', 'qr', 'membership', 'silver', 'gold', 'platinum']],
+    ['price', ['price', 'prices', 'fees', 'fee', 'cost', 'kitna', 'kitne', 'charges', 'charge', '999', 'rupees', 'rs', 'pay', 'payment', 'upi', 'paid', 'qr', 'membership', 'starter', 'gold', 'diamond', 'elite', 'mentorship']],
     ['programs', ['program', 'programs', 'programme', 'course', 'courses', 'revive', 'rise', 'relive', 'package', 'plan', 'plans', 'enroll', 'join', 'months', 'month', 'services', 'offer']],
     ['webinar', ['webinar', 'live', 'free', 'date', 'time', 'timing', 'register', 'registration', 'link']],
     ['therapy', ['therapy', 'therapist', 'counselling', 'counseling', 'counsellor', 'depression', 'mental', 'doctor', 'psychologist', 'psychiatrist', 'medicine']],

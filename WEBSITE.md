@@ -548,10 +548,25 @@ pill in the site's own header - homepage app bar and blog/page header -
 linking to `#dashboard`. The homepage menu has *My Dashboard* and *Membership*.
 
 **Membership page** (id 165, `/membership/`, from `website/pages/membership.html`,
-created once and then hers to edit in the block editor): Silver ₹9,999, Gold
-₹49,999, Platinum ₹4,99,999 at the owner's prices. **What each includes was
-not given**, so every card says "Benefits: details coming soon" - do not invent
-benefits. Joining is by WhatsApp because ₹4,99,999 is beyond a UPI transfer.
+created once and then hers to edit in the block editor). **Memberships since
+2 Dec 2026** ("Final Membership Architecture", from the owner):
+
+| # | Name | Tier | Price |
+|---|------|------|-------|
+| 01 | Unlocking Power | Starter Membership | ₹9,999 |
+| 02 | The Rise Circle | Gold Membership | ₹1,26,150 - benchmarked to 10g of 24K gold, configurable |
+| 03 | The Elite Inner Circle | Diamond Membership | ₹4,99,999 (limited seats, waitlist) |
+| 04 | Personal Breakthrough with Shashi | One-to-One Mentorship | ₹14,999 |
+
+The four sub-items on each card (Unleash Within, Inner Circle, Legacy Circle...)
+are the owner's own, added on the live Member Space on 26 Nov. **The Gold price
+moves with gold**: option `sp_g_gold_price`, set in Play & Grow → Admin → *The
+Rise Circle (Gold) price* (`POST /sp/v1/admin/price {gold}`); `/sp/v1/me`
+returns all four as `conf.prices`, and the Member Space fills any
+`[data-price=gold]` from it. `/membership/` is a block page, so its Gold figure
+is typed in and points to the Member Area for the current price - change it by
+hand when the gold price changes a lot. Joining is by WhatsApp because these
+amounts are beyond a UPI transfer.
 It renders through a new **`page` template** (all plain pages now get the
 dark-and-gold chrome).
 
@@ -579,7 +594,7 @@ program / See memberships*. Finishing one shows a **Congratulations** card
 with confetti and the points added (the same card appears when a game level
 opens).
 
-**Paid plans.** User meta `sp_plan` (`rrr`, `silver`, `gold`, `platinum`) and
+**Paid plans.** User meta `sp_plan` (`rrr`, `starter`, `gold`, `diamond`, `mentor`; the old `silver`/`platinum` keys were dropped on 2 Dec 2026 while no member held them) and
 `sp_plan_until` (YYYY-MM-DD, empty = no end; a past date = lapsed). Payments
 are manual (UPI, WhatsApp), so **Shashi sets the plan herself**: Play & Grow →
 Admin → *Paid members* → search by name, email or phone → plan + date → Save.
@@ -588,9 +603,9 @@ Administrators always count as members, to preview.
 **Wallet and redeem.** A redeem request takes the points off at once (on
 hold), creates a code like `SP-7F3K2Q`, and offers a WhatsApp message to Shashi
 with it. In the game's **Admin** tab (visible only to administrators) she marks
-it *Done* or *Rejects* it, which refunds the points. The Silver, Gold and
-Platinum memberships have **no prices on the site yet** - redemption only
-records how many points the member wants to use.
+it *Done* or *Rejects* it, which refunds the points. Redemption only records
+how many points the member wants to use against which membership; Shashi
+applies them when she shares the payment.
 
 **Accounts - OTP, waiting on email (3 Nov 2026).** The owner asked for OTP
 login. Built: email -> 6-digit code (10 minutes, 5 tries, one resend a minute,

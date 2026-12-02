@@ -368,7 +368,7 @@
         detail.appendChild(h('div', { class: 'spg-card spg-join' }, [
           h('p', { class: 'em', text: '🔒' }),
           h('h3', { text: 'Missions are for paid members' }),
-          h('p', { class: 'lede', text: 'Join Revive, Rise & Relive or a Silver, Gold or Platinum membership to open every mission, and earn points each time you finish one.' }),
+          h('p', { class: 'lede', text: 'Join Revive, Rise & Relive or one of the memberships to open every mission, and earn points each time you finish one.' }),
           h('div', { class: 'spg-row', style: 'justify-content:center' }, [
             h('a', { class: 'spg-btn', href: '/#pay', onclick: close, text: 'Join the program · ₹999' }),
             h('a', { class: 'spg-btn ghost', href: '/membership/', text: 'See memberships' })]),
@@ -422,7 +422,7 @@
   function viewWallet() {
     var me = state.me;
     if (!me.logged_in) return wrap([h('p', { class: 'eyebrow', text: 'Wallet' }), h('h2', { text: 'Your points, your growth' }),
-      needAccount('Create a free account to collect points. 1 point = ₹1 towards a 1:1 session or a Silver, Gold or Platinum membership.')]);
+      needAccount('Create a free account to collect points. 1 point = ₹1 towards a 1:1 session with Shashi or a membership.')]);
     var item = h('select', null, me.conf.items.map(function (i) { return h('option', { value: i, text: i }); }));
     var amt = h('input', { type: 'number', min: me.conf.min_redeem, max: me.points, step: '1', value: Math.max(me.conf.min_redeem, Math.min(me.points, me.points)) });
     var err = h('p', { class: 'err' });
@@ -454,7 +454,7 @@
     wrap([
       h('div', { class: 'spg-bal' }, [h('p', { class: 'eyebrow', text: 'Wallet balance' }), h('p', { class: 'big', text: '★ ' + me.points }), h('p', { class: 'rs', text: '= ₹' + me.points })]),
       h('div', { class: 'spg-sec spg-card' }, [h('h3', { text: 'Use your points' }),
-        h('p', { class: 'lede', text: '1 point = ₹1. Use them for a 1:1 session with Shashi or a Silver, Gold or Platinum membership. From ' + me.conf.min_redeem + ' points.' }),
+        h('p', { class: 'lede', text: '1 point = ₹1. Use them for a 1:1 session with Shashi or a membership. From ' + me.conf.min_redeem + ' points.' }),
         h('label', { text: 'Use for' }), item, h('label', { text: 'Points' }), amt, err, h('div', { class: 'spg-row' }, [btn]), out]),
       (me.requests || []).length ? h('div', { class: 'spg-sec' }, [h('h3', { text: 'Your requests' }), reqs]) : null,
       h('div', { class: 'spg-sec' }, [h('h3', { text: 'History' }), hist])
@@ -631,10 +631,23 @@
         h('p', { class: 'lede', html: 'Missions are edited in wp-admin → Pages → <b>Missions</b>.' }),
         h('div', { class: 'spg-sec' }, [h('h3', { text: 'Call-back & 1:1 requests' }), leads]),
         h('div', { class: 'spg-sec' }, [h('h3', { text: 'Paid members' }), membersBox(o.plans || {})]),
+        h('div', { class: 'spg-sec' }, [h('h3', { text: 'The Rise Circle (Gold) price' }), goldBox((o.prices || {}).gold)]),
         h('div', { class: 'spg-sec' }, [h('h3', { text: 'Redeem requests' }), reqs]),
         h('div', { class: 'spg-sec' }, [h('h3', { text: 'Mission reflections' }), refl])]);
     }).catch(failed);
     function act(id, action) { api('admin/request', { id: id, action: action }).then(viewAdmin).catch(function (e) { alert(e.message); }); }
+  }
+  /* The Rise Circle follows the price of 10g of 24K gold: change it here and the Member Space shows it */
+  function goldBox(now) {
+    var inp = h('input', { type: 'number', min: '1000', step: '1', value: now || '', inputmode: 'numeric' });
+    var msg = h('span', { class: 'w' });
+    var save = h('button', { class: 'spg-btn', type: 'button', style: 'min-height:38px;padding:0 14px', text: 'Save', onclick: function () {
+      save.disabled = true; msg.textContent = '';
+      api('admin/price', { gold: inp.value }).then(function (r) { msg.textContent = 'Saved ✓ ₹' + Number(r.prices.gold).toLocaleString('en-IN'); save.disabled = false; })
+        .catch(function (e) { msg.textContent = e.message; save.disabled = false; });
+    } });
+    return h('div', null, [h('p', { class: 'lede', text: 'Benchmarked to 10g of 24K gold. Enter the new price in rupees when the gold rate moves.' }),
+      h('div', { class: 'spg-memf' }, [inp, save, msg])]);
   }
   /* find a member and set the plan that opens the missions */
   function membersBox(plans) {

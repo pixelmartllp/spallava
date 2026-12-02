@@ -41,9 +41,22 @@ function sp_g_conf() {
 		'mind_unlock'  => 8,    // of 12 per Mindset level
 		'mind_levels'  => 5,
 		'mind_guest'   => 1,
-		'items'        => array( '1:1 session', 'Silver membership', 'Gold membership', 'Platinum membership' ),
+		'items'        => array( 'Personal Breakthrough with Shashi (1:1)', 'Unlocking Power (Starter)', 'The Rise Circle (Gold)', 'The Elite Inner Circle (Diamond)' ),
 		// paid plans that open the missions; set per member in the Admin tab
-		'plans'        => array( 'rrr' => 'Revive, Rise & Relive', 'silver' => 'Silver', 'gold' => 'Gold', 'platinum' => 'Platinum' ),
+		'plans'        => array(
+			'rrr'     => 'Revive, Rise & Relive',
+			'starter' => 'Unlocking Power (Starter)',
+			'gold'    => 'The Rise Circle (Gold)',
+			'diamond' => 'The Elite Inner Circle (Diamond)',
+			'mentor'  => 'Personal Breakthrough with Shashi (1:1)',
+		),
+		// rupees; Gold follows the price of 10g of 24K gold, so it is an option the Admin tab can change
+		'prices'       => array(
+			'starter' => 9999,
+			'gold'    => (int) get_option( 'sp_g_gold_price', 126150 ),
+			'diamond' => 499999,
+			'mentor'  => 14999,
+		),
 		'notify'       => 'shashipallava@gmail.com', // where call-back and booking requests go
 		'otp_ttl'      => 10 * MINUTE_IN_SECONDS,
 		'otp_tries'    => 5,
@@ -221,7 +234,7 @@ function sp_g_me() {
 	$out = array(
 		'logged_in' => (bool) $uid,
 		'is_admin'  => sp_g_is_admin(),
-		'conf'      => array_intersect_key( sp_g_conf(), array_flip( array( 'per_level', 'daily_cap', 'unlock', 'guest_levels', 'min_redeem', 'items', 'signup_bonus', 'mind_points', 'mind_unlock', 'mind_levels' ) ) ),
+		'conf'      => array_intersect_key( sp_g_conf(), array_flip( array( 'per_level', 'daily_cap', 'unlock', 'guest_levels', 'min_redeem', 'items', 'prices', 'signup_bonus', 'mind_points', 'mind_unlock', 'mind_levels' ) ) ),
 		'otp'       => sp_g_otp_ready(),
 		'progress'  => sp_g_progress( $uid ),
 		'progress_mind' => sp_g_progress( $uid, 'mind' ),
@@ -776,6 +789,7 @@ add_action( 'rest_api_init', function () {
 			'leads'       => array_slice( get_option( 'sp_g_leads', array() ), 0, 100 ),
 			'mail_err'    => get_option( 'sp_g_mail_err', null ),
 			'plans'       => sp_g_conf()['plans'],
+			'prices'      => sp_g_conf()['prices'],
 			'paid'        => count( get_users( array( 'meta_key' => 'sp_plan', 'meta_compare' => 'EXISTS', 'fields' => 'ID' ) ) ),
 			'members'     => isset( $members['avail_roles']['subscriber'] ) ? $members['avail_roles']['subscriber'] : 0,
 			'bank'        => count( sp_g_bank() ),
@@ -892,6 +906,16 @@ add_action( 'rest_api_init', function () {
 		update_user_meta( $uid, 'sp_plan', $plan );
 		update_user_meta( $uid, 'sp_plan_until', $until );
 		return array( 'ok' => true, 'plan' => $plan, 'until' => $until );
+	} ) );
+
+	/* The Rise Circle (Gold) is priced at 10g of 24K gold, so its price moves */
+	register_rest_route( $ns, '/admin/price', array( 'methods' => 'POST', 'permission_callback' => $admin, 'callback' => function ( $req ) {
+		$price = (int) $req->get_param( 'gold' );
+		if ( $price < 1000 || $price > 10000000 ) {
+			return sp_g_err( 'sp_price', 'Enter the Gold price in rupees, for example 126150.' );
+		}
+		update_option( 'sp_g_gold_price', $price, false );
+		return array( 'ok' => true, 'prices' => sp_g_conf()['prices'] );
 	} ) );
 
 	/* assets: the bank, the game script and its stylesheet (push_game.py) */

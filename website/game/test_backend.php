@@ -73,12 +73,12 @@ $GLOBALS['today'] = '2026-10-14';
 $r = call( '/answer', array( 'id' => $iqL1[45], 'choice' => $bank[ $iqL1[45] ]['a'] ) );
 ok( 'next day pays again', 1 === $r['awarded'] );
 // redeem minimum
-ok( 'redeem below 100 refused', call( '/redeem', array( 'item' => 'Gold membership', 'points' => 60 ) ) instanceof WP_Error );
+ok( 'redeem below 100 refused', call( '/redeem', array( 'item' => 'The Rise Circle (Gold)', 'points' => 60 ) ) instanceof WP_Error );
 ok( 'unknown item refused', call( '/redeem', array( 'item' => 'Diamond', 'points' => 100 ) ) instanceof WP_Error );
 $GLOBALS['meta'][7]['sp_points'] = 150;
-$r = call( '/redeem', array( 'item' => 'Silver membership', 'points' => 100 ) );
+$r = call( '/redeem', array( 'item' => 'Unlocking Power (Starter)', 'points' => 100 ) );
 ok( 'redeem 100 of 150 leaves 50', is_array( $r ) && 50 === $r['points'] );
-ok( 'redeem more than balance refused', call( '/redeem', array( 'item' => 'Silver membership', 'points' => 100 ) ) instanceof WP_Error );
+ok( 'redeem more than balance refused', call( '/redeem', array( 'item' => 'Unlocking Power (Starter)', 'points' => 100 ) ) instanceof WP_Error );
 $me = sp_g_me();
 ok( 'me has both tracks and joined date', isset( $me['progress_mind']['levels'] ) && 5 === $me['progress_mind']['levels'] && $me['joined'] );
 
@@ -106,5 +106,5 @@ $before = (int) $GLOBALS['meta'][7]['sp_points'];
 $r = call( '/mission', array( 'id' => $m['weeks'][0]['id'], 'reflection' => 'I said no to one request and felt calm after.' ) );
 ok( 'member completes mission 1 and is paid', is_array( $r ) && $r['awarded'] === $m['weeks'][0]['points'] && $r['points'] === $before + $r['awarded'] );
 ok( 'same mission twice refused', call( '/mission', array( 'id' => $m['weeks'][0]['id'], 'reflection' => 'Again, trying for points twice.' ) ) instanceof WP_Error );
-ok( 'me says member with plan Gold', sp_g_me()['member'] && 'Gold' === sp_g_me()['plan'] );
+ok( 'me says member with plan Gold', sp_g_me()['member'] && 'The Rise Circle (Gold)' === sp_g_me()['plan'] );
 echo empty( $GLOBALS['fail'] ) ? "ALL PASS\n" : "SOME FAILED\n";

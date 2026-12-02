@@ -91,7 +91,7 @@ add_action( 'parse_request', function () {
 		'## Key pages',
 		'- [Home](' . $f['url'] . '): programs, free webinar registration, FAQ',
 		'- [About Shashi Pallava](' . $f['about'] . '): who she is, where she is based, how she works',
-		'- [Membership](' . home_url( '/membership/' ) . '): Silver, Gold and Platinum memberships',
+		'- [Membership](' . home_url( '/membership/' ) . '): four memberships - Unlocking Power (Starter), The Rise Circle (Gold), The Elite Inner Circle (Diamond) and Personal Breakthrough with Shashi (one-to-one mentorship)',
 		'- [Blog](' . home_url( '/blog/' ) . '): short reads on boundaries, relationships, healing and mindset',
 		'- [Policy](' . home_url( '/policy/' ) . '): privacy and points rules',
 		'',
