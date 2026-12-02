@@ -528,16 +528,16 @@
       } }, kids);
       setTimeout(function () { code.focus(); tick(); }, 50);
     } else {
-      var name = h('input', { type: 'text', autocomplete: 'name', placeholder: 'Your name' });
+      var pf = profileFields();
       var ph = phoneField();
       var ok = consentBox();
       btn = h('button', { class: 'spg-btn', type: 'submit', text: 'Create account · +' + me.conf.signup_bonus + ' ★ welcome' });
       kids = [h('p', { class: 'lede' }, ['Email verified: ', h('b', { text: otp.email }), '. One last step.']),
-        h('label', { text: 'Your name' }), name, h('label', { text: 'WhatsApp number' }), ph.row, ok.el, err, h('div', { class: 'spg-row' }, [btn])];
+        pf.top, h('label', { text: 'Mobile (WhatsApp) number' }), ph.row, pf.more, ok.el, err, h('div', { class: 'spg-row' }, [btn])];
       form = h('form', { onsubmit: function (e) {
         e.preventDefault(); err.textContent = ''; busy(true, 'Creating…');
         if (!ok.box.checked) { busy(false, 'Create account'); err.textContent = 'Please tick the box to agree - we need your consent to create the account.'; return; }
-        api('otp/profile', { email: otp.email, name: name.value.trim(), cc: ph.cc.value, phone: ph.num.value.trim(), consent: 1 }).then(function () { return signedIn(true); })
+        api('otp/profile', Object.assign({ email: otp.email, cc: ph.cc.value, phone: ph.num.value.trim(), consent: 1 }, pf.values())).then(function () { return signedIn(true); })
           .catch(function (e2) { busy(false, 'Create account'); err.textContent = e2.message; });
       } }, kids);
     }
@@ -565,7 +565,7 @@
       h('button', { type: 'button', class: mode === 'login' ? 'on' : null, text: 'Log in', onclick: function () { viewAccountPassword('login'); } })]);
     var f = {}, err = h('p', { class: 'err' });
     var fields = mode === 'signup'
-      ? [['name', 'Your name', 'text', 'name'], ['email', 'Email', 'email', 'email'], ['phone', 'WhatsApp number', 'tel', 'tel'], ['password', 'Password (8+ characters)', 'password', 'new-password']]
+      ? [['first_name', 'First name', 'text', 'given-name'], ['last_name', 'Last name', 'text', 'family-name'], ['email', 'Email', 'email', 'email'], ['phone', 'Mobile (WhatsApp) number', 'tel', 'tel'], ['password', 'Password (8+ characters)', 'password', 'new-password'], ['occupation', 'Occupation (optional)', 'text', 'organization-title']]
       : [['email', 'Email', 'email', 'username'], ['password', 'Password', 'password', 'current-password']];
     var kids = [];
     var ph = phoneField();
@@ -646,7 +646,9 @@
       var pendRed = o.requests.filter(function (r) { return r.status === 'pending'; }).length;
       var week = (o.visitors || []).filter(function (v) { return now - v.at < 7 * DAY; }).length;
       var mailOk = !!(o.smtp && o.smtp.ok);
+      var toCheck = (o.webinar_regs || []).filter(function (r) { return r.status === 'payment_sent'; }).length;
       var cards = [
+        ['webinar', 'Webinar', String(o.webinar_n || 0), toCheck ? toCheck + (toCheck === 1 ? ' payment' : ' payments') + ' to check' : 'registrations', toCheck > 0],
         ['leads', 'Website leads', String(o.visitors_n || 0), week + ' this week', false],
         ['members', 'Members', String(o.members), (o.paid || 0) + ' paid', false],
         ['requests', 'Call-backs & 1:1', newLeads ? newLeads + ' new' : '0', (o.leads || []).length + ' in all', newLeads > 0],
@@ -654,7 +656,7 @@
         ['requests', 'Redeem requests', pendRed ? pendRed + ' pending' : '0', 'points on hold', pendRed > 0],
         ['settings', 'Email', mailOk ? 'Working' : 'Off', mailOk ? o.smtp.user : 'set it up in Settings', !mailOk]
       ];
-      var TABS = [['overview', 'Overview'], ['leads', 'Leads'], ['requests', 'Requests'], ['members', 'Members'], ['privacy', 'Privacy'], ['settings', 'Settings']];
+      var TABS = [['overview', 'Overview'], ['webinar', 'Webinar'], ['leads', 'Leads'], ['requests', 'Requests'], ['members', 'Members'], ['privacy', 'Privacy'], ['settings', 'Settings']];
       var body = h('div', { class: 'spg-adm-body' });
       var bar = h('div', { class: 'spg-atabs', role: 'tablist' });
       function sec(title, kid, note) { return h('section', { class: 'spg-acard' }, [h('div', { class: 'spg-acard-h' }, [h('h3', { text: title }), note ? h('span', { text: note }) : null]), kid]); }
@@ -670,6 +672,10 @@
             sec('Call-backs & 1:1 requests', mkLeads(4), newLeads ? newLeads + ' new' : 'all handled'),
             sec('Data requests', privacyBox((o.privacy || []).slice(0, 3)), openPriv ? openPriv + ' open' : 'none open'),
             sec('Redeem requests', mkReqs(3), pendRed ? pendRed + ' pending' : 'none pending')]));
+        } else if (t === 'webinar') {
+          var wd = o.webinar || {};
+          body.appendChild(sec(wd.title || 'Webinar', webinarBox(o.webinar_regs || [], o.webinar_n || 0),
+            [wd.date, wd.time, wd.fee ? '\u20B9' + wd.fee : 'free'].filter(Boolean).join(' · ')));
         } else if (t === 'leads') {
           body.appendChild(sec('Website leads', visitorsBox(o.visitors || [], o.visitors_n || 0), 'newest 50 · CSV has all'));
         } else if (t === 'requests') {
@@ -718,11 +724,54 @@
     if (!list.length) box.appendChild(h('p', { class: 'lede', style: 'padding:10px 0', text: 'No data requests. They come from the form on the privacy page.' }));
     return box;
   }
+  /* sign-up (owner, 2 Dec 2026): first and last name required, occupation and
+     what she is going through optional - the second only Shashi reads */
+  function profileFields() {
+    var first = h('input', { type: 'text', autocomplete: 'given-name', placeholder: 'First name' });
+    var last = h('input', { type: 'text', autocomplete: 'family-name', placeholder: 'Last name' });
+    var occ = h('input', { type: 'text', autocomplete: 'organization-title', placeholder: 'For example teacher, homemaker, business' });
+    var con = h('textarea', { rows: '3', placeholder: 'Only Shashi reads this' });
+    return {
+      top: h('div', null, [h('label', { text: 'First name' }), first, h('label', { text: 'Last name' }), last]),
+      more: h('div', null, [h('label', { text: 'Occupation (optional)' }), occ,
+        h('label', { text: 'What emotional difficulty are you going through? (optional, confidential to Shashi)' }), con]),
+      values: function () { return { first_name: first.value.trim(), last_name: last.value.trim(), occupation: occ.value.trim(), concern: con.value.trim() }; }
+    };
+  }
   /* DPDP: a clear, unticked box that names the purpose and the age limit */
   function consentBox() {
     var box = h('input', { type: 'checkbox' });
     var el = h('label', { class: 'spg-ok' }, [box, h('span', { html: 'I am 18 or older and agree that Shashi Pallava may use my name, email and WhatsApp number to run my account and contact me about it, as set out in the <a href="/policy/" target="_blank" rel="noopener">privacy notice</a>.' })]);
     return { box: box, el: el };
+  }
+  /* webinar registrations from /webinar/: check UPI payments, mark them paid */
+  function webinarBox(list, total) {
+    var names = { registered: 'Registered', unpaid: 'Not paid', payment_sent: 'Check payment', paid: 'Paid', rejected: 'Rejected' };
+    var box = h('div', { class: 'spg-list' });
+    list.forEach(function (r) {
+      var wa = 'https://wa.me/' + String(r.phone || '').replace(/\D/g, '');
+      var acts = r.status === 'payment_sent' || r.status === 'unpaid' ? h('span', null, [
+        h('button', { class: 'spg-btn', type: 'button', style: 'min-height:36px;padding:0 12px', text: 'Mark paid', onclick: function () {
+          if (confirm('Mark ' + r.first + ' as paid? She gets the confirmation email.')) api('admin/webinar', { id: r.id, action: 'paid' }).then(viewAdmin).catch(function (e) { alert(e.message); }); } }), ' ',
+        h('button', { class: 'spg-btn ghost', type: 'button', style: 'min-height:36px;padding:0 12px', text: 'Reject', onclick: function () {
+          if (confirm('Reject this payment?')) api('admin/webinar', { id: r.id, action: 'reject' }).then(viewAdmin).catch(function (e) { alert(e.message); }); } })])
+        : h('span', { class: 'spg-chip ' + (r.status === 'paid' || r.status === 'registered' ? 'done' : 'pending'), text: names[r.status] || r.status });
+      box.appendChild(h('div', { class: 'spg-li' }, [h('div', null, [
+        h('p', null, [h('span', { class: 'spg-chip ' + (r.status === 'paid' || r.status === 'registered' ? 'done' : 'pending'), text: names[r.status] || r.status }), ' ', h('b', { text: r.first + ' ' + r.last }),
+          ' · ', h('a', { href: wa, target: '_blank', rel: 'noopener', style: 'color:inherit', text: r.phone })]),
+        h('p', { class: 'w', text: [r.id, r.email, r.city, r.occupation, r.fee ? '\u20B9' + r.fee : 'free', r.utr ? 'UPI ref ' + r.utr : '', r.source ? 'from ' + r.source : '', when(r.at)].filter(Boolean).join(' · ') }),
+        r.concern ? h('p', { class: 'w', html: '<b>Confidential:</b> ' }, [document.createTextNode(r.concern)]) : null]), acts]));
+    });
+    if (!list.length) box.appendChild(h('p', { class: 'lede', style: 'padding:10px 0', text: 'No registrations yet. The page is shashipallava.com/webinar/' }));
+    var dl = h('button', { class: 'spg-btn', type: 'button', style: 'min-height:38px;padding:0 14px;margin-top:10px', text: 'Download all ' + total + ' as CSV', onclick: function () {
+      dl.disabled = true;
+      api('admin/webinar.csv').then(function (r) {
+        var url = URL.createObjectURL(new Blob(['\uFEFF' + r.csv], { type: 'text/csv;charset=utf-8' }));
+        var a = h('a', { href: url, download: 'shashipallava-webinar-' + new Date().toISOString().slice(0, 10) + '.csv' });
+        document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url); dl.disabled = false;
+      }).catch(function (e) { alert(e.message); dl.disabled = false; });
+    } });
+    return h('div', null, [box, dl]);
   }
   /* visitors who filled the popup on any page: newest 50 here, all of them as a CSV */
   function visitorsBox(list, total) {
@@ -793,7 +842,8 @@
           .catch(function (e) { msg.textContent = e.message; save.disabled = false; });
       } });
       return h('div', { class: 'spg-li spg-mem' }, [h('div', null, [h('p', null, [h('b', { text: u.name }), ' · ' + u.points + ' ★']),
-        h('p', { class: 'w', text: u.email + (u.phone ? ' · ' + u.phone : '') + (u.plan && !u.active ? ' · plan ended' : '') })]),
+        h('p', { class: 'w', text: u.email + (u.phone ? ' · ' + u.phone : '') + (u.occupation ? ' · ' + u.occupation : '') + (u.plan && !u.active ? ' · plan ended' : '') }),
+        u.concern ? h('p', { class: 'w', html: '<b>Confidential:</b> ' }, [document.createTextNode(u.concern)]) : null]),
         h('div', { class: 'spg-memf' }, [sel, until, save, msg])]);
     }
     function load() {

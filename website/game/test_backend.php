@@ -133,4 +133,21 @@ ok( 'call back with consent saved with its record', is_array( $c ) && 'contact' 
 ok( 'data request needs a kind', call( '/privacy', array( 'kind' => 'x', 'name' => 'Asha', 'email' => 'asha@example.com' ) ) instanceof WP_Error );
 $pr = call( '/privacy', array( 'kind' => 'erase', 'name' => 'Asha', 'email' => 'asha@example.com', 'details' => 'Please delete me.' ) );
 ok( 'data request saved with a reference', is_array( $pr ) && 0 === strpos( $pr['id'], 'P-' ) && 'erase' === $GLOBALS['opts']['sp_g_privacy'][0]['kind'] );
+// webinar landing: registration, payment reference, admin
+$keep_page = $GLOBALS['page'];
+$GLOBALS['page'] = (object) array( 'post_status' => 'publish', 'post_content' => '<p>Title: From Overwhelm to Clarity</p><p>Date: Sunday, 14 December 2026</p><p>Fee: 0</p>' );
+$wr = array( 'first_name' => 'Asha', 'last_name' => 'Rani', 'cc' => '91', 'phone' => '9814012345', 'consent' => 1 );
+ok( 'webinar needs a last name', call( '/webinar/register', array_merge( $wr, array( 'last_name' => '' ) ) ) instanceof WP_Error );
+ok( 'webinar needs consent', call( '/webinar/register', array_merge( $wr, array( 'consent' => 0 ) ) ) instanceof WP_Error );
+$r = call( '/webinar/register', $wr );
+ok( 'free webinar: registered straight away', is_array( $r ) && 'registered' === $r['status'] && 0 === $r['fee'] );
+$GLOBALS['page'] = (object) array( 'post_status' => 'publish', 'post_content' => '<p>Title: From Overwhelm to Clarity</p><p>Fee: Rs 99</p>' );
+ok( 'fee read from the details page', 99 === sp_g_webinar()['fee'] );
+$r = call( '/webinar/register', array_merge( $wr, array( 'email' => 'asha@example.com', 'occupation' => 'Teacher', 'concern' => 'Overthinking at night.' ) ) );
+ok( 'paid webinar: waits for payment', is_array( $r ) && 'unpaid' === $r['status'] && 99 === $r['fee'] );
+ok( 'occupation and concern kept on the registration', 'Teacher' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['occupation'] && 'Overthinking at night.' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['concern'] );
+ok( 'a too-short UPI reference is refused', call( '/webinar/paid', array( 'id' => $r['id'], 'utr' => '12' ) ) instanceof WP_Error );
+$p2 = call( '/webinar/paid', array( 'id' => $r['id'], 'utr' => '412345678901' ) );
+ok( 'UPI reference saved for Shashi to check', is_array( $p2 ) && 'payment_sent' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['status'] && '412345678901' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['utr'] );
+$GLOBALS['page'] = $keep_page;
 echo empty( $GLOBALS['fail'] ) ? "ALL PASS\n" : "SOME FAILED\n";

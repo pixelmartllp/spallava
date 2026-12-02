@@ -217,5 +217,6 @@
 .spg-acard .spg-list{border-top:0}
 .spg-acard .spg-li:last-child{border-bottom:0}
 @media (min-width:700px){.spg-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}
-@media (min-width:1000px){.spg-stats{grid-template-columns:repeat(6,minmax(0,1fr))}.spg-agrid{grid-template-columns:1fr 1fr}.spg-atabs{top:-28px}}
+@media (min-width:1000px){.spg-stats{grid-template-columns:repeat(7,minmax(0,1fr))}.spg-agrid{grid-template-columns:1fr 1fr}.spg-atabs{top:-28px}}
 .spg-li>.spg-chip,.spg-li>.spg-btn,.spg-li>a.spg-btn{align-self:flex-start;flex:none;height:auto}
+.spg textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--g-line);background:var(--g-card);color:var(--g-fg);font:inherit;min-height:80px}

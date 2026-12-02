@@ -836,6 +836,40 @@ accounts and SP Game API - no second user database.
 - Admin dashboard (Play & Grow -> Admin) was rebuilt the same day: six live
   numbers and tabs.
 
+## 7m. Webinar landing, sign-up fields, share images (2 Dec 2026)
+
+**Webinar landing - https://shashipallava.com/webinar/** (for Meta
+click-to-WhatsApp ads: after the chat, send people here). Static files in
+`website/landing/webinar/` (deploy by scp to `public_html/webinar/`), dark
+brand look, no site menu. Text is taken from the site's own copy - nothing new
+claimed. Details come from the page **webinar-details** (id 76): `Title:`,
+`Date:`, `Time:`, `Duration:`, `Where:` and **`Fee:`** (new; empty or 0 = free).
+- `GET /sp/v1/webinar`; `POST /sp/v1/webinar/register` (first, last, cc+phone
+  required; email, city, occupation, concern optional; DPDP consent; source
+  from utm / fbclid / ctwa_clid); `POST /sp/v1/webinar/paid {id, utr}`.
+- Free: registered at once, confirmation email if an email was given. Paid:
+  step 2 shows the amount, a UPI QR (qrcodejs from cdnjs) and an "open my UPI
+  app" link (`upi://pay?pa=shashipallav@ybl&am=...`), then asks for the UPI
+  transaction ID. Shashi checks it in her UPI app and presses **Mark paid** in
+  Play & Grow -> Admin -> **Webinar** (confirmation email goes out), or
+  Reject. CSV download. Option `sp_g_webinar_regs`, kept 1 year.
+- **Meta Pixel**: `META_PIXEL_ID` at the top of `webinar.js` - empty until the
+  owner gives it; then PageView, Lead, InitiateCheckout, AddPaymentInfo fire.
+
+**Sign-up fields** (owner): first name, last name, mobile required;
+occupation and "what emotional difficulty are you going through"
+(confidential to Shashi) optional - on the portal, Play & Grow (code and
+password) and the webinar form. `sp_g_profile_fields()`; user meta
+`first_name`, `last_name`, `sp_occupation`, `sp_concern`; Admin -> Members shows
+them, the concern marked Confidential. The portal's email step now also asks
+for consent before sending a code. Notice version `2026-12-02b`.
+
+**Share images, one per page** (1200x630, media 470-473): webinar,
+membership, privacy, portal - set as the pages' featured image (Slim SEO uses
+it for og:image) or as og tags in the static pages. Membership's Slim SEO
+title/description no longer say Silver/Gold/Platinum. Generator:
+`scratchpad share/cards.py` logic - photo right, Archivo, black and gold.
+
 ## 8. Sharing
 
 There were **no Open Graph tags at all**, which is why WhatsApp showed no

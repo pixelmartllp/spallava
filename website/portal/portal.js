@@ -295,7 +295,7 @@
       var me = S.me;
       shell('settings', 'Account Settings', [h('div', { class: 'grid g2' }, [
         card('Your details', 'To change your name, email or number, send a request - we update it for you.', [h('div', { class: 'list' }, [
-          ['Name', me.name], ['Email', me.email], ['WhatsApp', me.phone || '-'], ['Member since', me.joined ? day(me.joined) : '-'], ['Sign-in', me.otp ? 'One-time code by email' : 'Password']].map(function (r) {
+          ['Name', me.name], ['Email', me.email], ['WhatsApp', me.phone || '-'], ['Occupation', me.occupation || '-'], ['Member since', me.joined ? day(me.joined) : '-'], ['Sign-in', me.otp ? 'One-time code by email' : 'Password']].map(function (r) {
             return h('div', { class: 'li' }, [h('span', { class: 'w', text: r[0] }), h('b', { text: r[1] })]); })),
           h('div', { class: 'row' }, [h('a', { class: 'btn ghost', href: MAIN + '/policy/#your-rights', target: '_blank', rel: 'noopener', text: 'Correct or delete my data' })])]),
         card('Preferences', null, [h('div', { class: 'list' }, [
@@ -391,19 +391,29 @@
       box.appendChild(f);
       setTimeout(function () { code.focus(); }, 50);
     } else if (step === 'profile') {
-      var name = h('input', { type: 'text', autocomplete: 'name' });
+      var fn = h('input', { type: 'text', autocomplete: 'given-name' });
+      var ln = h('input', { type: 'text', autocomplete: 'family-name' });
+      var occ = h('input', { type: 'text', autocomplete: 'organization-title', placeholder: 'For example teacher, homemaker, business' });
+      var con = h('textarea', { placeholder: 'Only Shashi reads this' });
       var cc = h('select', null, [['91', '+91 IN'], ['1', '+1 US/CA'], ['44', '+44 UK'], ['61', '+61 AU'], ['971', '+971 AE'], ['65', '+65 SG']].map(function (c) { return h('option', { value: c[0], text: c[1] }); }));
       var num = h('input', { type: 'tel', inputmode: 'tel', autocomplete: 'tel-national', placeholder: '98765 43210' });
       var ok = h('input', { type: 'checkbox' });
       box.appendChild(h('p', { class: 'lede', text: 'Email verified. One last step to create your account.' }));
-      [h('label', null, ['Your name', name]), h('label', null, ['WhatsApp number', h('span', { class: 'ph' }, [cc, num])]),
+      [h('div', { class: 'two' }, [h('label', null, ['First name *', fn]), h('label', null, ['Last name *', ln])]),
+        h('label', null, ['Mobile (WhatsApp) number *', h('span', { class: 'ph' }, [cc, num])]),
+        h('label', null, ['Occupation (optional)', occ]),
+        h('label', null, ['What emotional difficulty are you going through? (optional - confidential to Shashi)', con]),
         h('label', { class: 'ok' }, [ok, h('span', { html: 'I am 18 or older and agree that Shashi Pallava may use my name, email and WhatsApp number to run my account and contact me about it, as set out in the <a href="' + MAIN + '/policy/" target="_blank" rel="noopener">privacy notice</a>.' })]),
         h('button', { class: 'btn', type: 'submit', text: 'Create my account' }), msg].forEach(function (k) { f.appendChild(k); });
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         if (!ok.checked) { msg.textContent = 'Please tick the box to agree.'; return; }
         msg.textContent = 'Creating…';
-        api('otp/profile', { email: S.otp.email, name: name.value.trim(), cc: cc.value, phone: num.value.trim(), consent: 1 })
+        if (fn.value.trim().length < 2) { msg.textContent = 'Please enter your first name.'; return; }
+        if (!ln.value.trim()) { msg.textContent = 'Please enter your last name.'; return; }
+        if (num.value.replace(/\D/g, '').length < 6) { msg.textContent = 'Please enter your mobile number.'; return; }
+        api('otp/profile', { email: S.otp.email, first_name: fn.value.trim(), last_name: ln.value.trim(), cc: cc.value, phone: num.value.trim(),
+          occupation: occ.value.trim(), concern: con.value.trim(), consent: 1 })
           .then(function () { return getNonce().then(load).then(render); }).catch(function (x) { msg.textContent = x.message; });
       });
       box.appendChild(f);
@@ -411,14 +421,20 @@
       var email = h('input', { type: 'email', autocomplete: 'email', inputmode: 'email', placeholder: 'you@example.com', value: S.otp.email || null });
       var hp = h('input', { class: 'hp', type: 'text', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });
       box.appendChild(h('p', { class: 'lede', text: 'Your courses, live classes, mentorship and rewards in one place. Enter your email and we will send you a one-time code - new here? The same code creates your free account.' }));
-      [h('label', null, ['Email', email]), hp, h('button', { class: 'btn', type: 'submit', text: 'Send my code' }), msg].forEach(function (k) { f.appendChild(k); });
+      var agree = h('input', { type: 'checkbox' });
+      [h('label', null, ['Email', email]), hp,
+        h('label', { class: 'ok' }, [agree, h('span', { html: 'I am 18 or older and agree that Shashi Pallava may use my email to send me a sign-in code and run my member account, as set out in the <a href="' + MAIN + '/policy/" target="_blank" rel="noopener">privacy notice</a>.' })]),
+        h('button', { class: 'btn', type: 'submit', text: 'Send my code' }), msg].forEach(function (k) { f.appendChild(k); });
       f.addEventListener('submit', function (e) {
-        e.preventDefault(); S.otp.email = email.value.trim(); msg.textContent = 'Sending…';
+        e.preventDefault();
+        if (!agree.checked) { msg.textContent = 'Please tick the box to agree before we email you a code.'; return; }
+        S.otp.email = email.value.trim(); msg.textContent = 'Sending\u2026';
         api('otp/send', { email: S.otp.email, website: hp.value }).then(function () { gate('code'); }).catch(function (x) { msg.textContent = x.message; });
       });
       box.appendChild(f);
     }
-    box.appendChild(h('p', { class: 'sub', style: 'text-align:center;margin-top:16px' }, [h('a', { href: MAIN, text: '← Back to shashipallava.com' })]));
+    box.appendChild(h('p', { class: 'sub', style: 'text-align:center;margin-top:16px' }, [h('a', { href: MAIN, text: '\u2190 Back to shashipallava.com' }), ' \u00B7 ',
+      h('a', { href: MAIN + '/policy/', target: '_blank', rel: 'noopener', text: 'Privacy notice' })]));
     app.textContent = '';
     app.appendChild(h('div', { class: 'gate' }, [box]));
   }

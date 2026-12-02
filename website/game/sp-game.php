@@ -284,6 +284,7 @@ function sp_g_me() {
 		$out['email']     = $u->user_email;
 		$out['joined']    = strtotime( $u->user_registered );
 		$out['phone']     = sp_g_meta( $uid, 'sp_phone', '' );
+		$out['occupation'] = sp_g_meta( $uid, 'sp_occupation', '' );
 		$plan             = sp_g_plan( $uid );
 		$out['member']    = sp_g_is_member( $uid );
 		$out['plan']      = $plan['active'] ? $plan['label'] : '';
@@ -434,7 +435,45 @@ add_action( 'clear_auth_cookie', function () {
    and under which version of the privacy notice (Section 6(10)). Bump
    SP_G_NOTICE whenever the policy page changes what we collect or why. */
 if ( ! defined( 'SP_G_NOTICE' ) ) {
-	define( 'SP_G_NOTICE', '2026-12-02' );
+	define( 'SP_G_NOTICE', '2026-12-02b' );
+}
+
+
+/** the sign-up profile (owner, 2 Dec 2026): first and last name and mobile are
+    required; occupation and "what you are going through" are optional, and the
+    second is confidential to Shashi - stored on the user, shown only in Admin. */
+function sp_g_profile_fields( $req ) {
+	$first = sanitize_text_field( (string) $req->get_param( 'first_name' ) );
+	$last  = sanitize_text_field( (string) $req->get_param( 'last_name' ) );
+	if ( '' === $first && '' === $last ) {
+		// older forms send one name
+		$parts = preg_split( '/\s+/', trim( sanitize_text_field( (string) $req->get_param( 'name' ) ) ), 2 );
+		$first = isset( $parts[0] ) ? $parts[0] : '';
+		$last  = isset( $parts[1] ) ? $parts[1] : '';
+	}
+	if ( strlen( $first ) < 2 ) {
+		return sp_g_err( 'sp_first', 'Please enter your first name.' );
+	}
+	if ( strlen( $last ) < 1 ) {
+		return sp_g_err( 'sp_last', 'Please enter your last name.' );
+	}
+	return array(
+		'first'      => substr( $first, 0, 40 ),
+		'last'       => substr( $last, 0, 40 ),
+		'occupation' => substr( sanitize_text_field( (string) $req->get_param( 'occupation' ) ), 0, 80 ),
+		'concern'    => substr( sanitize_textarea_field( (string) $req->get_param( 'concern' ) ), 0, 2000 ),
+	);
+}
+
+function sp_g_save_profile( $uid, $f ) {
+	update_user_meta( $uid, 'first_name', $f['first'] );
+	update_user_meta( $uid, 'last_name', $f['last'] );
+	if ( '' !== $f['occupation'] ) {
+		update_user_meta( $uid, 'sp_occupation', $f['occupation'] );
+	}
+	if ( '' !== $f['concern'] ) {
+		update_user_meta( $uid, 'sp_concern', array( 'text' => $f['concern'], 'at' => time() ) );
+	}
 }
 
 /** the consent a form sent, or an error if the required tick is missing */
@@ -542,11 +581,12 @@ add_action( 'rest_api_init', function () {
 		if ( ! get_transient( $key . '_ok' ) ) {
 			return sp_g_err( 'sp_otp_gone', 'Please verify your email again.', 403 );
 		}
-		$name  = sanitize_text_field( (string) $req->get_param( 'name' ) );
-		$phone = sp_g_phone( $req->get_param( 'cc' ), $req->get_param( 'phone' ) );
-		if ( strlen( $name ) < 2 ) {
-			return sp_g_err( 'sp_name', 'Please enter your name.' );
+		$prof  = sp_g_profile_fields( $req );
+		if ( is_wp_error( $prof ) ) {
+			return $prof;
 		}
+		$name  = $prof['first'] . ' ' . $prof['last'];
+		$phone = sp_g_phone( $req->get_param( 'cc' ), $req->get_param( 'phone' ) );
 		if ( is_wp_error( $phone ) ) {
 			return $phone;
 		}
@@ -569,7 +609,8 @@ add_action( 'rest_api_init', function () {
 			'user_email'   => $email,
 			'user_pass'    => wp_generate_password( 32, true, true ), // never used: sign-in is by code
 			'display_name' => $name,
-			'first_name'   => $name,
+			'first_name'   => $prof['first'],
+			'last_name'    => $prof['last'],
 			'role'         => 'subscriber',
 		) );
 		if ( is_wp_error( $uid ) ) {
@@ -578,6 +619,7 @@ add_action( 'rest_api_init', function () {
 		delete_transient( $key . '_ok' );
 		update_user_meta( $uid, 'sp_phone', $phone );
 		update_user_meta( $uid, 'sp_consent', $consent );
+		sp_g_save_profile( $uid, $prof );
 		update_user_meta( $uid, 'sp_points', 0 );
 		$bonus = sp_g_conf()['signup_bonus'];
 		if ( $bonus ) {
@@ -595,13 +637,14 @@ add_action( 'rest_api_init', function () {
 		if ( ! sp_g_throttle( 'reg', 5, HOUR_IN_SECONDS ) ) {
 			return sp_g_err( 'sp_slow', 'Too many sign-ups from here. Please try later.', 429 );
 		}
-		$name  = sanitize_text_field( (string) $req->get_param( 'name' ) );
+		$prof  = sp_g_profile_fields( $req );
+		if ( is_wp_error( $prof ) ) {
+			return $prof;
+		}
+		$name  = $prof['first'] . ' ' . $prof['last'];
 		$email = sanitize_email( (string) $req->get_param( 'email' ) );
 		$phone = sp_g_phone( $req->get_param( 'cc' ), $req->get_param( 'phone' ) );
 		$pass  = (string) $req->get_param( 'password' );
-		if ( strlen( $name ) < 2 ) {
-			return sp_g_err( 'sp_name', 'Please enter your name.' );
-		}
 		if ( ! is_email( $email ) ) {
 			return sp_g_err( 'sp_email', 'Please enter a valid email.' );
 		}
@@ -629,7 +672,8 @@ add_action( 'rest_api_init', function () {
 			'user_email'   => $email,
 			'user_pass'    => $pass,
 			'display_name' => $name,
-			'first_name'   => $name,
+			'first_name'   => $prof['first'],
+			'last_name'    => $prof['last'],
 			'role'         => 'subscriber',
 		) );
 		if ( is_wp_error( $uid ) ) {
@@ -637,6 +681,7 @@ add_action( 'rest_api_init', function () {
 		}
 		update_user_meta( $uid, 'sp_phone', $phone );
 		update_user_meta( $uid, 'sp_consent', $consent );
+		sp_g_save_profile( $uid, $prof );
 		update_user_meta( $uid, 'sp_points', 0 );
 		$bonus = sp_g_conf()['signup_bonus'];
 		if ( $bonus ) {
@@ -913,6 +958,9 @@ add_action( 'rest_api_init', function () {
 			'visitors'    => array_slice( get_option( 'sp_g_visitors', array() ), 0, 50 ),
 			'visitors_n'  => count( get_option( 'sp_g_visitors', array() ) ),
 			'privacy'     => array_slice( get_option( 'sp_g_privacy', array() ), 0, 50 ),
+			'webinar_regs' => array_slice( get_option( 'sp_g_webinar_regs', array() ), 0, 100 ),
+			'webinar_n'   => count( get_option( 'sp_g_webinar_regs', array() ) ),
+			'webinar'     => sp_g_webinar(),
 			'mail_err'    => get_option( 'sp_g_mail_err', null ),
 			// never the password: only who the site sends as, and whether the test mail went
 			'smtp'        => array_intersect_key( (array) get_option( 'sp_g_smtp', array() ), array_flip( array( 'host', 'port', 'secure', 'user', 'from', 'ok' ) ) ),
@@ -1007,7 +1055,9 @@ add_action( 'rest_api_init', function () {
 			$plan  = sp_g_plan( $u->ID );
 			$out[] = array( 'uid' => $u->ID, 'name' => $u->display_name, 'email' => $u->user_email,
 				'phone' => sp_g_meta( $u->ID, 'sp_phone', '' ), 'plan' => $plan['key'], 'until' => $plan['until'],
-				'active' => $plan['active'], 'points' => (int) sp_g_meta( $u->ID, 'sp_points', 0 ) );
+				'active' => $plan['active'], 'points' => (int) sp_g_meta( $u->ID, 'sp_points', 0 ),
+				'occupation' => sp_g_meta( $u->ID, 'sp_occupation', '' ),
+				'concern' => sp_g_meta( $u->ID, 'sp_concern', array( 'text' => '' ) )['text'] );
 		}
 		return $out;
 	} ) );
@@ -1121,6 +1171,133 @@ See you inside: " . home_url( '/member-space/' ) );
 			}
 		}
 		return sp_g_err( 'sp_none', 'No such request.', 404 );
+	} ) );
+
+	/* ---- Webinar landing (/webinar/, for Meta click-to-WhatsApp ads) ----
+	   Details come from the page "webinar-details" (Title:, Date:, Time:,
+	   Duration:, Where:, Fee:). An empty or 0 Fee means a free webinar. A
+	   registration is saved, Shashi is emailed, and for a paid webinar the
+	   person pays by UPI and sends the transaction reference; Shashi marks it
+	   paid in Admin, which emails the confirmation. */
+	register_rest_route( $ns, '/webinar', array( 'methods' => 'GET', 'permission_callback' => $open, 'callback' => function () {
+		return sp_g_webinar();
+	} ) );
+
+	register_rest_route( $ns, '/webinar/register', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
+		if ( '' !== (string) $req->get_param( 'website' ) ) {
+			return sp_g_err( 'sp_spam', 'Please try again.' );
+		}
+		$prof = sp_g_profile_fields( $req );
+		if ( is_wp_error( $prof ) ) {
+			return $prof;
+		}
+		$phone = sp_g_phone( $req->get_param( 'cc' ), $req->get_param( 'phone' ) );
+		if ( is_wp_error( $phone ) ) {
+			return $phone;
+		}
+		$email = sanitize_email( (string) $req->get_param( 'email' ) );
+		if ( '' !== $email && ! is_email( $email ) ) {
+			return sp_g_err( 'sp_email', 'Please enter a valid email address, or leave it empty.' );
+		}
+		$consent = sp_g_consent( $req, 'webinar_registration' );
+		if ( is_wp_error( $consent ) ) {
+			return $consent;
+		}
+		if ( ! sp_g_throttle( 'webreg', 6, HOUR_IN_SECONDS ) ) {
+			return sp_g_err( 'sp_slow', 'Too many registrations from here. Please try again later.', 429 );
+		}
+		$w   = sp_g_webinar();
+		$row = array(
+			'id' => 'W-' . strtoupper( wp_generate_password( 5, false ) ), 'webinar' => $w['title'] . ( $w['date'] ? ' - ' . $w['date'] : '' ),
+			'first' => $prof['first'], 'last' => $prof['last'], 'phone' => $phone, 'email' => $email,
+			'city' => substr( sanitize_text_field( (string) $req->get_param( 'city' ) ), 0, 60 ),
+			'occupation' => $prof['occupation'], 'concern' => $prof['concern'],
+			'fee' => $w['fee'], 'status' => $w['fee'] > 0 ? 'unpaid' : 'registered', 'utr' => '',
+			'source' => substr( sanitize_text_field( (string) $req->get_param( 'source' ) ), 0, 120 ),
+			'uid' => get_current_user_id(), 'at' => time(), 'consent' => $consent,
+		);
+		$all = get_option( 'sp_g_webinar_regs', array() );
+		array_unshift( $all, $row );
+		update_option( 'sp_g_webinar_regs', array_slice( $all, 0, 5000 ), false );
+		if ( ! ( sp_g_is_admin() && $req->get_param( 'dry' ) ) ) {
+			wp_mail( sp_g_conf()['notify'], 'Webinar registration ' . $row['id'] . ': ' . $prof['first'] . ' ' . $prof['last'],
+				implode( "\n", array( 'New registration from the webinar page.', '', 'Webinar: ' . $row['webinar'],
+					'Name: ' . $prof['first'] . ' ' . $prof['last'], 'WhatsApp: ' . $phone . ' - https://wa.me/' . preg_replace( '/\D/', '', $phone ),
+					'Email: ' . ( $email ? $email : '-' ), 'City: ' . ( $row['city'] ? $row['city'] : '-' ), 'Occupation: ' . ( $row['occupation'] ? $row['occupation'] : '-' ),
+					'Fee: ' . ( $row['fee'] > 0 ? 'Rs ' . $row['fee'] . ' - waiting for payment' : 'free' ), 'Came from: ' . ( $row['source'] ? $row['source'] : '-' ),
+					$row['concern'] ? "\nWhat she is going through (confidential):\n" . $row['concern'] : '', '', 'All registrations: ' . home_url( '/#admin' ) ) ),
+				array( 'Content-Type: text/plain; charset=UTF-8' ) );
+			if ( $email && 0 === (int) $row['fee'] ) {
+				sp_g_mail( $email, 'You are registered: ' . $w['title'], sp_g_webinar_confirm_text( $prof['first'], $w ) );
+			}
+		}
+		return array( 'ok' => true, 'id' => $row['id'], 'fee' => $row['fee'], 'status' => $row['status'] );
+	} ) );
+
+	register_rest_route( $ns, '/webinar/paid', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
+		$id  = strtoupper( sanitize_text_field( (string) $req->get_param( 'id' ) ) );
+		$utr = preg_replace( '/[^A-Za-z0-9]/', '', (string) $req->get_param( 'utr' ) );
+		if ( strlen( $utr ) < 6 || strlen( $utr ) > 30 ) {
+			return sp_g_err( 'sp_utr', 'Please enter the UPI transaction ID (UTR) shown in your payment app.' );
+		}
+		if ( ! sp_g_throttle( 'webpaid', 10, HOUR_IN_SECONDS ) ) {
+			return sp_g_err( 'sp_slow', 'Too many tries from here. Please send the payment screenshot on WhatsApp.', 429 );
+		}
+		$all = get_option( 'sp_g_webinar_regs', array() );
+		foreach ( $all as &$r ) {
+			if ( $r['id'] === $id ) {
+				if ( 'paid' === $r['status'] ) {
+					return array( 'ok' => true, 'status' => 'paid' );
+				}
+				$r['utr']    = substr( $utr, 0, 30 );
+				$r['status'] = 'payment_sent';
+				$r['paid_at'] = time();
+				update_option( 'sp_g_webinar_regs', $all, false );
+				wp_mail( sp_g_conf()['notify'], 'Webinar payment to check ' . $id . ': ' . $r['first'] . ' ' . $r['last'],
+					implode( "\n", array( $r['first'] . ' ' . $r['last'] . ' says they paid Rs ' . $r['fee'] . ' for ' . $r['webinar'] . '.', '',
+						'UPI transaction ID: ' . $r['utr'], 'WhatsApp: ' . $r['phone'], '', 'Check it in your UPI app, then mark it paid: ' . home_url( '/#admin' ) ) ),
+					array( 'Content-Type: text/plain; charset=UTF-8' ) );
+				return array( 'ok' => true, 'status' => 'payment_sent' );
+			}
+		}
+		return sp_g_err( 'sp_none', 'We could not find that registration. Please send the screenshot on WhatsApp.', 404 );
+	} ) );
+
+	register_rest_route( $ns, '/admin/webinar', array( 'methods' => 'POST', 'permission_callback' => $admin, 'callback' => function ( $req ) {
+		$id  = (string) $req->get_param( 'id' );
+		$act = (string) $req->get_param( 'action' );
+		$all = get_option( 'sp_g_webinar_regs', array() );
+		foreach ( $all as &$r ) {
+			if ( $r['id'] === $id ) {
+				$r['status'] = 'paid' === $act ? 'paid' : ( 'reject' === $act ? 'rejected' : $r['status'] );
+				$r['closed'] = time();
+				update_option( 'sp_g_webinar_regs', $all, false );
+				if ( 'paid' === $act && $r['email'] ) {
+					sp_g_mail( $r['email'], 'Payment received - you are registered', sp_g_webinar_confirm_text( $r['first'], sp_g_webinar() ) );
+				}
+				return array( 'ok' => true, 'status' => $r['status'] );
+			}
+		}
+		return sp_g_err( 'sp_none', 'No such registration.', 404 );
+	} ) );
+
+	register_rest_route( $ns, '/admin/webinar.csv', array( 'methods' => 'GET', 'permission_callback' => $admin, 'callback' => function () {
+		$rows = array( array( 'ID', 'Webinar', 'First name', 'Last name', 'WhatsApp', 'Email', 'City', 'Occupation', 'Fee', 'Status', 'UPI ref', 'Came from', 'Registered' ) );
+		foreach ( get_option( 'sp_g_webinar_regs', array() ) as $r ) {
+			$rows[] = array( $r['id'], $r['webinar'], $r['first'], $r['last'], ltrim( $r['phone'], '+' ), $r['email'], $r['city'], $r['occupation'],
+				$r['fee'], $r['status'], $r['utr'], $r['source'], wp_date( 'Y-m-d H:i', $r['at'] ) );
+		}
+		$csv = '';
+		foreach ( $rows as $row ) {
+			$csv .= implode( ',', array_map( function ( $c ) {
+				$c = (string) $c;
+				if ( preg_match( '/^[=+\-@]/', $c ) ) {
+					$c = "'" . $c;
+				}
+				return '"' . str_replace( '"', '""', $c ) . '"';
+			}, $row ) ) . "\r\n";
+		}
+		return array( 'csv' => $csv, 'count' => count( $rows ) - 1 );
 	} ) );
 
 	/* Website visitors: the popup on every page asks name, city, WhatsApp and
@@ -1273,7 +1450,7 @@ add_action( 'wp_footer', function () {
 
 /* a deleted member takes their reflections and requests with them */
 add_action( 'deleted_user', function ( $uid ) {
-	foreach ( array( 'sp_g_reflections', 'sp_g_requests', 'sp_g_leads', 'sp_g_visitors' ) as $opt ) {
+	foreach ( array( 'sp_g_reflections', 'sp_g_requests', 'sp_g_leads', 'sp_g_visitors', 'sp_g_webinar_regs' ) as $opt ) {
 		$list = get_option( $opt, array() );
 		$keep = array_values( array_filter( $list, function ( $r ) use ( $uid ) {
 			return (int) $r['uid'] !== (int) $uid;
@@ -1285,6 +1462,39 @@ add_action( 'deleted_user', function ( $uid ) {
 } );
 
 
+
+/** the webinar as Shashi wrote it on the page "webinar-details" */
+function sp_g_webinar() {
+	$out  = array( 'title' => 'Free live webinar with Shashi Pallava', 'date' => '', 'time' => '', 'duration' => '', 'where' => 'Online', 'fee' => 0,
+		'upi' => 'shashipallav@ybl', 'payee' => 'Shashi Pallava', 'whatsapp' => '919876732099' );
+	$page = get_page_by_path( 'webinar-details' );
+	if ( ! $page || 'publish' !== $page->post_status ) {
+		return $out;
+	}
+	$text = wp_strip_all_tags( str_replace( array( '</p>', '<br>', '<br />' ), "\n", $page->post_content ) );
+	foreach ( preg_split( '/\r?\n/', html_entity_decode( $text, ENT_QUOTES, 'UTF-8' ) ) as $line ) {
+		if ( ! preg_match( '/^\s*(Title|Date|Time|Duration|Where|Fee)\s*:\s*(.*)$/i', $line, $m ) ) {
+			continue;
+		}
+		$k = strtolower( $m[1] );
+		$v = trim( $m[2] );
+		if ( 'fee' === $k ) {
+			$out['fee'] = (int) preg_replace( '/[^0-9]/', '', $v );
+		} elseif ( '' !== $v ) {
+			$out[ $k ] = $v;
+		}
+	}
+	return $out;
+}
+
+function sp_g_webinar_confirm_text( $first, $w ) {
+	$when = trim( $w['date'] . ( $w['time'] ? ', ' . $w['time'] : '' ) );
+	return 'Hi ' . $first . ",\n\nYou are registered for " . $w['title'] . ( $when ? ' on ' . $when : '' ) . ".\n\n"
+		. ( $w['duration'] ? 'It runs for ' . $w['duration'] . ".\n\n" : '' )
+		. "Shashi sends the joining link on WhatsApp before it starts. Keep this email - and if you have a question, simply reply to it.\n\n"
+		. 'See you there: ' . home_url( '/webinar/' );
+}
+
 /* ---- retention (privacy notice, "How long we keep it") ----
    Once a day: website leads two years after their last contact, call-back
    and booking requests after one year, closed data requests one year after
@@ -1294,6 +1504,7 @@ add_action( 'sp_g_retention', function () {
 	$keep = array(
 		'sp_g_visitors' => function ( $r ) use ( $now ) { return $now - (int) $r['at'] < 2 * YEAR_IN_SECONDS; },
 		'sp_g_leads'    => function ( $r ) use ( $now ) { return $now - (int) $r['at'] < YEAR_IN_SECONDS; },
+		'sp_g_webinar_regs' => function ( $r ) use ( $now ) { return $now - (int) $r['at'] < YEAR_IN_SECONDS; },
 		'sp_g_privacy'  => function ( $r ) use ( $now ) { return 'done' !== $r['status'] || $now - (int) ( isset( $r['closed'] ) ? $r['closed'] : $r['at'] ) < YEAR_IN_SECONDS; },
 	);
 	foreach ( $keep as $opt => $fn ) {
