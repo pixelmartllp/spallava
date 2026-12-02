@@ -604,8 +604,9 @@
   function viewAdmin() {
     loading();
     api('admin/overview').then(function (o) {
+      function mkReqs(n) {
       var reqs = h('div', { class: 'spg-list' });
-      o.requests.forEach(function (r) {
+      o.requests.slice(0, n || 9999).forEach(function (r) {
         var acts = r.status === 'pending' ? h('span', null, [
           h('button', { class: 'spg-btn', type: 'button', style: 'min-height:36px;padding:0 12px', text: 'Done', onclick: function () { act(r.id, 'done'); } }), ' ',
           h('button', { class: 'spg-btn ghost', type: 'button', style: 'min-height:36px;padding:0 12px', text: 'Reject', onclick: function () { if (confirm('Reject and refund ' + r.points + ' points?')) act(r.id, 'reject'); } })
@@ -615,13 +616,16 @@
           h('p', { class: 'w', text: r.id + ' · ' + r.phone + ' · ' + r.email + ' · ' + when(r.at) })]), acts]));
       });
       if (!o.requests.length) reqs.appendChild(h('p', { class: 'lede', style: 'padding:10px 0', text: 'No redeem requests yet.' }));
+      return reqs; }
+      var reqs = mkReqs();
       var refl = h('div', { class: 'spg-list' });
       o.reflections.forEach(function (r) {
         refl.appendChild(h('div', { class: 'spg-li' }, [h('div', null, [h('p', null, [h('b', { text: r.name }), ' · ' + r.mission]), h('p', { text: r.note }), h('p', { class: 'w', text: when(r.at) })])]));
       });
       if (!o.reflections.length) refl.appendChild(h('p', { class: 'lede', style: 'padding:10px 0', text: 'No mission reflections yet.' }));
+      function mkLeads(n) {
       var leads = h('div', { class: 'spg-list' });
-      (o.leads || []).forEach(function (l) {
+      (o.leads || []).slice(0, n || 9999).forEach(function (l) {
         var digits = l.phone.replace(/\D/g, '');
         leads.appendChild(h('div', { class: 'spg-li' }, [h('div', null, [
           h('p', null, [h('span', { class: 'spg-chip ' + (l.kind === 'book' ? 'pending' : 'done'), text: l.kind === 'book' ? '1:1 booking' : 'Call back' }), ' ', h('b', { text: l.name }),
@@ -633,16 +637,68 @@
             api('admin/lead', { id: l.id }).then(viewAdmin).catch(function (e) { alert(e.message); }); } }) : h('span', { class: 'spg-chip done', text: 'done' })]));
       });
       if (!(o.leads || []).length) leads.appendChild(h('p', { class: 'lede', style: 'padding:10px 0', text: 'No call-back or booking requests yet.' }));
-      wrap([h('p', { class: 'eyebrow', text: 'Admin' }), h('h2', { text: o.members + ' members · ' + (o.paid || 0) + ' paid · ' + o.bank + ' questions' }),
-        h('p', { class: 'lede', html: 'Missions are edited in wp-admin → Pages → <b>Missions</b>.' }),
-        h('div', { class: 'spg-sec' }, [h('h3', { text: 'Website leads (' + (o.visitors_n || 0) + ')' }), visitorsBox(o.visitors || [], o.visitors_n || 0)]),
-        h('div', { class: 'spg-sec' }, [h('h3', { text: 'Call-back & 1:1 requests' }), leads]),
-        h('div', { class: 'spg-sec' }, [h('h3', { text: 'Data requests (DPDP) - answer within 30 days' }), privacyBox(o.privacy || [])]),
-        h('div', { class: 'spg-sec' }, [h('h3', { text: 'Paid members' }), membersBox(o.plans || {})]),
-        h('div', { class: 'spg-sec' }, [h('h3', { text: 'The Rise Circle (Gold) price' }), goldBox((o.prices || {}).gold)]),
-        h('div', { class: 'spg-sec' }, [h('h3', { text: 'Email sending (SMTP)' }), smtpBox(o.smtp || {}, o.mail_err)]),
-        h('div', { class: 'spg-sec' }, [h('h3', { text: 'Redeem requests' }), reqs]),
-        h('div', { class: 'spg-sec' }, [h('h3', { text: 'Mission reflections' }), refl])]);
+      return leads; }
+      var leads = mkLeads();
+      /* the dashboard: six numbers that say what needs doing, then one tab at a time */
+      var DAY = 86400, now = Date.now() / 1000;
+      var newLeads = (o.leads || []).filter(function (l) { return l.status === 'new'; }).length;
+      var openPriv = (o.privacy || []).filter(function (r) { return r.status === 'new'; }).length;
+      var pendRed = o.requests.filter(function (r) { return r.status === 'pending'; }).length;
+      var week = (o.visitors || []).filter(function (v) { return now - v.at < 7 * DAY; }).length;
+      var mailOk = !!(o.smtp && o.smtp.ok);
+      var cards = [
+        ['leads', 'Website leads', String(o.visitors_n || 0), week + ' this week', false],
+        ['members', 'Members', String(o.members), (o.paid || 0) + ' paid', false],
+        ['requests', 'Call-backs & 1:1', newLeads ? newLeads + ' new' : '0', (o.leads || []).length + ' in all', newLeads > 0],
+        ['privacy', 'Data requests', openPriv ? openPriv + ' open' : '0', 'answer within 30 days', openPriv > 0],
+        ['requests', 'Redeem requests', pendRed ? pendRed + ' pending' : '0', 'points on hold', pendRed > 0],
+        ['settings', 'Email', mailOk ? 'Working' : 'Off', mailOk ? o.smtp.user : 'set it up in Settings', !mailOk]
+      ];
+      var TABS = [['overview', 'Overview'], ['leads', 'Leads'], ['requests', 'Requests'], ['members', 'Members'], ['privacy', 'Privacy'], ['settings', 'Settings']];
+      var body = h('div', { class: 'spg-adm-body' });
+      var bar = h('div', { class: 'spg-atabs', role: 'tablist' });
+      function sec(title, kid, note) { return h('section', { class: 'spg-acard' }, [h('div', { class: 'spg-acard-h' }, [h('h3', { text: title }), note ? h('span', { text: note }) : null]), kid]); }
+      function latest(list, n) { var c = h('div', { class: 'spg-list' }); list.slice(0, n).forEach(function (x) { c.appendChild(x); }); return c; }
+      function pane(t) {
+        state.adminTab = t;
+        bar.querySelectorAll('button').forEach(function (b) { b.classList.toggle('on', b.dataset.t === t); b.setAttribute('aria-selected', b.dataset.t === t ? 'true' : 'false'); });
+        body.textContent = '';
+        if (t === 'overview') {
+          var vis = visitorsBox((o.visitors || []).slice(0, 5), o.visitors_n || 0);
+          body.appendChild(h('div', { class: 'spg-agrid' }, [
+            sec('Newest website leads', vis, 'last 5'),
+            sec('Call-backs & 1:1 requests', mkLeads(4), newLeads ? newLeads + ' new' : 'all handled'),
+            sec('Data requests', privacyBox((o.privacy || []).slice(0, 3)), openPriv ? openPriv + ' open' : 'none open'),
+            sec('Redeem requests', mkReqs(3), pendRed ? pendRed + ' pending' : 'none pending')]));
+        } else if (t === 'leads') {
+          body.appendChild(sec('Website leads', visitorsBox(o.visitors || [], o.visitors_n || 0), 'newest 50 · CSV has all'));
+        } else if (t === 'requests') {
+          body.appendChild(sec('Call-back & 1:1 requests', mkLeads()));
+          body.appendChild(sec('Redeem requests', mkReqs(), 'points stay on hold until you decide'));
+        } else if (t === 'members') {
+          body.appendChild(sec('Paid members', membersBox(o.plans || {}), 'search, then set the plan'));
+          body.appendChild(sec('Mission reflections', refl));
+        } else if (t === 'privacy') {
+          body.appendChild(sec('Data requests (DPDP)', privacyBox(o.privacy || []), 'answer within 30 days'));
+        } else {
+          body.appendChild(h('div', { class: 'spg-agrid' }, [
+            sec('The Rise Circle (Gold) price', goldBox((o.prices || {}).gold)),
+            sec('Email sending (SMTP)', smtpBox(o.smtp || {}, o.mail_err)),
+            sec('Content', h('p', { class: 'lede', html: 'Missions: wp-admin → Pages → <b>Missions</b>. Brain Game bank: ' + o.bank + ' questions. Zoom: wp-admin → <b>Zoom Events → Settings</b>.' }))]));
+        }
+      }
+      TABS.forEach(function (x) {
+        bar.appendChild(h('button', { type: 'button', role: 'tab', 'data-t': x[0], text: x[1], onclick: function () { pane(x[0]); } }));
+      });
+      var stats = h('div', { class: 'spg-stats' }, cards.map(function (c) {
+        return h('button', { type: 'button', class: 'spg-stat' + (c[4] ? ' hot' : ''), onclick: function () { pane(c[0]); } }, [
+          h('span', { class: 'k', text: c[1] }), h('b', { text: c[2] }), h('span', { class: 's', text: c[3] })]);
+      }));
+      var w = wrap([h('div', { class: 'spg-adm-head' }, [h('div', null, [h('p', { class: 'eyebrow', text: 'Admin' }), h('h2', { text: 'Dashboard' })]),
+        h('button', { class: 'spg-btn ghost', type: 'button', style: 'min-height:38px;padding:0 14px', text: '↻ Refresh', onclick: viewAdmin })]),
+        stats, bar, body]);
+      w.classList.add('spg-adm');
+      pane(state.adminTab || 'overview');
     }).catch(failed);
     function act(id, action) { api('admin/request', { id: id, action: action }).then(viewAdmin).catch(function (e) { alert(e.message); }); }
   }
