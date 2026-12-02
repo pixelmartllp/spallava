@@ -5,7 +5,7 @@ and the DPDP Rules 2025; the points rules and the not-therapy note are kept.
 """
 import pathlib
 
-OUT = pathlib.Path(r'd:\tpm\shi web\website\pages\policy.html')
+OUT = pathlib.Path(__file__).resolve().parent.parent / 'pages' / 'policy.html'
 blocks = []
 
 
