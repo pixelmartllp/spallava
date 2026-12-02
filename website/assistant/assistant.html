@@ -265,16 +265,16 @@
     bot(['There are **two ways** to begin with Shashi:',
       '**1. Live Webinar - free.** Online and open to everyone. The easiest way to see whether this way of working is right for you.',
       '**2. ' + RRR + ' - ₹999 for 6 months.** Work on your mindset, confidence, emotional well-being and relationships: a private WhatsApp community, interactive live webinars, practical challenges and missions on Mentie Go, and **one personal 1:1 session** with Shashi. 100% online, for women aged 18 to 55.',
-      'Want to go deeper? There are also Silver, Gold and Platinum memberships.'], [
-      ['Join the program', base + '#pay', true], ['Free webinar', base + '#register'], ['Memberships', '/membership/'], ['How do I pay?', function(){ A.price(); }]]);
+      'Want to go deeper? There are also memberships: The Rise Circle (Silver), The Ascend Society (Diamond) and The Signature Transformation (one-to-one with Shashi).'], [
+      ['Join the program', base + '#pay', true], ['Free webinar', base + '#register'], ['Memberships', '/member-space/?tab=membership'], ['How do I pay?', function(){ A.price(); }]]);
   };
   A.price = function(){
     bot(['**' + RRR + ': ₹999** for the full 6 months. The webinar is completely **free**.',
       'Pay by UPI: scan the QR code or send ₹999 to the UPI ID **shashipallav@ybl**, then share the screenshot on WhatsApp - Shashi adds you herself.',
-      'Card and netbanking are coming soon. Memberships: Silver ₹9,999, Gold ₹49,999, Platinum ₹4,99,999.'], [
+      'Card and netbanking are coming soon. Memberships: The Rise Circle (Silver) ₹9,999. The Ascend Society (Diamond) has limited seats - join the waitlist in the Member Area.'], [
       ['Pay ₹999', base + '#pay', true],
       ['Send screenshot', wa('Hi Shashi, I have paid 999 for Revive, Rise and Relive. Sending the screenshot now.')],
-      ['Memberships', '/membership/']]);
+      ['Memberships', '/member-space/?tab=membership']]);
   };
   A.webinar = function(){
     var lines = ['**Free live webinar** - for women who know they are capable of more, but feel stuck, overwhelmed or confused somewhere.',

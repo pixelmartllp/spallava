@@ -323,6 +323,27 @@
   .sp .regform{max-width:520px;margin-inline:auto}
   .sp .regnote{max-width:520px;margin-inline:auto}
 }
+/* ---- the shift: before / after coaching ---- */
+.sp .shift{margin-top:26px;display:grid;gap:10px;text-align:left}
+.sp .shead{display:none}
+.sp .srow{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px 18px;display:grid;gap:8px}
+.sp .srow h3{font-size:1rem;font-weight:800;line-height:1.3}
+.sp .srow p{display:flex;gap:12px;align-items:baseline;font-size:.92rem;line-height:1.45}
+.sp .srow b{flex:none;width:52px;font-size:.6rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+.sp .srow .was{color:var(--muted)}
+.sp .srow .now{color:var(--fg);font-weight:600}
+.sp .srow .now b{color:var(--gold)}
+@media (min-width:900px){
+  .sp .shift{gap:12px;margin-top:34px}
+  .sp .shead{display:grid;grid-template-columns:1fr 1fr 1.25fr;gap:24px;padding:0 26px 4px;
+    font-size:.64rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+  .sp .shead span:last-child{color:var(--gold)}
+  .sp .srow{grid-template-columns:1fr 1fr 1.25fr;gap:24px;align-items:center;padding:18px 26px;transition:border-color .2s}
+  .sp .srow:hover{border-color:var(--gold-line)}
+  .sp .srow b{display:none}
+  .sp .srow .now{position:relative;padding-left:30px}
+  .sp .srow .now::before{content:"→";position:absolute;left:0;color:var(--gold);font-weight:800}
+}
 /* ---- light theme ---- */
 .sp.light{
   --bg:#FAF7F2; --card:#FFFFFF; --card-2:#F3EEE6;
@@ -536,8 +557,9 @@
     </div>
     <p class="name rv notranslate">Shashi Pallava</p>
     <p class="role rv">Life, Relationship &amp; Mindset Coach · Mindset Mentor · Entrepreneur</p>
-    <p class="hloc rv">Based in Chandigarh, Punjab · Coaching women online across India</p>
-    <h1 class="rv">Become the <span>Unshakeable You</span></h1>
+    <p class="hloc rv">Coaching women online across India</p>
+    <h1 class="rv">Unlock The <span>Extraordinary U</span></h1>
+    <p class="role rv" style="margin:14px 0 0">From Within to Beyond</p>
     <p class="lede rv">Understand yourself better, build healthier relationships, and look at your life from a new perspective. When you begin to understand yourself, you start responding to life differently.</p>
     <div class="cta rv">
       <a class="btn" href="#register">Join Free Webinar</a>
@@ -771,6 +793,21 @@
     <a class="ighandle" href="https://www.instagram.com/ShashiPallava"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".6"/></svg>@shashipallava</a>
     <div class="igrid" id="igrid"></div>
     <div class="cta"><a class="btn btn-ghost" href="https://www.instagram.com/ShashiPallava">Follow on Instagram</a></div>
+  </div>
+</section>
+<section id="shift" class="shift-sec">
+  <div class="wrap center">
+    <p class="eyebrow rv">The Shift</p>
+    <h2 class="rv">Before and after coaching</h2>
+    <p class="sec-lede rv">Where you start, and where working with a life coach in India helps you get to.</p>
+    <div class="shift">
+      <div class="shead"><span>Development area</span><span>Before coaching</span><span>After working with a life coach</span></div>
+      <div class="srow rv"><h3>Decision Making</h3><p class="was"><b>Before</b>Reactive and stressful</p><p class="now"><b>After</b>Calm, strategic thinking</p></div>
+      <div class="srow rv"><h3>Leadership Presence</h3><p class="was"><b>Before</b>Limited authority</p><p class="now"><b>After</b>Strong executive confidence</p></div>
+      <div class="srow rv"><h3>Work-Life Balance</h3><p class="was"><b>Before</b>Burnout and exhaustion</p><p class="now"><b>After</b>Structured productivity</p></div>
+      <div class="srow rv"><h3>Business Vision</h3><p class="was"><b>Before</b>Short-term focus</p><p class="now"><b>After</b>Long-term strategic planning</p></div>
+      <div class="srow rv"><h3>Team Communication</h3><p class="was"><b>Before</b>Misalignment</p><p class="now"><b>After</b>Clear and effective leadership</p></div>
+    </div>
   </div>
 </section>
 <section id="community" class="comm">
