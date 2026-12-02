@@ -4,6 +4,7 @@
 // Minimal WordPress stand-ins to exercise sp-game.php's money logic offline.
 define( 'ABSPATH', '/' );
 define( 'HOUR_IN_SECONDS', 3600 );
+define( 'DAY_IN_SECONDS', 86400 ); define( 'YEAR_IN_SECONDS', 31536000 );
 define( 'MINUTE_IN_SECONDS', 60 );
 $GLOBALS['routes'] = array();
 $GLOBALS['meta']   = array();
@@ -124,4 +125,12 @@ ok( 'lead mails Shashi and the visitor', 2 === count( $GLOBALS['mails'] ) );
 $r2 = call( '/lead', array_merge( $v, array( 'city' => 'Chandigarh' ) ) );
 ok( 'same person again updates the row', 1 === count( $GLOBALS['opts']['sp_g_visitors'] ) && 2 === $GLOBALS['opts']['sp_g_visitors'][0]['visits'] && 'Chandigarh' === $GLOBALS['opts']['sp_g_visitors'][0]['city'] && $r2['id'] === $r['id'] );
 ok( 'no second round of emails for a repeat', 2 === count( $GLOBALS['mails'] ) );
+// DPDP consent records and data requests
+ok( 'lead keeps a consent record with the notice version', SP_G_NOTICE === $GLOBALS['opts']['sp_g_visitors'][0]['consent']['notice'] && false === $GLOBALS['opts']['sp_g_visitors'][0]['consent']['updates'] );
+ok( 'call back without consent refused', call( '/contact', array( 'kind' => 'call', 'name' => 'Asha', 'cc' => '91', 'phone' => '9814012345' ) ) instanceof WP_Error );
+$c = call( '/contact', array( 'kind' => 'call', 'name' => 'Asha', 'cc' => '91', 'phone' => '9814012345', 'consent' => 1 ) );
+ok( 'call back with consent saved with its record', is_array( $c ) && 'contact' === $GLOBALS['opts']['sp_g_leads'][0]['consent']['purpose'] );
+ok( 'data request needs a kind', call( '/privacy', array( 'kind' => 'x', 'name' => 'Asha', 'email' => 'asha@example.com' ) ) instanceof WP_Error );
+$pr = call( '/privacy', array( 'kind' => 'erase', 'name' => 'Asha', 'email' => 'asha@example.com', 'details' => 'Please delete me.' ) );
+ok( 'data request saved with a reference', is_array( $pr ) && 0 === strpos( $pr['id'], 'P-' ) && 'erase' === $GLOBALS['opts']['sp_g_privacy'][0]['kind'] );
 echo empty( $GLOBALS['fail'] ) ? "ALL PASS\n" : "SOME FAILED\n";

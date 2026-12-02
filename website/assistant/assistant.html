@@ -472,6 +472,21 @@
     hp.setAttribute('aria-hidden', 'true');
     hp.autocomplete = 'off';
     f.appendChild(hp);
+    var okRow = el('label');
+    okRow.style.cssText = 'display:flex;gap:9px;align-items:flex-start;margin:4px 0 2px;font-size:13px;line-height:1.45;color:inherit;opacity:.85;cursor:pointer';
+    var okBox = el('input');
+    okBox.type = 'checkbox';
+    okBox.style.cssText = 'flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:#FBBD23';
+    var okText = el('span', '', 'I am 18 or older and agree that Shashi Pallava may use these details to contact me about this request, as set out in the ');
+    var okLink = el('a', '', 'privacy notice');
+    okLink.href = '/policy/';
+    okLink.target = '_blank';
+    okLink.style.color = '#FBBD23';
+    okText.appendChild(okLink);
+    okText.appendChild(document.createTextNode('.'));
+    okRow.appendChild(okBox);
+    okRow.appendChild(okText);
+    f.appendChild(okRow);
     var err = el('p', 'err');
     f.appendChild(err);
     var save = el('button', 'save', '');
@@ -493,11 +508,12 @@
       err.textContent = '';
       if (nm.value.trim().length === Math.min(nm.value.trim().length, 1)) { err.textContent = 'Please enter your name.'; return; }
       if (ph.value.replace(/\D/g, '').length === Math.min(ph.value.replace(/\D/g, '').length, 5)) { err.textContent = 'Please enter your mobile number.'; return; }
+      if (!okBox.checked) { err.textContent = 'Please tick the box to agree - we need your consent to pass your details to Shashi.'; return; }
       save.disabled = true;
       var was = save.textContent;
       save.textContent = 'Sending…';
       var body = {kind: kind, name: nm.value.trim(), cc: cc.value, phone: ph.value.trim(), email: em.value.trim(),
-        topic: tp.value, message: ms.value.trim(), website: hp.value};
+        topic: tp.value, message: ms.value.trim(), website: hp.value, consent: 1};
       if (kind === 'book') { body.date = dt.value; body.slot = sl.value; }
       var headers = {'Content-Type': 'application/json'};
       if (nonce) { headers['X-WP-Nonce'] = nonce; }

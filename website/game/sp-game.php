@@ -246,7 +246,8 @@ function sp_g_mail_html( $subject, $text ) {
 		. '<tr><td style="padding:0 30px 28px"><p style="margin:0;font-size:15px;color:#2b2b2b">Warmly,<br><b>Shashi Pallava</b><br><span style="color:#777">Life &amp; Relationship Coach</span></p></td></tr>'
 		. '<tr><td style="background:#faf7f2;padding:18px 30px;border-top:1px solid #eee5d6"><p style="margin:0;font-size:12px;line-height:1.6;color:#777">'
 		. '<a href="' . esc_url( $home ) . '" style="color:#9a6b06">shashipallava.com</a> &middot; <a href="https://www.instagram.com/ShashiPallava" style="color:#9a6b06">Instagram</a> &middot; <a href="https://wa.me/919876732099" style="color:#9a6b06">WhatsApp</a><br>'
-		. 'Chandigarh, Punjab, India. You are getting this email because of your account or a request on shashipallava.com.</p></td></tr>'
+		. 'Chandigarh, Punjab, India. You are getting this email because of your account or a request on shashipallava.com. '
+		. 'To stop these emails, or to see, correct or delete your data, <a href="' . esc_url( home_url( '/policy/#your-rights' ) ) . '" style="color:#9a6b06">use the form on our privacy page</a> or simply reply to this email.</p></td></tr>'
 		. '</table></td></tr></table></body></html>';
 }
 
@@ -382,6 +383,31 @@ function sp_g_missions_public() {
 
 /* ---------------------------------------------------------------- REST */
 
+/* ---- DPDP Act 2023: consent records ----
+   Every form that collects personal data needs a clear, specific tick, and
+   the website must be able to show later what the person agreed to, when,
+   and under which version of the privacy notice (Section 6(10)). Bump
+   SP_G_NOTICE whenever the policy page changes what we collect or why. */
+if ( ! defined( 'SP_G_NOTICE' ) ) {
+	define( 'SP_G_NOTICE', '2026-12-02' );
+}
+
+/** the consent a form sent, or an error if the required tick is missing */
+function sp_g_consent( $req, $purpose ) {
+	if ( ! $req->get_param( 'consent' ) ) {
+		return sp_g_err( 'sp_consent', 'Please tick the box to agree - we need your consent to use these details.' );
+	}
+	$ip = isset( $_SERVER['REMOTE_ADDR'] ) ? sanitize_text_field( wp_unslash( $_SERVER['REMOTE_ADDR'] ) ) : '';
+	return array(
+		'purpose' => $purpose,
+		'updates' => (bool) $req->get_param( 'updates' ), // the optional tick: news about programs and offers
+		'adult'   => true,                                // the required tick includes "I am 18 or older"
+		'notice'  => SP_G_NOTICE,
+		'at'      => time(),
+		'ip'      => $ip ? substr( hash( 'sha256', $ip . wp_salt( 'nonce' ) ), 0, 16 ) : '',
+	);
+}
+
 add_action( 'rest_api_init', function () {
 	$ns     = 'sp/v1';
 	$open   = '__return_true';
@@ -483,6 +509,10 @@ add_action( 'rest_api_init', function () {
 			delete_transient( $key . '_ok' );
 			return sp_g_sign_in( email_exists( $email ) );
 		}
+		$consent = sp_g_consent( $req, 'account' );
+		if ( is_wp_error( $consent ) ) {
+			return $consent;
+		}
 		$login = sanitize_user( strstr( $email, '@', true ), true );
 		$base  = $login ? $login : 'member';
 		$login = $base;
@@ -502,6 +532,7 @@ add_action( 'rest_api_init', function () {
 		}
 		delete_transient( $key . '_ok' );
 		update_user_meta( $uid, 'sp_phone', $phone );
+		update_user_meta( $uid, 'sp_consent', $consent );
 		update_user_meta( $uid, 'sp_points', 0 );
 		$bonus = sp_g_conf()['signup_bonus'];
 		if ( $bonus ) {
@@ -538,6 +569,10 @@ add_action( 'rest_api_init', function () {
 		if ( email_exists( $email ) ) {
 			return sp_g_err( 'sp_exists', 'This email already has an account - please log in.' );
 		}
+		$consent = sp_g_consent( $req, 'account' );
+		if ( is_wp_error( $consent ) ) {
+			return $consent;
+		}
 		$login = sanitize_user( strstr( $email, '@', true ), true );
 		$base  = $login ? $login : 'member';
 		$login = $base;
@@ -556,6 +591,7 @@ add_action( 'rest_api_init', function () {
 			return sp_g_err( 'sp_fail', $uid->get_error_message() );
 		}
 		update_user_meta( $uid, 'sp_phone', $phone );
+		update_user_meta( $uid, 'sp_consent', $consent );
 		update_user_meta( $uid, 'sp_points', 0 );
 		$bonus = sp_g_conf()['signup_bonus'];
 		if ( $bonus ) {
@@ -714,6 +750,10 @@ add_action( 'rest_api_init', function () {
 		} else {
 			$date = '';
 		}
+		$consent = sp_g_consent( $req, 'contact' );
+		if ( is_wp_error( $consent ) ) {
+			return $consent;
+		}
 		if ( ! sp_g_throttle( 'lead', 6, HOUR_IN_SECONDS ) ) {
 			return sp_g_err( 'sp_slow', 'Too many requests from here. Please try again later.', 429 );
 		}
@@ -721,7 +761,7 @@ add_action( 'rest_api_init', function () {
 			'id' => 'R-' . strtoupper( wp_generate_password( 5, false ) ), 'kind' => $kind, 'uid' => get_current_user_id(),
 			'name' => $name, 'phone' => $phone, 'email' => $email, 'topic' => substr( $topic, 0, 80 ),
 			'date' => $date, 'slot' => substr( $slot, 0, 40 ), 'message' => substr( $msg, 0, 1500 ),
-			'status' => 'new', 'at' => time(),
+			'status' => 'new', 'at' => time(), 'consent' => $consent,
 		);
 		$all = get_option( 'sp_g_leads', array() );
 		array_unshift( $all, $lead );
@@ -827,6 +867,7 @@ add_action( 'rest_api_init', function () {
 			'leads'       => array_slice( get_option( 'sp_g_leads', array() ), 0, 100 ),
 			'visitors'    => array_slice( get_option( 'sp_g_visitors', array() ), 0, 50 ),
 			'visitors_n'  => count( get_option( 'sp_g_visitors', array() ) ),
+			'privacy'     => array_slice( get_option( 'sp_g_privacy', array() ), 0, 50 ),
 			'mail_err'    => get_option( 'sp_g_mail_err', null ),
 			// never the password: only who the site sends as, and whether the test mail went
 			'smtp'        => array_intersect_key( (array) get_option( 'sp_g_smtp', array() ), array_flip( array( 'host', 'port', 'secure', 'user', 'from', 'ok' ) ) ),
@@ -969,6 +1010,74 @@ See you inside: " . home_url( '/member-space/' ) );
 		return array( 'ok' => (bool) $sent, 'error' => $err ? $err['msg'] : '' );
 	} ) );
 
+	/* DPDP rights: access, correction, erasure, withdrawing consent,
+	   nominating someone, and grievances. Answered by a person, within 30 days
+	   (the Rules allow up to 90); the requester gets a reference at once. */
+	register_rest_route( $ns, '/privacy', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
+		if ( '' !== (string) $req->get_param( 'website' ) ) {
+			return sp_g_err( 'sp_spam', 'Please try again.' );
+		}
+		$kinds = array(
+			'access'   => 'See the data you hold about me',
+			'correct'  => 'Correct or update my data',
+			'erase'    => 'Delete my data',
+			'withdraw' => 'Withdraw my consent / stop messages',
+			'nominate' => 'Nominate someone to act for me',
+			'grievance' => 'A complaint about how my data was handled',
+		);
+		$kind    = (string) $req->get_param( 'kind' );
+		$name    = sanitize_text_field( (string) $req->get_param( 'name' ) );
+		$email   = sanitize_email( (string) $req->get_param( 'email' ) );
+		$phone   = sanitize_text_field( (string) $req->get_param( 'phone' ) );
+		$details = sanitize_textarea_field( (string) $req->get_param( 'details' ) );
+		if ( ! isset( $kinds[ $kind ] ) ) {
+			return sp_g_err( 'sp_kind', 'Please choose what you would like us to do.' );
+		}
+		if ( strlen( $name ) < 2 ) {
+			return sp_g_err( 'sp_name', 'Please enter your name.' );
+		}
+		if ( ! is_email( $email ) ) {
+			return sp_g_err( 'sp_email', 'Please enter the email address you used with us.' );
+		}
+		if ( ! sp_g_throttle( 'privacy', 5, DAY_IN_SECONDS ) ) {
+			return sp_g_err( 'sp_slow', 'Too many requests from here. Please write to shashipallava@gmail.com instead.', 429 );
+		}
+		$row = array(
+			'id' => 'P-' . strtoupper( wp_generate_password( 6, false ) ), 'kind' => $kind, 'name' => substr( $name, 0, 80 ),
+			'email' => $email, 'phone' => substr( $phone, 0, 30 ), 'details' => substr( $details, 0, 2000 ),
+			'uid' => get_current_user_id(), 'status' => 'new', 'at' => time(),
+		);
+		$all = get_option( 'sp_g_privacy', array() );
+		array_unshift( $all, $row );
+		update_option( 'sp_g_privacy', array_slice( $all, 0, 2000 ), false );
+		if ( ! ( sp_g_is_admin() && $req->get_param( 'dry' ) ) ) {
+			wp_mail( sp_g_conf()['notify'], 'Data request ' . $row['id'] . ': ' . $kinds[ $kind ],
+				implode( "\n", array( 'A data request came in through the privacy page. Under the DPDP Act it must be answered within 30 days.', '',
+					'Request: ' . $kinds[ $kind ], 'Name: ' . $name, 'Email: ' . $email, 'Phone: ' . ( $phone ? $phone : '-' ), '', $details, '',
+					'All requests: ' . home_url( '/#admin' ) ) ),
+				array( 'Content-Type: text/plain; charset=UTF-8', 'Reply-To: ' . $name . ' <' . $email . '>' ) );
+			sp_g_mail( $email, 'We have your data request (' . $row['id'] . ')',
+				'Hi ' . $name . ",\n\nThank you. We have received your request: " . $kinds[ $kind ] . ".\n\n"
+				. 'Your reference is ' . $row['id'] . ". We will reply to this email address within 30 days, and sooner where we can. To protect your data we may first confirm that the request really comes from you.\n\n"
+				. 'If you are not satisfied with our answer, you can complain to the Data Protection Board of India. Our privacy notice: ' . home_url( '/policy/' ) );
+		}
+		return array( 'ok' => true, 'id' => $row['id'] );
+	} ) );
+
+	register_rest_route( $ns, '/admin/privacy', array( 'methods' => 'POST', 'permission_callback' => $admin, 'callback' => function ( $req ) {
+		$id  = (string) $req->get_param( 'id' );
+		$all = get_option( 'sp_g_privacy', array() );
+		foreach ( $all as &$r ) {
+			if ( $r['id'] === $id ) {
+				$r['status'] = 'done';
+				$r['closed'] = time();
+				update_option( 'sp_g_privacy', $all, false );
+				return array( 'ok' => true );
+			}
+		}
+		return sp_g_err( 'sp_none', 'No such request.', 404 );
+	} ) );
+
 	/* Website visitors: the popup on every page asks name, city, WhatsApp and
 	   email in return for the free webinar invite. One row per person - a
 	   second visit with the same phone or email updates the row. */
@@ -992,8 +1101,9 @@ See you inside: " . home_url( '/member-space/' ) );
 		if ( ! is_email( $email ) ) {
 			return sp_g_err( 'sp_email', 'Please enter a valid email address.' );
 		}
-		if ( ! $req->get_param( 'consent' ) ) {
-			return sp_g_err( 'sp_consent', 'Please tick the box so Shashi can send you the invite.' );
+		$consent = sp_g_consent( $req, 'webinar_invite' );
+		if ( is_wp_error( $consent ) ) {
+			return $consent;
 		}
 		if ( ! sp_g_throttle( 'visit', 5, HOUR_IN_SECONDS ) ) {
 			return sp_g_err( 'sp_slow', 'Too many requests from here. Please try again later.', 429 );
@@ -1014,6 +1124,7 @@ See you inside: " . home_url( '/member-space/' ) );
 			'page' => substr( $page, 0, 200 ), 'source' => substr( $src, 0, 80 ), 'uid' => get_current_user_id(),
 			'visits' => null === $seen ? 1 : (int) $all[ $seen ]['visits'] + 1,
 			'first' => null === $seen ? time() : $all[ $seen ]['first'], 'at' => time(),
+			'consent' => $consent,
 		);
 		if ( null !== $seen ) {
 			array_splice( $all, $seen, 1 );
@@ -1040,11 +1151,14 @@ See you inside: " . home_url( '/member-space/' ) );
 
 	/* every visitor lead as a spreadsheet */
 	register_rest_route( $ns, '/admin/visitors', array( 'methods' => 'GET', 'permission_callback' => $admin, 'callback' => function () {
-		$rows = array( array( 'ID', 'Name', 'City', 'WhatsApp', 'Email', 'Page', 'Source', 'Visits', 'First seen', 'Last seen' ) );
+		$rows = array( array( 'ID', 'Name', 'City', 'WhatsApp', 'Email', 'Page', 'Source', 'Visits', 'First seen', 'Last seen', 'Consent given', 'Program updates', 'Notice version' ) );
 		foreach ( get_option( 'sp_g_visitors', array() ) as $v ) {
 			// the number without its plus sign, which Excel would read as a formula
 			$rows[] = array( $v['id'], $v['name'], $v['city'], ltrim( $v['phone'], '+' ), $v['email'], $v['page'], $v['source'], $v['visits'],
-				wp_date( 'Y-m-d H:i', $v['first'] ), wp_date( 'Y-m-d H:i', $v['at'] ) );
+				wp_date( 'Y-m-d H:i', $v['first'] ), wp_date( 'Y-m-d H:i', $v['at'] ),
+				isset( $v['consent']['at'] ) ? wp_date( 'Y-m-d H:i', $v['consent']['at'] ) : '',
+				! empty( $v['consent']['updates'] ) ? 'yes' : 'no',
+				isset( $v['consent']['notice'] ) ? $v['consent']['notice'] : '' );
 		}
 		$csv = '';
 		foreach ( $rows as $r ) {
@@ -1122,6 +1236,32 @@ add_action( 'deleted_user', function ( $uid ) {
 		if ( count( $keep ) !== count( $list ) ) {
 			update_option( $opt, $keep, false );
 		}
+	}
+} );
+
+
+/* ---- retention (privacy notice, "How long we keep it") ----
+   Once a day: website leads two years after their last contact, call-back
+   and booking requests after one year, closed data requests one year after
+   they were closed (the Rules ask us to keep such logs for a year). */
+add_action( 'sp_g_retention', function () {
+	$now  = time();
+	$keep = array(
+		'sp_g_visitors' => function ( $r ) use ( $now ) { return $now - (int) $r['at'] < 2 * YEAR_IN_SECONDS; },
+		'sp_g_leads'    => function ( $r ) use ( $now ) { return $now - (int) $r['at'] < YEAR_IN_SECONDS; },
+		'sp_g_privacy'  => function ( $r ) use ( $now ) { return 'done' !== $r['status'] || $now - (int) ( isset( $r['closed'] ) ? $r['closed'] : $r['at'] ) < YEAR_IN_SECONDS; },
+	);
+	foreach ( $keep as $opt => $fn ) {
+		$list = get_option( $opt, array() );
+		$left = array_values( array_filter( $list, $fn ) );
+		if ( count( $left ) !== count( $list ) ) {
+			update_option( $opt, $left, false );
+		}
+	}
+} );
+add_action( 'init', function () {
+	if ( ! wp_next_scheduled( 'sp_g_retention' ) ) {
+		wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', 'sp_g_retention' );
 	}
 } );
 

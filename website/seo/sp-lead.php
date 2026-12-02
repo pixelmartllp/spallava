@@ -56,7 +56,9 @@ add_action( 'wp_footer', function () {
 .spl label.spl-ok{display:flex;gap:9px;align-items:flex-start;margin:6px 0 14px;font-size:.78rem;line-height:1.45;color:#A2A2AB;cursor:pointer}
 .spl .spl-ok input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:#FBBD23}
 .spl .spl-ok>span{display:inline;margin:0;text-transform:none;letter-spacing:0;font-size:.78rem;font-weight:400;color:#A2A2AB}
-.spl-ok a{color:#FBBD23}
+.spl-ok a,.spl .spl-note a{color:#FBBD23}
+.spl .spl-note{margin:4px 0 8px;font-size:.74rem;line-height:1.45;color:#8E8E96}
+.spl .spl-ok b{color:#C4C4CB;font-weight:600}
 .spl-go{width:100%;min-height:50px;border:0;border-radius:12px;cursor:pointer;font:inherit;font-weight:800;font-size:.95rem;
   color:#0A0A0B;background:linear-gradient(135deg,#FFD666,#FBBD23)}
 .spl-go[disabled]{opacity:.6;cursor:wait}
@@ -93,7 +95,9 @@ add_action( 'wp_footer', function () {
           </span>
         </label>
         <div class="spl-hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
-        <label class="spl-ok"><input type="checkbox" name="consent" value="1"><span>I agree that Shashi Pallava may contact me on WhatsApp and email about her webinars and programs. I can opt out any time. <a href="/policy/" target="_blank" rel="noopener">Privacy</a></span></label>
+        <p class="spl-note">Shashi Pallava uses these details only for what you tick below, keeps them for up to 2 years, and never sells them. You can withdraw any time. <a href="/policy/" target="_blank" rel="noopener">Privacy notice</a></p>
+        <label class="spl-ok"><input type="checkbox" name="consent" value="1"><span>I am 18 or older, and I agree that Shashi Pallava may use my details to send me the free webinar invite and contact me about it on WhatsApp and email. <b>(required)</b></span></label>
+        <label class="spl-ok"><input type="checkbox" name="updates" value="1"><span>Also send me news about Shashi's programs and offers. <b>(optional)</b></span></label>
         <button type="submit" class="spl-go">Send me the invite</button>
         <p class="spl-err" role="alert"></p>
       </form>
@@ -158,12 +162,13 @@ add_action( 'wp_footer', function () {
 		var d = {};
 		['name', 'city', 'email', 'cc', 'phone', 'website'].forEach(function (k) { d[k] = (form.elements[k].value || '').trim(); });
 		d.consent = form.elements.consent.checked ? 1 : 0;
+		d.updates = form.elements.updates.checked ? 1 : 0;
 		var msg = '';
 		if (d.name.length < 2) { msg = 'Please enter your name.'; }
 		else if (d.city.length < 2) { msg = 'Please enter your city.'; }
 		else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { msg = 'Please enter a valid email address.'; }
 		else if (d.phone.replace(/\D/g, '').length < 6) { msg = 'Please enter your WhatsApp number.'; }
-		else if (!d.consent) { msg = 'Please tick the box so Shashi can send you the invite.'; }
+		else if (!d.consent) { msg = 'Please tick the first box - we need your consent to send the invite.'; }
 		if (msg) { err.textContent = msg; return; }
 		var q = new URLSearchParams(location.search);
 		d.page = location.pathname;
@@ -202,3 +207,65 @@ add_action( 'wp_footer', function () {
 </script>
 	<?php
 }, 30 );
+
+/* [sp_privacy_form] - the DPDP rights form on the privacy page. Posts to
+   /sp/v1/privacy (SP Game), which stores the request, emails Shashi and sends
+   the person a reference. Printed from PHP so the page editor never mangles
+   the script. */
+add_shortcode( 'sp_privacy_form', function () {
+	$api = esc_url_raw( rest_url( 'sp/v1/privacy' ) );
+	ob_start();
+	?>
+<div class="sppf" id="your-data-form">
+<style>
+.sppf form{display:grid;gap:12px;max-width:560px;margin:18px 0 8px;padding:20px;border:1px solid var(--line,#2A2A2E);border-radius:16px;background:var(--card,#131315)}
+.sppf label{display:block;font-size:.78rem;font-weight:700;letter-spacing:.04em;color:var(--muted,#A2A2AB)}
+.sppf input,.sppf select,.sppf textarea{display:block;width:100%;margin-top:5px;padding:11px 12px;border-radius:10px;border:1px solid var(--line,#2A2A2E);
+  background:var(--bg,#0A0A0B);color:var(--fg,#FAFAFA);font:inherit;font-size:.95rem;box-sizing:border-box}
+.sppf textarea{min-height:90px}
+.sppf button{min-height:48px;border:0;border-radius:12px;cursor:pointer;font:inherit;font-weight:800;color:#0A0A0B;background:linear-gradient(135deg,#FFD666,#FBBD23)}
+.sppf .sppf-msg{min-height:1.2em;margin:0;font-size:.9rem}
+.sppf .sppf-hp{position:absolute;left:-9999px}
+</style>
+<form novalidate>
+  <label>What would you like us to do?
+    <select name="kind">
+      <option value="access">See the data you hold about me</option>
+      <option value="correct">Correct or update my data</option>
+      <option value="erase">Delete my data</option>
+      <option value="withdraw">Withdraw my consent / stop messages</option>
+      <option value="nominate">Nominate someone to act for me</option>
+      <option value="grievance">A complaint about how my data was handled</option>
+    </select></label>
+  <label>Your name<input type="text" name="name" autocomplete="name" required></label>
+  <label>Email you used with us<input type="email" name="email" autocomplete="email" required></label>
+  <label>WhatsApp number (optional)<input type="tel" name="phone" autocomplete="tel"></label>
+  <label>Details (optional)<textarea name="details" placeholder="For example, what to correct, or who you nominate"></textarea></label>
+  <input class="sppf-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <button type="submit">Send my request</button>
+  <p class="sppf-msg" role="status"></p>
+</form>
+<script>
+(function () {
+	var f = document.querySelector('#your-data-form form');
+	if (!f) { return; }
+	var msg = f.querySelector('.sppf-msg'), btn = f.querySelector('button');
+	f.addEventListener('submit', function (e) {
+		e.preventDefault();
+		var d = {};
+		['kind', 'name', 'email', 'phone', 'details', 'website'].forEach(function (k) { d[k] = (f.elements[k].value || '').trim(); });
+		if (d.name.length < 2) { msg.textContent = 'Please enter your name.'; return; }
+		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { msg.textContent = 'Please enter the email address you used with us.'; return; }
+		btn.disabled = true; msg.textContent = 'Sending...';
+		fetch(<?php echo wp_json_encode( $api ); ?>, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(d) })
+			.then(function (r) { return r.json().then(function (j) { if (!r.ok) { throw new Error(j.message); } return j; }); })
+			.then(function (j) { f.reset(); msg.textContent = 'Thank you. Your reference is ' + j.id + '. We will reply to your email within 30 days.'; })
+			.catch(function (x) { msg.textContent = x.message || 'Something went wrong. Please email shashipallava@gmail.com.'; })
+			.then(function () { btn.disabled = false; });
+	});
+})();
+</script>
+</div>
+	<?php
+	return ob_get_clean();
+} );

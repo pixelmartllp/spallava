@@ -530,12 +530,14 @@
     } else {
       var name = h('input', { type: 'text', autocomplete: 'name', placeholder: 'Your name' });
       var ph = phoneField();
+      var ok = consentBox();
       btn = h('button', { class: 'spg-btn', type: 'submit', text: 'Create account · +' + me.conf.signup_bonus + ' ★ welcome' });
       kids = [h('p', { class: 'lede' }, ['Email verified: ', h('b', { text: otp.email }), '. One last step.']),
-        h('label', { text: 'Your name' }), name, h('label', { text: 'WhatsApp number' }), ph.row, err, h('div', { class: 'spg-row' }, [btn])];
+        h('label', { text: 'Your name' }), name, h('label', { text: 'WhatsApp number' }), ph.row, ok.el, err, h('div', { class: 'spg-row' }, [btn])];
       form = h('form', { onsubmit: function (e) {
         e.preventDefault(); err.textContent = ''; busy(true, 'Creating…');
-        api('otp/profile', { email: otp.email, name: name.value.trim(), cc: ph.cc.value, phone: ph.num.value.trim() }).then(function () { return signedIn(true); })
+        if (!ok.box.checked) { busy(false, 'Create account'); err.textContent = 'Please tick the box to agree - we need your consent to create the account.'; return; }
+        api('otp/profile', { email: otp.email, name: name.value.trim(), cc: ph.cc.value, phone: ph.num.value.trim(), consent: 1 }).then(function () { return signedIn(true); })
           .catch(function (e2) { busy(false, 'Create account'); err.textContent = e2.message; });
       } }, kids);
     }
@@ -573,12 +575,16 @@
       kids.push(h('label', { text: x[1] }), f[x[0]]);
     });
     var hp = h('input', { class: 'hp', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });
+    var ok = consentBox();
+    if (mode === 'signup') kids.push(ok.el);
     var btn = h('button', { class: 'spg-btn', type: 'submit', text: mode === 'signup' ? 'Create account · +' + me.conf.signup_bonus + ' ★ welcome' : 'Log in' });
     var form = h('form', { onsubmit: function (e) {
       e.preventDefault(); err.textContent = ''; btn.disabled = true;
       var body = { website: hp.value };
       Object.keys(f).forEach(function (k) { body[k] = f[k].value.trim(); });
       if (mode === 'signup') body.cc = ph.cc.value;
+      if (mode === 'signup' && !ok.box.checked) { btn.disabled = false; err.textContent = 'Please tick the box to agree - we need your consent to create the account.'; return; }
+      if (mode === 'signup') body.consent = 1;
       if (mode === 'login') body.password = f.password.value;
       if (mode === 'signup') body.password = f.password.value;
       api(mode === 'signup' ? 'register' : 'login', body).then(function () {
@@ -631,6 +637,7 @@
         h('p', { class: 'lede', html: 'Missions are edited in wp-admin → Pages → <b>Missions</b>.' }),
         h('div', { class: 'spg-sec' }, [h('h3', { text: 'Website leads (' + (o.visitors_n || 0) + ')' }), visitorsBox(o.visitors || [], o.visitors_n || 0)]),
         h('div', { class: 'spg-sec' }, [h('h3', { text: 'Call-back & 1:1 requests' }), leads]),
+        h('div', { class: 'spg-sec' }, [h('h3', { text: 'Data requests (DPDP) - answer within 30 days' }), privacyBox(o.privacy || [])]),
         h('div', { class: 'spg-sec' }, [h('h3', { text: 'Paid members' }), membersBox(o.plans || {})]),
         h('div', { class: 'spg-sec' }, [h('h3', { text: 'The Rise Circle (Gold) price' }), goldBox((o.prices || {}).gold)]),
         h('div', { class: 'spg-sec' }, [h('h3', { text: 'Email sending (SMTP)' }), smtpBox(o.smtp || {}, o.mail_err)]),
@@ -638,6 +645,28 @@
         h('div', { class: 'spg-sec' }, [h('h3', { text: 'Mission reflections' }), refl])]);
     }).catch(failed);
     function act(id, action) { api('admin/request', { id: id, action: action }).then(viewAdmin).catch(function (e) { alert(e.message); }); }
+  }
+  /* requests from the privacy page form: see, correct, delete, withdraw, nominate, complain */
+  function privacyBox(list) {
+    var names = { access: 'See my data', correct: 'Correct my data', erase: 'Delete my data', withdraw: 'Withdraw consent', nominate: 'Nominate', grievance: 'Complaint' };
+    var box = h('div', { class: 'spg-list' });
+    list.forEach(function (r) {
+      var due = new Date((r.at + 30 * 86400) * 1000).toISOString().slice(0, 10);
+      box.appendChild(h('div', { class: 'spg-li' }, [h('div', null, [
+        h('p', null, [h('span', { class: 'spg-chip ' + (r.status === 'new' ? 'pending' : 'done'), text: names[r.kind] || r.kind }), ' ', h('b', { text: r.name }), ' · ' + r.id]),
+        h('p', { class: 'w', text: r.email + (r.phone ? ' · ' + r.phone : '') + ' · ' + when(r.at) + (r.status === 'new' ? ' · reply by ' + due : '') }),
+        r.details ? h('p', { class: 'w', text: r.details }) : null]),
+        r.status === 'new' ? h('button', { class: 'spg-btn ghost', type: 'button', style: 'min-height:36px;padding:0 12px', text: 'Done', onclick: function () {
+          api('admin/privacy', { id: r.id }).then(viewAdmin).catch(function (e) { alert(e.message); }); } }) : h('span', { class: 'spg-chip done', text: 'done' })]));
+    });
+    if (!list.length) box.appendChild(h('p', { class: 'lede', style: 'padding:10px 0', text: 'No data requests. They come from the form on the privacy page.' }));
+    return box;
+  }
+  /* DPDP: a clear, unticked box that names the purpose and the age limit */
+  function consentBox() {
+    var box = h('input', { type: 'checkbox' });
+    var el = h('label', { class: 'spg-ok' }, [box, h('span', { html: 'I am 18 or older and agree that Shashi Pallava may use my name, email and WhatsApp number to run my account and contact me about it, as set out in the <a href="/policy/" target="_blank" rel="noopener">privacy notice</a>.' })]);
+    return { box: box, el: el };
   }
   /* visitors who filled the popup on any page: newest 50 here, all of them as a CSV */
   function visitorsBox(list, total) {

@@ -184,3 +184,7 @@
   .spg-opts.pics{grid-template-columns:repeat(4,1fr)}
   .spg-main{padding:28px 24px 48px}
 }
+
+.spg-ok{display:flex;gap:9px;align-items:flex-start;margin:10px 0 4px;font-size:.8rem;line-height:1.45;color:var(--muted,#A2A2AB);font-weight:400;text-transform:none;letter-spacing:0}
+.spg-ok input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:#FBBD23}
+.spg-ok a{color:#FBBD23}
