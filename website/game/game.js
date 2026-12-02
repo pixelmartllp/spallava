@@ -632,6 +632,7 @@
         h('div', { class: 'spg-sec' }, [h('h3', { text: 'Call-back & 1:1 requests' }), leads]),
         h('div', { class: 'spg-sec' }, [h('h3', { text: 'Paid members' }), membersBox(o.plans || {})]),
         h('div', { class: 'spg-sec' }, [h('h3', { text: 'The Rise Circle (Gold) price' }), goldBox((o.prices || {}).gold)]),
+        h('div', { class: 'spg-sec' }, [h('h3', { text: 'Email sending (SMTP)' }), smtpBox(o.smtp || {}, o.mail_err)]),
         h('div', { class: 'spg-sec' }, [h('h3', { text: 'Redeem requests' }), reqs]),
         h('div', { class: 'spg-sec' }, [h('h3', { text: 'Mission reflections' }), refl])]);
     }).catch(failed);
@@ -648,6 +649,26 @@
     } });
     return h('div', null, [h('p', { class: 'lede', text: 'Benchmarked to 10g of 24K gold. Enter the new price in rupees when the gold rate moves.' }),
       h('div', { class: 'spg-memf' }, [inp, save, msg])]);
+  }
+  /* the site cannot use PHP mail on Hostinger: the owner types the mailbox password here, so it never travels in chat or git */
+  function smtpBox(c, err) {
+    function field(label, el) { return h('label', { style: 'display:block;margin:0 0 8px' }, [h('span', { class: 'w', text: label }), el]); }
+    var host = h('input', { type: 'text', value: c.host || 'smtp.hostinger.com' });
+    var port = h('input', { type: 'number', value: c.port || 465 });
+    var secure = h('select', null, ['ssl', 'tls'].map(function (v) { return h('option', { value: v, text: v === 'ssl' ? 'SSL (port 465)' : 'TLS (port 587)', selected: (c.secure || 'ssl') === v ? 'selected' : null }); }));
+    var user = h('input', { type: 'email', value: c.user || 'rrr@shashipallava.com', autocomplete: 'off' });
+    var pass = h('input', { type: 'password', placeholder: c.ok ? 'Saved - type again only to change it' : 'Mailbox password', autocomplete: 'new-password' });
+    var to = h('input', { type: 'email', value: 'shashipallava@gmail.com' });
+    var msg = h('p', { class: 'w', style: 'margin-top:8px', text: c.ok ? 'Working ✓ - sending as ' + c.user + '. Sign-in by email code is on.' : (err ? 'Not working yet: ' + err.msg : 'Not set up yet.') });
+    var save = h('button', { class: 'spg-btn', type: 'button', style: 'min-height:38px;padding:0 14px', text: 'Save & send test email', onclick: function () {
+      save.disabled = true; msg.textContent = 'Sending a test email…';
+      api('admin/smtp', { host: host.value.trim(), port: port.value, secure: secure.value, user: user.value.trim(), pass: pass.value, from: user.value.trim(), test_to: to.value.trim() })
+        .then(function (r) { msg.textContent = r.ok ? 'Working ✓ - test email sent to ' + to.value + '. Sign-in by email code is now on.' : 'Saved, but the test email failed: ' + (r.error || 'unknown error'); save.disabled = false; pass.value = ''; })
+        .catch(function (e) { msg.textContent = e.message; save.disabled = false; });
+    } });
+    return h('div', null, [h('p', { class: 'lede', text: 'Hostinger mailbox details. The password is stored on the server only.' }),
+      field('Mailbox (also the sender)', user), field('Password', pass), field('SMTP server', host), field('Port', port), field('Security', secure),
+      field('Send the test email to', to), save, msg]);
   }
   /* find a member and set the plan that opens the missions */
   function membersBox(plans) {

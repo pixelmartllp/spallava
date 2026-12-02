@@ -788,6 +788,8 @@ add_action( 'rest_api_init', function () {
 			'reflections' => array_slice( get_option( 'sp_g_reflections', array() ), 0, 60 ),
 			'leads'       => array_slice( get_option( 'sp_g_leads', array() ), 0, 100 ),
 			'mail_err'    => get_option( 'sp_g_mail_err', null ),
+			// never the password: only who the site sends as, and whether the test mail went
+			'smtp'        => array_intersect_key( (array) get_option( 'sp_g_smtp', array() ), array_flip( array( 'host', 'port', 'secure', 'user', 'from', 'ok' ) ) ),
 			'plans'       => sp_g_conf()['plans'],
 			'prices'      => sp_g_conf()['prices'],
 			'paid'        => count( get_users( array( 'meta_key' => 'sp_plan', 'meta_compare' => 'EXISTS', 'fields' => 'ID' ) ) ),

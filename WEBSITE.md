@@ -678,6 +678,31 @@ put into English before `blog_sync.py`**, which never rewrites a post once it
 exists. Post 214's slug is still Hinglish (`khud-ko-sambhalna-...`) on purpose,
 so its link does not change.
 
+## 7h. Platform build - owner's decisions (2 Dec 2026)
+
+The owner sent a TagMango-style blueprint (memberships, LMS, Zoom, community,
+certificates, automation). The Phase 1 audit is
+`presentations/PLATFORM-AUDIT-2026-12-02.md` (kept out of git). His answers:
+
+- **Route A**: proven plugins plus our own glue, not a from-scratch build.
+- **Payment stays a QR / UPI transfer for now.** WooCommerce 11.3 and
+  *PhonePe Payment Solutions* 3.1 are **installed but inactive**; he will
+  activate PhonePe later. Do not activate WooCommerce without him - it adds
+  shop pages and setup screens.
+- **Email**: he is creating the Hostinger mailbox **rrr@shashipallava.com**.
+  Play & Grow -> Admin now has an *Email sending (SMTP)* form (Hostinger:
+  `smtp.hostinger.com`, 465 SSL) where he types the password himself; it goes
+  to `POST /sp/v1/admin/smtp`, which sends a test mail and turns OTP sign-in on
+  when it arrives. The overview returns `smtp` without the password.
+- **Zoom**: *Video Conferencing with Zoom* 4.7 (wordpress.org) is **active**,
+  waiting for his Server-to-Server OAuth and Meeting SDK credentials. His Zoom
+  is on the **free plan**: meetings stop at 40 minutes, and there are no
+  webinars, cloud recordings, registration or participant reports - so
+  attendance sync and replays wait for Zoom Pro.
+- **WhatsApp Business API**: he will buy one later.
+- Hostinger hPanel access: he will share it (needed for backups / staging
+  before payments go live).
+
 ## 8. Sharing
 
 There were **no Open Graph tags at all**, which is why WhatsApp showed no
