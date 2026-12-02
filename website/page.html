@@ -19,6 +19,7 @@
   --gold-hi:#FFD666;       /* hsl(43 100% 70%) */
   --gold-dk:#DA9C0B;
   --on-gold:#0A0A0B;
+  --grad:linear-gradient(135deg,var(--gold-hi),var(--gold));
   --glow:0 0 60px -12px rgba(251,189,35,.4);
   --r:12px;
   /* surfaces that used to be hardcoded, so a light theme can swap them */
@@ -59,7 +60,7 @@
 .sp .btn{
   display:flex;align-items:center;justify-content:center;gap:8px;min-height:54px;padding:0 24px;
   border-radius:var(--r);font-family:inherit;font-size:.83rem;font-weight:700;letter-spacing:.04em;
-  background:linear-gradient(135deg,var(--gold-hi),var(--gold));color:var(--on-gold);
+  background:var(--grad);color:var(--on-gold);
   border:1px solid transparent;box-shadow:var(--glow);transition:transform .15s ease;width:100%;
 }
 .sp .btn:active{transform:scale(.976)}
@@ -145,7 +146,7 @@
 .sp .door.paid{border-color:rgba(251,189,35,.55);box-shadow:var(--glow);
   background:linear-gradient(160deg,var(--panel-a),var(--panel-b))}
 .sp .door.paid::after{content:"Most chosen";position:absolute;top:-10px;right:18px;
-  background:linear-gradient(135deg,var(--gold-hi),var(--gold));color:var(--on-gold);
+  background:var(--grad);color:var(--on-gold);
   font-size:.54rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;
   padding:5px 11px;border-radius:7px}
 .sp .door .kick{font-size:.6rem;font-weight:700;letter-spacing:.13em;text-transform:uppercase;
@@ -346,21 +347,23 @@
 }
 /* ---- light theme ---- */
 .sp.light{
-  --bg:#FAF7F2; --card:#FFFFFF; --card-2:#F3EEE6;
-  --line:#E4DCD0;
-  --fg:#17120F; --dim:#4A423A; --muted:#7A7068;
-  --gold:#9A6B06; --gold-hi:#B98309; --gold-dk:#7A5405;
-  --on-gold:#FFFFFF;
-  --glow:0 10px 30px -16px rgba(154,107,6,.5);
-  --panel-a:#FFFDF8; --panel-b:#F6EFE2;
-  --comm-a:#FFFDF8; --comm-b:#F6EFE2;
-  --menu-bg:#FFFFFF; --sheet-bg:#FFFFFF;
-  --input-bg:#FFFFFF; --input-ph:#A49A90;
-  --bar-bg:rgba(250,247,242,.9); --tabs-bg:rgba(255,255,255,.96);
-  --scrim-bg:rgba(23,18,15,.42);
-  --gold-soft:rgba(154,107,6,.08); --gold-line:rgba(154,107,6,.3);
-  --bar-shadow:0 6px 24px -18px rgba(23,18,15,.5);
+  --bg:#F6EEE0; --card:#FFFBF4; --card-2:#F0E6D3;
+  --line:#E4D4B6;
+  --fg:#1E1912; --dim:#44392D; --muted:#776955;
+  --gold:#8A6212; --gold-hi:#C9A24D; --gold-dk:#6B4A0A;
+  --on-gold:#1E1912; --grad:linear-gradient(135deg,#F2D898,#C9A24D);
+  --glow:0 12px 30px -16px rgba(138,98,18,.45);
+  --panel-a:#FFFCF6; --panel-b:#F3E8D4;
+  --comm-a:#FFFCF6; --comm-b:#F1E5CE;
+  --menu-bg:#FFFBF4; --sheet-bg:#FFFBF4;
+  --input-bg:#FFFDF9; --input-ph:#A3937C;
+  --bar-bg:rgba(246,238,224,.9); --tabs-bg:rgba(255,251,244,.96);
+  --scrim-bg:rgba(30,25,18,.42);
+  --gold-soft:rgba(176,132,46,.10); --gold-line:rgba(166,122,38,.38);
+  --bar-shadow:0 6px 24px -18px rgba(30,25,18,.45);
+  background:radial-gradient(1100px 620px at 0% -8%,rgba(201,162,77,.20),transparent 62%),radial-gradient(900px 560px at 108% 14%,rgba(201,162,77,.14),transparent 60%),var(--bg);
 }
+.sp.light .door.paid{border-color:rgba(166,122,38,.38)}
 /* the gold tints were written as literal rgba, so restate them per theme */
 .sp.light .eyebrow{border-color:var(--gold-line);background:var(--gold-soft)}
 .sp.light .card .ic,.sp.light .step .ic{

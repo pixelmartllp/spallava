@@ -768,6 +768,28 @@ Owner: "policy ko DPDP act ke according banao and consent bhi proper ho".
 - Every email's footer links to the rights form.
 - Not legal advice: the owner should have a lawyer read the notice once.
 
+## 7k. Light theme - champagne parchment (2 Dec 2026)
+
+Owner sent a cream, ivory and antique-gold coaching ad: "light mode me aisa
+color theme banao complete website ka". One palette on every surface - the
+homepage (`.sp.light`), blog and pages (`:root.spl` in `templates/head.html`),
+Play & Grow (`.spg.light`), the assistant, the Member Space (`html.spl .sms`,
+new - it had no light mode) and the lead popup (`.spx-wrap.lt`):
+bg `#F6EEE0` with two soft gold glows, cards `#FFFBF4`, hairlines `#E4D4B6`,
+ink `#1E1912`, text gold `#8A6212` (4.7:1 on the cream), buttons a champagne
+gradient `#F2D898 -> #C9A24D` with dark ink. Buttons everywhere use a
+`--grad` variable (`--g-grad`, `--a-grad`), so dark keeps its own gradient.
+
+**Class names**: the light theme puts `spl` on `<html>`. Never use `.spl` (or
+any bare short prefix) as a component class - the first lead popup did, and
+its `.spl{max-width:430px}` squeezed every light-mode page to 430px for a few
+hours on 2 Dec 2026. The popup now uses `spx-`.
+
+**Templates were edited on the live site** (the Home / Member Area / Blog /
+Login menu). `templates/head.html` now carries that menu. For small changes
+prefer `website/tools/patch_templates.py`, which patches the four live
+templates in place (palette, `--grad`, assistant) instead of overwriting them.
+
 ## 8. Sharing
 
 There were **no Open Graph tags at all**, which is why WhatsApp showed no

@@ -12,18 +12,18 @@
    teach a new one. Injected by push.py (homepage) and
    push_templates.py (blog), so it is edited in this one file.
    ============================================================ */
-.spa{--a-bg:#121214;--a-card:#1A1A1D;--a-line:#2A2A2E;--a-fg:#FAFAFA;--a-dim:#C4C4CB;--a-muted:#A2A2AB;
+.spa{--a-grad:linear-gradient(135deg,var(--a-gold-hi),var(--a-gold));--a-bg:#121214;--a-card:#1A1A1D;--a-line:#2A2A2E;--a-fg:#FAFAFA;--a-dim:#C4C4CB;--a-muted:#A2A2AB;
   --a-gold:#FBBD23;--a-gold-hi:#FFD666;--a-on-gold:#0A0A0B;--a-soft:rgba(251,189,35,.10);--a-gline:rgba(251,189,35,.35);
   --a-me:#2A2416;--a-shadow:0 18px 50px -12px rgba(0,0,0,.7);
   font-family:"Archivo",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:15px;line-height:1.5}
-.sp.light .spa,.spl .spa{--a-bg:#FFFFFF;--a-card:#FBF7F0;--a-line:#E6DED0;--a-fg:#17120F;--a-dim:#3D3630;--a-muted:#6E655C;
-  --a-gold:#9A6B06;--a-gold-hi:#C9921C;--a-on-gold:#FFFFFF;--a-soft:rgba(154,107,6,.08);--a-gline:rgba(154,107,6,.32);
-  --a-me:#F3E9D2;--a-shadow:0 18px 50px -14px rgba(23,18,15,.35)}
+.sp.light .spa,.spl .spa{--a-bg:#FFFBF4;--a-card:#F6EEE0;--a-line:#E4D4B6;--a-fg:#1E1912;--a-dim:#44392D;--a-muted:#776955;
+  --a-gold:#8A6212;--a-gold-hi:#C9A24D;--a-on-gold:#1E1912;--a-soft:rgba(176,132,46,.10);--a-gline:rgba(166,122,38,.38);--a-grad:linear-gradient(135deg,#F2D898,#C9A24D);
+  --a-me:#F1E3C4;--a-shadow:0 18px 50px -14px rgba(30,25,18,.32)}
 .spa *{box-sizing:border-box}
 .spa p{margin:0}
 .spa-fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:55;display:flex;align-items:center;
   justify-content:center;gap:8px;width:56px;height:56px;padding:0;border-radius:999px;border:1px solid transparent;cursor:pointer;
-  background:linear-gradient(135deg,var(--a-gold-hi),var(--a-gold));color:var(--a-on-gold);
+  background:var(--a-grad);color:var(--a-on-gold);
   font-family:inherit;font-size:.8rem;font-weight:800;letter-spacing:.02em;box-shadow:0 10px 30px -8px rgba(251,189,35,.55)}
 /* the homepage has a bottom tab bar on phones - sit above it */
 .sp .spa-fab{bottom:calc(84px + env(safe-area-inset-bottom))}
@@ -57,7 +57,7 @@
 .spa-act{display:inline-flex;align-items:center;min-height:38px;padding:7px 14px;border-radius:999px;cursor:pointer;
   border:1px solid var(--a-gline);background:var(--a-soft);color:var(--a-gold);font-family:inherit;font-size:.8rem;
   font-weight:700;text-decoration:none;text-align:left}
-.spa-act.main{background:linear-gradient(135deg,var(--a-gold-hi),var(--a-gold));color:var(--a-on-gold);border-color:transparent}
+.spa-act.main{background:var(--a-grad);color:var(--a-on-gold);border-color:transparent}
 .spa-heads{display:flex;flex-direction:column;gap:8px;align-self:stretch}
 .spa-heads button{display:flex;align-items:center;justify-content:space-between;gap:10px;text-align:left;min-height:48px;
   padding:10px 14px;border-radius:12px;border:1px solid var(--a-line);background:var(--a-card);color:var(--a-fg);
@@ -68,19 +68,19 @@
 .spa-quick::-webkit-scrollbar{display:none}
 .spa-quick button{flex:none;min-height:32px;padding:5px 12px;border-radius:999px;cursor:pointer;white-space:nowrap;
   border:1px solid var(--a-gline);background:var(--a-soft);color:var(--a-gold);font-family:inherit;font-size:.76rem;font-weight:700}
-.spa-quick button.main{background:linear-gradient(135deg,var(--a-gold-hi),var(--a-gold));color:var(--a-on-gold);border-color:transparent}
+.spa-quick button.main{background:var(--a-grad);color:var(--a-on-gold);border-color:transparent}
 .spa-form{display:flex;gap:8px;padding:8px 12px calc(10px + env(safe-area-inset-bottom))}
 .spa-form input{flex:1;min-width:0;height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--a-line);
   background:var(--a-card);color:var(--a-fg);font-family:inherit;font-size:16px}
 .spa-form button{width:46px;height:46px;flex:none;border-radius:12px;border:none;cursor:pointer;
-  background:linear-gradient(135deg,var(--a-gold-hi),var(--a-gold));color:var(--a-on-gold)}
+  background:var(--a-grad);color:var(--a-on-gold)}
 .spa-form button svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .spa-form[hidden]{display:none}
 /* chapter reader, teach form and the Talk to Shashi form - cover the panel */
 .spa-sw{display:flex;gap:6px;padding:4px;border-radius:12px;border:1px solid var(--a-line);background:var(--a-card)}
 .spa-sw button{flex:1;min-height:40px;border:0;border-radius:9px;background:transparent;color:var(--a-dim);font-family:inherit;
   font-size:.8rem;font-weight:800;cursor:pointer}
-.spa-sw button.on{background:linear-gradient(135deg,var(--a-gold-hi),var(--a-gold));color:var(--a-on-gold)}
+.spa-sw button.on{background:var(--a-grad);color:var(--a-on-gold)}
 .spa-tf .fld{display:flex;flex-direction:column;gap:6px}
 .spa-tf .fld[hidden]{display:none}
 .spa-cc{display:flex;gap:8px}
@@ -119,7 +119,7 @@
 .spa-tf .hint{font-size:.74rem;color:var(--a-muted)}
 .spa-tf .err{color:#E5484D;font-size:.8rem;min-height:1em}
 .spa-tf .save{margin-top:10px;min-height:48px;border-radius:12px;border:none;cursor:pointer;font-family:inherit;font-weight:800;
-  font-size:.9rem;background:linear-gradient(135deg,var(--a-gold-hi),var(--a-gold));color:var(--a-on-gold)}
+  font-size:.9rem;background:var(--a-grad);color:var(--a-on-gold)}
 @media (min-width:900px){
   .spa-fab{bottom:24px;right:24px;width:auto;height:52px;padding:0 18px 0 14px}
   .spa-fab span{display:inline}

@@ -30,62 +30,76 @@ add_action( 'wp_footer', function () {
 	$api = esc_url_raw( rest_url( 'sp/v1/lead' ) );
 	?>
 <style id="sp-lead-css">
-.spl-wrap{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:16px;
+.spx-wrap{position:fixed;inset:0;z-index:2147483000;display:none;align-items:center;justify-content:center;padding:16px;
   background:rgba(0,0,0,.62);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
-.spl-wrap.on{display:flex;animation:splIn .25s ease-out}
-@keyframes splIn{from{opacity:0}to{opacity:1}}
-.spl{position:relative;width:100%;max-width:430px;max-height:calc(100vh - 32px);overflow:auto;background:#121214;color:#FAFAFA;
+.spx-wrap.on{display:flex;animation:spxIn .25s ease-out}
+@keyframes spxIn{from{opacity:0}to{opacity:1}}
+.spx{position:relative;width:100%;max-width:430px;max-height:calc(100vh - 32px);overflow:auto;background:#121214;color:#FAFAFA;
   border:1px solid rgba(251,189,35,.35);border-radius:20px;padding:26px 22px 20px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8),0 0 60px -30px rgba(251,189,35,.6);
   font-family:"Archivo",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;text-align:left}
-.spl *{box-sizing:border-box}
-.spl-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:#A2A2AB;font-size:22px;line-height:1;cursor:pointer}
-.spl-x:hover{color:#FAFAFA;background:rgba(255,255,255,.06)}
-.spl-eye{display:inline-block;margin:0 0 10px;padding:5px 11px;border:1px solid rgba(251,189,35,.35);border-radius:999px;
+.spx *{box-sizing:border-box}
+.spx-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:#A2A2AB;font-size:22px;line-height:1;cursor:pointer}
+.spx-x:hover{color:#FAFAFA;background:rgba(255,255,255,.06)}
+.spx-eye{display:inline-block;margin:0 0 10px;padding:5px 11px;border:1px solid rgba(251,189,35,.35);border-radius:999px;
   color:#FBBD23;font-size:.62rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
-.spl h2{margin:0 0 8px;font-size:1.45rem;line-height:1.2;font-weight:800;letter-spacing:-.01em;color:#FAFAFA}
-.spl h2 span{color:#FBBD23}
-.spl p{margin:0 0 16px;color:#C4C4CB;font-size:.92rem;line-height:1.5}
-.spl label{display:block;margin:0 0 10px}
-.spl label>span{display:block;margin:0 0 5px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#A2A2AB}
-.spl input[type=text],.spl input[type=email],.spl input[type=tel],.spl select{width:100%;height:46px;padding:0 13px;border-radius:12px;
+.spx h2{margin:0 0 8px;font-size:1.45rem;line-height:1.2;font-weight:800;letter-spacing:-.01em;color:#FAFAFA}
+.spx h2 span{color:#FBBD23}
+.spx p{margin:0 0 16px;color:#C4C4CB;font-size:.92rem;line-height:1.5}
+.spx label{display:block;margin:0 0 10px}
+.spx label>span{display:block;margin:0 0 5px;font-size:.72rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#A2A2AB}
+.spx input[type=text],.spx input[type=email],.spx input[type=tel],.spx select{width:100%;height:46px;padding:0 13px;border-radius:12px;
   border:1px solid #2A2A2E;background:#0A0A0B;color:#FAFAFA;font:inherit;font-size:1rem}
-.spl input:focus,.spl select:focus{outline:none;border-color:#FBBD23;box-shadow:0 0 0 3px rgba(251,189,35,.18)}
-.spl-row{display:flex;gap:8px}
-.spl-row select{flex:0 0 96px;padding:0 6px}
-.spl-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.spl label.spl-ok{display:flex;gap:9px;align-items:flex-start;margin:6px 0 14px;font-size:.78rem;line-height:1.45;color:#A2A2AB;cursor:pointer}
-.spl .spl-ok input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:#FBBD23}
-.spl .spl-ok>span{display:inline;margin:0;text-transform:none;letter-spacing:0;font-size:.78rem;font-weight:400;color:#A2A2AB}
-.spl-ok a,.spl .spl-note a{color:#FBBD23}
-.spl .spl-note{margin:4px 0 8px;font-size:.74rem;line-height:1.45;color:#8E8E96}
-.spl .spl-ok b{color:#C4C4CB;font-weight:600}
-.spl-go{width:100%;min-height:50px;border:0;border-radius:12px;cursor:pointer;font:inherit;font-weight:800;font-size:.95rem;
+.spx input:focus,.spx select:focus{outline:none;border-color:#FBBD23;box-shadow:0 0 0 3px rgba(251,189,35,.18)}
+.spx-row{display:flex;gap:8px}
+.spx-row select{flex:0 0 96px;padding:0 6px}
+.spx-two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.spx label.spx-ok{display:flex;gap:9px;align-items:flex-start;margin:6px 0 14px;font-size:.78rem;line-height:1.45;color:#A2A2AB;cursor:pointer}
+.spx .spx-ok input{flex:none;width:18px;height:18px;margin:1px 0 0;accent-color:#FBBD23}
+.spx .spx-ok>span{display:inline;margin:0;text-transform:none;letter-spacing:0;font-size:.78rem;font-weight:400;color:#A2A2AB}
+.spx-ok a,.spx .spx-note a{color:#FBBD23}
+.spx .spx-note{margin:4px 0 8px;font-size:.74rem;line-height:1.45;color:#8E8E96}
+.spx .spx-ok b{color:#C4C4CB;font-weight:600}
+.spx-go{width:100%;min-height:50px;border:0;border-radius:12px;cursor:pointer;font:inherit;font-weight:800;font-size:.95rem;
   color:#0A0A0B;background:linear-gradient(135deg,#FFD666,#FBBD23)}
-.spl-go[disabled]{opacity:.6;cursor:wait}
-.spl .spl-err{min-height:1.2em;margin:8px 0 0;color:#ff8a80;font-size:.82rem}
-.spl-later{display:block;margin:10px auto 0;border:0;background:none;color:#A2A2AB;font:inherit;font-size:.8rem;cursor:pointer;text-decoration:underline}
-.spl-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
-.spl-done{text-align:center;padding:10px 0 4px}
-.spl-done .spl-tick{width:56px;height:56px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:rgba(251,189,35,.14);color:#FBBD23;font-size:28px}
-.spl-wa{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:6px;border-radius:12px;
+.spx-go[disabled]{opacity:.6;cursor:wait}
+.spx .spx-err{min-height:1.2em;margin:8px 0 0;color:#ff8a80;font-size:.82rem}
+.spx-later{display:block;margin:10px auto 0;border:0;background:none;color:#A2A2AB;font:inherit;font-size:.8rem;cursor:pointer;text-decoration:underline}
+.spx-hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.spx-done{text-align:center;padding:10px 0 4px}
+.spx-done .spx-tick{width:56px;height:56px;margin:0 auto 12px;border-radius:50%;display:grid;place-items:center;background:rgba(251,189,35,.14);color:#FBBD23;font-size:28px}
+.spx-wa{display:flex;align-items:center;justify-content:center;width:100%;min-height:48px;margin-top:6px;border-radius:12px;
   border:1px solid #2A2A2E;color:#FAFAFA;text-decoration:none;font-weight:700;font-size:.9rem}
-@media (max-width:420px){.spl-two{grid-template-columns:1fr}.spl{padding:24px 18px 18px}.spl h2{font-size:1.3rem}}
+/* light theme: the site-wide champagne-parchment palette */
+.spx-wrap.lt{background:rgba(30,25,18,.42)}
+.spx-wrap.lt .spx{background:#FFFBF4;color:#1E1912;border-color:rgba(166,122,38,.42);box-shadow:0 30px 80px -24px rgba(30,25,18,.45)}
+.spx-wrap.lt .spx h2{color:#1E1912}.spx-wrap.lt .spx h2 span,.spx-wrap.lt .spx-eye{color:#8A6212}
+.spx-wrap.lt .spx-eye{border-color:rgba(166,122,38,.42)}
+.spx-wrap.lt .spx p{color:#44392D}.spx-wrap.lt .spx .spx-note,.spx-wrap.lt .spx .spx-ok>span,.spx-wrap.lt .spx label>span{color:#776955}
+.spx-wrap.lt .spx .spx-ok b{color:#44392D}
+.spx-wrap.lt .spx input[type=text],.spx-wrap.lt .spx input[type=email],.spx-wrap.lt .spx input[type=tel],.spx-wrap.lt .spx select{background:#FFFDF9;border-color:#E4D4B6;color:#1E1912}
+.spx-wrap.lt .spx-go{background:linear-gradient(135deg,#F2D898,#C9A24D);color:#1E1912}
+.spx-wrap.lt .spx-ok a,.spx-wrap.lt .spx .spx-note a{color:#8A6212}
+.spx-wrap.lt .spx-x,.spx-wrap.lt .spx-later{color:#776955}
+.spx-wrap.lt .spx .spx-err{color:#B42318}
+.spx-wrap.lt .spx-wa{border-color:#E4D4B6;color:#1E1912}
+.spx-wrap.lt .spx-done .spx-tick{background:rgba(176,132,46,.14);color:#8A6212}
+@media (max-width:420px){.spx-two{grid-template-columns:1fr}.spx{padding:24px 18px 18px}.spx h2{font-size:1.3rem}}
 </style>
-<div class="spl-wrap" id="spl" role="dialog" aria-modal="true" aria-labelledby="spl-t" hidden>
-  <div class="spl">
-    <button type="button" class="spl-x" aria-label="Close">&times;</button>
-    <div class="spl-form">
-      <span class="spl-eye">Free live webinar</span>
-      <h2 id="spl-t">Ready to feel like <span>yourself</span> again?</h2>
+<div class="spx-wrap" id="spx" role="dialog" aria-modal="true" aria-labelledby="spx-t" hidden>
+  <div class="spx">
+    <button type="button" class="spx-x" aria-label="Close">&times;</button>
+    <div class="spx-form">
+      <span class="spx-eye">Free live webinar</span>
+      <h2 id="spx-t">Ready to feel like <span>yourself</span> again?</h2>
       <p>Leave your details and Shashi will send you the invite for her next free live webinar.</p>
       <form novalidate>
         <label><span>Your name</span><input type="text" name="name" autocomplete="name" required></label>
-        <div class="spl-two">
+        <div class="spx-two">
           <label><span>City</span><input type="text" name="city" autocomplete="address-level2" required></label>
           <label><span>Email</span><input type="email" name="email" autocomplete="email" inputmode="email" required></label>
         </div>
         <label><span>WhatsApp number</span>
-          <span class="spl-row" style="display:flex;text-transform:none;letter-spacing:0">
+          <span class="spx-row" style="display:flex;text-transform:none;letter-spacing:0">
             <select name="cc" aria-label="Country code">
               <option value="91" selected>+91 IN</option><option value="1">+1 US/CA</option><option value="44">+44 UK</option>
               <option value="61">+61 AU</option><option value="971">+971 AE</option><option value="65">+65 SG</option>
@@ -94,21 +108,21 @@ add_action( 'wp_footer', function () {
             <input type="tel" name="phone" autocomplete="tel-national" inputmode="tel" placeholder="98765 43210" required>
           </span>
         </label>
-        <div class="spl-hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
-        <p class="spl-note">Shashi Pallava uses these details only for what you tick below, keeps them for up to 2 years, and never sells them. You can withdraw any time. <a href="/policy/" target="_blank" rel="noopener">Privacy notice</a></p>
-        <label class="spl-ok"><input type="checkbox" name="consent" value="1"><span>I am 18 or older, and I agree that Shashi Pallava may use my details to send me the free webinar invite and contact me about it on WhatsApp and email. <b>(required)</b></span></label>
-        <label class="spl-ok"><input type="checkbox" name="updates" value="1"><span>Also send me news about Shashi's programs and offers. <b>(optional)</b></span></label>
-        <button type="submit" class="spl-go">Send me the invite</button>
-        <p class="spl-err" role="alert"></p>
+        <div class="spx-hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+        <p class="spx-note">Shashi Pallava uses these details only for what you tick below, keeps them for up to 2 years, and never sells them. You can withdraw any time. <a href="/policy/" target="_blank" rel="noopener">Privacy notice</a></p>
+        <label class="spx-ok"><input type="checkbox" name="consent" value="1"><span>I am 18 or older, and I agree that Shashi Pallava may use my details to send me the free webinar invite and contact me about it on WhatsApp and email. <b>(required)</b></span></label>
+        <label class="spx-ok"><input type="checkbox" name="updates" value="1"><span>Also send me news about Shashi's programs and offers. <b>(optional)</b></span></label>
+        <button type="submit" class="spx-go">Send me the invite</button>
+        <p class="spx-err" role="alert"></p>
       </form>
-      <button type="button" class="spl-later">Not now</button>
+      <button type="button" class="spx-later">Not now</button>
     </div>
-    <div class="spl-done" hidden>
-      <div class="spl-tick">&#10003;</div>
-      <h2>Thank you, <span class="spl-name"></span>!</h2>
-      <p>Your invite is on its way to <b class="spl-mail"></b>. If you do not see it, check the Promotions or Spam folder.</p>
-      <button type="button" class="spl-go spl-close">Continue reading</button>
-      <a class="spl-wa" href="https://wa.me/919876732099?text=Hi%20Shashi%2C%20I%20just%20asked%20for%20the%20free%20webinar%20invite%20on%20your%20website." target="_blank" rel="noopener">Message Shashi on WhatsApp</a>
+    <div class="spx-done" hidden>
+      <div class="spx-tick">&#10003;</div>
+      <h2>Thank you, <span class="spx-name"></span>!</h2>
+      <p>Your invite is on its way to <b class="spx-mail"></b>. If you do not see it, check the Promotions or Spam folder.</p>
+      <button type="button" class="spx-go spx-close">Continue reading</button>
+      <a class="spx-wa" href="https://wa.me/919876732099?text=Hi%20Shashi%2C%20I%20just%20asked%20for%20the%20free%20webinar%20invite%20on%20your%20website." target="_blank" rel="noopener">Message Shashi on WhatsApp</a>
     </div>
   </div>
 </div>
@@ -116,7 +130,7 @@ add_action( 'wp_footer', function () {
 (function () {
 	if (window.SPLead) { return; }
 	var API = <?php echo wp_json_encode( $api ); ?>;
-	var wrap = document.getElementById('spl');
+	var wrap = document.getElementById('spx');
 	if (!wrap) { return; }
 	var KEY = 'sp-lead', REST = 3 * 864e5;
 	function get() { try { return localStorage.getItem(KEY) || ''; } catch (e) { return ''; } }
@@ -134,9 +148,12 @@ add_action( 'wp_footer', function () {
 		try { seen = !!sessionStorage.getItem('sp-lead-seen'); } catch (e) {}
 		if (!force && (resting() || seen)) { return; }
 		// never on top of another open dialog
-		if (!force && document.querySelector('[aria-modal="true"]:not(#spl):not([hidden])')) { return; }
+		if (!force && document.querySelector('[aria-modal="true"]:not(#spx):not([hidden])')) { return; }
 		shown = true;
 		try { sessionStorage.setItem('sp-lead-seen', '1'); } catch (e) {}
+		var light = false;
+		try { light = localStorage.getItem('sp-theme') === 'light'; } catch (e) {}
+		wrap.classList.toggle('lt', light);
 		last = document.activeElement;
 		wrap.hidden = false;
 		wrap.classList.add('on');
@@ -150,13 +167,13 @@ add_action( 'wp_footer', function () {
 	}
 	window.SPLead = { open: function () { open(true); } };
 
-	wrap.querySelector('.spl-x').addEventListener('click', function () { close(true); });
-	wrap.querySelector('.spl-later').addEventListener('click', function () { close(true); });
-	wrap.querySelector('.spl-close').addEventListener('click', function () { close(false); });
+	wrap.querySelector('.spx-x').addEventListener('click', function () { close(true); });
+	wrap.querySelector('.spx-later').addEventListener('click', function () { close(true); });
+	wrap.querySelector('.spx-close').addEventListener('click', function () { close(false); });
 	wrap.addEventListener('click', function (e) { if (e.target === wrap) { close(true); } });
 	document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && wrap.classList.contains('on')) { close(true); } });
 
-	var form = wrap.querySelector('form'), err = wrap.querySelector('.spl-err'), btn = wrap.querySelector('.spl-go');
+	var form = wrap.querySelector('form'), err = wrap.querySelector('.spx-err'), btn = wrap.querySelector('.spx-go');
 	form.addEventListener('submit', function (e) {
 		e.preventDefault();
 		var d = {};
@@ -182,10 +199,10 @@ add_action( 'wp_footer', function () {
 				if (!res.ok) { throw new Error(res.j && res.j.message ? res.j.message : 'Something went wrong. Please try again.'); }
 				put('done');
 				document.cookie = 'sp_lead=1; max-age=' + 60 * 60 * 24 * 365 + '; path=/; SameSite=Lax';
-				wrap.querySelector('.spl-name').textContent = d.name.split(' ')[0];
-				wrap.querySelector('.spl-mail').textContent = d.email;
-				wrap.querySelector('.spl-form').hidden = true;
-				wrap.querySelector('.spl-done').hidden = false;
+				wrap.querySelector('.spx-name').textContent = d.name.split(' ')[0];
+				wrap.querySelector('.spx-mail').textContent = d.email;
+				wrap.querySelector('.spx-form').hidden = true;
+				wrap.querySelector('.spx-done').hidden = false;
 				if (window.gtag) { window.gtag('event', 'generate_lead', { method: 'webinar_popup' }); }
 			})
 			.catch(function (x) { err.textContent = x.message; })

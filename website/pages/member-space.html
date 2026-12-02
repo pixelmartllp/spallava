@@ -1,6 +1,6 @@
 <!-- wp:html -->
 <style>
-.sms{--bg:#0A0A0B;--card:#131315;--card2:#1A1A1D;--line:#2A2A2E;--fg:#FAFAFA;--dim:#C4C4CB;--muted:#A2A2AB;--gold:#FBBD23;--gold-hi:#FFD666;--gold-dk:#DA9C0B;--panel:#1C1810;background:var(--bg);color:var(--fg);font-family:"Archivo",-apple-system,"Segoe UI",Arial,sans-serif;border-radius:18px;overflow:hidden;margin:0 auto;max-width:1180px;line-height:1.55}
+.sms{--head:#fff;--gl1:#3a2f1c;--gl2:#4a3c18;--panel2:#111113;--on-gold:#0A0A0B;--grad:linear-gradient(135deg,#FFD666,#FBBD23);--bg:#0A0A0B;--card:#131315;--card2:#1A1A1D;--line:#2A2A2E;--fg:#FAFAFA;--dim:#C4C4CB;--muted:#A2A2AB;--gold:#FBBD23;--gold-hi:#FFD666;--gold-dk:#DA9C0B;--panel:#1C1810;background:var(--bg);color:var(--fg);font-family:"Archivo",-apple-system,"Segoe UI",Arial,sans-serif;border-radius:18px;overflow:hidden;margin:0 auto;max-width:1180px;line-height:1.55}
 .sms *{box-sizing:border-box}
 .sms [hidden]{display:none!important}
 .sms a{text-decoration:none;color:inherit}
@@ -13,19 +13,19 @@
 .page-id-405 .wp-block-post-title{display:none}
 .sms-hero{position:relative;text-align:center;padding:56px clamp(16px,5vw,56px) 40px;background:radial-gradient(120% 90% at 50% 0%,rgba(251,189,35,.16),rgba(251,189,35,0) 60%),var(--bg)}
 .sms-hero .eyebrow{margin-bottom:12px}
-.sms-hero h1{margin:0 0 12px;font-size:clamp(32px,5.4vw,52px);line-height:1.1;font-weight:800;letter-spacing:-.02em;color:#fff}
+.sms-hero h1{margin:0 0 12px;font-size:clamp(32px,5.4vw,52px);line-height:1.1;font-weight:800;letter-spacing:-.02em;color:var(--head)}
 .sms-hero h1 span{color:var(--gold)}
 .sms-hero .lede{max-width:560px;margin:0 auto 26px;font-size:16px;color:var(--dim)}
 .sms-hero .sms-row{justify-content:center;margin:0}
 .sms-hero .sms-stats{margin:0 0 22px}
 .sms-acct{display:inline-flex;align-items:center;justify-content:center;gap:6px;border:1px solid var(--gold);border-radius:10px;padding:11px 20px;font-size:14px;font-weight:700;letter-spacing:.02em;color:var(--gold)}
 .sms a.sms-acct{color:var(--gold)}
-.sms a.sms-acct:hover{background:var(--gold);color:#0A0A0B}
+.sms a.sms-acct:hover{background:var(--grad);color:var(--on-gold)}
 .sms-acct svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
 .sms-p{padding:40px clamp(16px,5vw,56px) 48px}
 .sms.js .sms-p{display:none}
 .sms.js .sms-p.on{display:block}
-.sms h2{margin:0 0 6px;font-size:clamp(26px,4vw,36px);line-height:1.2;color:#fff}
+.sms h2{margin:0 0 6px;font-size:clamp(26px,4vw,36px);line-height:1.2;color:var(--head)}
 .sms h2 span{color:var(--gold)}
 .sms .lede{margin:0 0 26px;color:var(--muted);font-size:15px}
 .sms .eyebrow{margin:0 0 6px;color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
@@ -33,32 +33,32 @@
 .sms .center .lede{max-width:600px;margin-left:auto;margin-right:auto}
 .sms-btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:10px;padding:11px 20px;font-weight:700;font-size:14px;border:1px solid var(--line);background:var(--card);color:#fff}
 .sms-btn:hover{border-color:var(--gold)}
-.sms-btn.gold{background:var(--gold);border-color:var(--gold);color:#0A0A0B}
+.sms-btn.gold{background:var(--grad);border-color:transparent;color:var(--on-gold)}
 .sms-btn.gold:hover{background:var(--gold-hi)}
-.sms-btn.ghost{background:transparent;color:var(--gold);border-color:#4a3c18}
+.sms-btn.ghost{background:transparent;color:var(--gold);border-color:var(--gl2)}
 .sms-row{display:flex;flex-wrap:wrap;gap:10px;justify-content:center}
 .sms-stats{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:0 0 26px}
 .sms-stat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 20px;text-align:center;min-width:130px}
 .sms-stat b{display:block;font-size:22px;color:var(--gold)}
 .sms-stat span{font-size:12px;color:var(--muted);letter-spacing:.06em;text-transform:uppercase}
 .sms-tiles{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;max-width:1040px;margin:0 auto 40px}
-.sms-tile{display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--card);border:1px solid #3a2f1c;border-radius:14px;padding:24px 14px;transition:transform .2s,border-color .2s;color:#fff;width:100%}
+.sms-tile{display:flex;flex-direction:column;align-items:center;text-align:center;background:var(--card);border:1px solid var(--gl1);border-radius:14px;padding:24px 14px;transition:transform .2s,border-color .2s;color:#fff;width:100%}
 .sms-tile:hover{transform:translateY(-3px);border-color:var(--gold)}
 .sms-ic{width:52px;height:52px;border-radius:50%;background:#2a2114;display:flex;align-items:center;justify-content:center;color:var(--gold);margin-bottom:14px}
 .sms-ic svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
-.sms-tile h3{margin:0 0 6px;font-size:17px;color:#fff}
+.sms-tile h3{margin:0 0 6px;font-size:17px;color:var(--head)}
 .sms-tile p{margin:0;color:var(--muted);font-size:13px}
 .sms-ch{max-width:760px;margin:0 auto}
-.sms-ch h3.t{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:24px;color:#fff}
+.sms-ch h3.t{display:flex;align-items:center;gap:10px;margin:0 0 4px;font-size:24px;color:var(--head)}
 .sms-ch h3.t svg{width:26px;height:26px;fill:none;stroke:var(--gold);stroke-width:1.9}
 .sms-chal{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:18px 0 12px}
-.sms-chal b{font-size:17px;color:#fff}
+.sms-chal b{font-size:17px;color:var(--head)}
 .sms-prog{display:flex;align-items:center;gap:10px;margin-top:8px;font-size:12px;color:var(--muted)}
 .sms-prog i{display:block;flex:1;max-width:220px;height:6px;border-radius:9px;background:#26262a;overflow:hidden}
 .sms-prog i em{display:block;height:100%;width:0;background:var(--gold);border-radius:9px}
 .sms-chips{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
-.sms-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid #4a3c18;color:var(--gold);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;background:transparent}
-.sms-m{display:flex;align-items:center;gap:14px;background:linear-gradient(180deg,var(--panel),#111113);border:1px solid #3a2f1c;border-radius:12px;padding:14px 16px;margin-bottom:10px;color:#fff;width:100%;text-align:left}
+.sms-chip{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--gl2);color:var(--gold);border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;background:transparent}
+.sms-m{display:flex;align-items:center;gap:14px;background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--gl1);border-radius:12px;padding:14px 16px;margin-bottom:10px;color:#fff;width:100%;text-align:left}
 .sms-m:hover{border-color:var(--gold)}
 .sms-m .ck{flex:0 0 34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#2a2114;color:var(--gold);font-size:15px}
 .sms-m .tx{flex:1}
@@ -72,17 +72,17 @@
 .sms-post:hover{border-color:var(--gold)}
 .sms-post .im{aspect-ratio:4/5;background:linear-gradient(135deg,#2a2114,#0f0f11);background-size:cover;background-position:center}
 .sms-post .bd{padding:14px 16px 18px}
-.sms-post h3{margin:0 0 6px;font-size:16px;color:#fff;line-height:1.35}
+.sms-post h3{margin:0 0 6px;font-size:16px;color:var(--head);line-height:1.35}
 .sms-post p{margin:0;color:var(--muted);font-size:13px}
 .sms-post .rd{display:inline-block;margin-top:10px;color:var(--gold);font-size:13px;font-weight:700}
 .sms-split{display:grid;grid-template-columns:1fr;gap:18px;max-width:980px;margin:0 auto}
 .sms-box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:24px}
-.sms-box h3{margin:0 0 8px;font-size:20px;color:#fff}
+.sms-box h3{margin:0 0 8px;font-size:20px;color:var(--head)}
 .sms-box p,.sms-box li{color:var(--dim);font-size:14px}
 .sms-box ul{margin:8px 0 16px;padding-left:18px}
 .sms-wdet{color:var(--dim);font-size:14px}
 .sms-wdet p{margin:0 0 8px}
-.sms-wdet strong{color:#fff}
+.sms-wdet strong{color:var(--head)}
 .sms-courses{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:18px}
 .sms-course{display:flex;flex-direction:column;background:#fff;color:#111;border-radius:14px;overflow:hidden;border:1px solid #e9e4d8}
 .sms-art{position:relative;height:150px;background:radial-gradient(circle at 75% 30%,rgba(251,189,35,.55),transparent 55%),radial-gradient(circle at 20% 80%,rgba(251,189,35,.25),transparent 50%),#0b0b0c;display:flex;align-items:flex-end;justify-content:center;padding:0 0 10px}
@@ -97,7 +97,7 @@
 .sms-course .sms-btn{margin-top:auto;background:#0A0A0B;border-color:#0A0A0B;color:#fff;font-size:13px;padding:10px}
 .sms-course .sms-btn:hover{background:var(--gold);border-color:var(--gold);color:#111}
 .sms-wins{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px;max-width:880px;margin:0 auto 26px}
-.sms-win{background:linear-gradient(180deg,var(--panel),#111113);border:1px solid #3a2f1c;border-radius:14px;padding:20px;text-align:center}
+.sms-win{background:linear-gradient(180deg,var(--panel),var(--panel2));border:1px solid var(--gl1);border-radius:14px;padding:20px;text-align:center}
 .sms-win .em{font-size:30px}
 .sms-win b{display:block;font-size:26px;color:var(--gold);margin:4px 0}
 .sms-win span{color:var(--muted);font-size:13px}
@@ -118,7 +118,7 @@
 .sms-tier{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:26px 22px;text-align:center}
 .sms-tier.feat{border-color:var(--gold);box-shadow:0 0 60px -14px rgba(251,189,35,.45)}
 .sms-tier .k{color:var(--gold);font-size:13px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}
-.sms-tier .pr{font-size:30px;font-weight:800;color:#fff;margin:6px 0 16px}
+.sms-tier .pr{font-size:30px;font-weight:800;color:var(--head);margin:6px 0 16px}
 .sms-tier .sms-row{flex-direction:column}
 .sms-foot{border-top:1px solid var(--line);text-align:center;padding:34px 20px;color:var(--muted);font-size:13px}
 .sms-foot img{width:64px;height:64px;object-fit:contain;display:block;margin:0 auto 8px}
@@ -127,7 +127,7 @@
 .sms-gate .sms-ic svg{width:28px;height:28px}
 .sms-gate .lede{max-width:520px;margin-left:auto;margin-right:auto}
 .sms-gate ul{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;list-style:none;margin:0 auto 26px;padding:0;max-width:620px}
-.sms-gate li{border:1px solid #4a3c18;color:var(--gold);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600}
+.sms-gate li{border:1px solid var(--gl2);color:var(--gold);border-radius:999px;padding:5px 12px;font-size:12px;font-weight:600}
 body:not(.logged-in) .sms:not(.in) .sms-p.lock{display:none!important}
 body:not(.logged-in) .sms:not(.in):not(.on-free) .sms-gate{display:block}
 body:not(.logged-in) .sms:not(.in) .sms-tabs{display:none}
@@ -355,10 +355,10 @@ body:not(.logged-in) .sms:not(.in) .sms-tabs{display:none}
       <p class="lede">Choose the membership that fits where you are right now. Use your points: 1 point = &#8377;1 off.</p>
     </div>
     <style>
-.sp-tier-n{font-size:22px;font-weight:800;color:#fff;margin:6px 0 4px;letter-spacing:.02em}
+.sp-tier-n{font-size:22px;font-weight:800;color:var(--head);margin:6px 0 4px;letter-spacing:.02em}
 .sp-tier-t{color:var(--dim);font-size:14px;margin:0 0 16px;min-height:42px}
 .sp-tier-x{display:flex;flex-wrap:wrap;justify-content:center;gap:6px;list-style:none;margin:0 0 16px;padding:0}
-.sp-tier-x li{border:1px solid #4a3c18;color:var(--gold);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;line-height:1.4}
+.sp-tier-x li{border:1px solid var(--gl2);color:var(--gold);border-radius:999px;padding:4px 10px;font-size:12px;font-weight:600;line-height:1.4}
 .sp-seats{display:inline-block;font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:#0A0A0B;background:var(--gold);border-radius:999px;padding:4px 10px;margin:0 0 10px}
 .sp-full{color:var(--muted);font-size:13px;margin:0 0 14px}
 .sp-forms{margin-bottom:22px}
@@ -384,7 +384,7 @@ body:not(.logged-in) .sms:not(.in) .sms-tabs{display:none}
 .sms .sms-tier .sms-row .sms-btn{width:100%}
 .sms .sms-tier .pr{margin:0 0 14px}
 .sms [data-panel=membership] button.sms-btn{font-weight:700;font-size:14px}
-.sms .sms-tier .sp-seats{color:#0A0A0B}
+.sms .sms-tier .sp-seats{color:var(--on-gold);background:var(--grad)}
 .sms .sp-tier-t{min-height:0}
 .sms .sms-tier .sp-gold{margin:-10px 0 14px;color:var(--muted);font-size:12px}
 .sms .sp-forms{grid-template-columns:1fr;max-width:640px}
@@ -400,6 +400,17 @@ body:not(.logged-in) .sms:not(.in) .sms-tabs{display:none}
 .sms .sp-top{justify-content:flex-start}
 .sms .sms-tier .pr{align-self:end}
 }
+
+/* ---- light theme: the site-wide champagne-parchment palette ---- */
+html.spl .sms{--bg:#F6EEE0;--card:#FFFBF4;--card2:#F0E6D3;--line:#E4D4B6;--fg:#1E1912;--dim:#44392D;--muted:#776955;
+  --gold:#8A6212;--gold-hi:#C9A24D;--gold-dk:#6B4A0A;--panel:#FFFCF6;--panel2:#F3E8D4;--head:#1E1912;
+  --gl1:rgba(166,122,38,.32);--gl2:rgba(166,122,38,.42);--on-gold:#1E1912;--grad:linear-gradient(135deg,#F2D898,#C9A24D);
+  background:radial-gradient(1100px 620px at 0% -8%,rgba(201,162,77,.20),transparent 62%),radial-gradient(900px 560px at 108% 14%,rgba(201,162,77,.14),transparent 60%),#F6EEE0}
+html.spl .sms .sms-hero{background:radial-gradient(120% 90% at 50% 0%,rgba(201,162,77,.24),rgba(201,162,77,0) 60%),transparent}
+html.spl .sms .sms-tile:hover,html.spl .sms .sms-tier.feat{border-color:#C9A24D}
+html.spl .sms .sms-tier.feat{box-shadow:0 18px 50px -24px rgba(138,98,18,.5)}
+html.spl .sms .sms-tile,html.spl .sms .sms-tier,html.spl .sms .sms-box{box-shadow:0 10px 30px -22px rgba(30,25,18,.35)}
+html.spl .sms .sp-form input,html.spl .sms .sp-form select,html.spl .sms .sp-form textarea{background:#FFFDF9;color:#1E1912}
 </style>
     <div class="sms-tiers">
       <div class="sms-tier"><div class="sp-top"><p class="k">01 &middot; Starter Membership</p><p class="sp-tier-n">UNLOCKING POWER</p><p class="sp-tier-t">Discover the power that already exists within you.</p><ul class="sp-tier-x"><li>Unleash Within</li><li>The Awakening</li><li>Rise &amp; Reclaim</li><li>Limitless Woman</li></ul></div><p class="pr">&#8377;9,999</p><div class="sp-bot"><div class="sms-row"><a class="sms-btn gold" href="https://wa.me/919876732099?text=Hi%20Shashi%2C%20I%27m%20interested%20in%20Unlocking%20Power%20%28Starter%20membership%29." target="_blank" rel="noopener">Enquire on WhatsApp</a><a class="sms-btn ghost" href="#wallet">Use my points</a></div></div></div>
