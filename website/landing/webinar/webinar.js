@@ -49,7 +49,7 @@
     });
     var fee = W.fee > 0 ? inr(W.fee) : 'Free';
     $('w-fee-btn').textContent = fee; $('w-fee-sticky').textContent = fee;
-    $('reg-sub').textContent = W.fee > 0 ? 'Fill this in, then pay ' + inr(W.fee) + ' by UPI to confirm your seat.' : 'Fill this in - it takes a minute. The webinar is free.';
+    $('reg-sub').textContent = W.fee > 0 ? 'Fill this in, then pay ' + inr(W.fee) + ' by UPI to confirm your seat.' : 'Fill this in - it takes a minute.';
     $('reg-btn').textContent = W.fee > 0 ? 'Continue to payment' : 'Register now';
   }).catch(function () {});
 
@@ -65,7 +65,7 @@
     if (d.first_name.length < 2) bad = 'Please enter your first name.';
     else if (!d.last_name) bad = 'Please enter your last name.';
     else if (d.phone.replace(/\D/g, '').length < 6) bad = 'Please enter your mobile number.';
-    else if (d.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) bad = 'Please check your email address, or leave it empty.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) bad = 'Please enter your email address - your joining link comes there.';
     else if (!d.consent) bad = 'Please tick the box to agree - we need your consent to register you.';
     if (bad) { msg.textContent = bad; return; }
     msg.textContent = ''; btn.disabled = true; btn.textContent = 'Saving…';
@@ -118,8 +118,8 @@
     try { localStorage.setItem('sp-webinar-reg', JSON.stringify(Object.assign(REG, { done: true }))); } catch (x) {}
     $('done-h').textContent = afterPay ? 'Thank you, ' + REG.first + '!' : 'You are registered, ' + REG.first + '!';
     $('done-p').textContent = afterPay
-      ? 'Shashi checks your payment and confirms on WhatsApp, then sends the joining link before the webinar starts. Your registration: ' + REG.id + '.'
-      : 'Shashi sends the joining link on WhatsApp before the webinar starts. Your registration: ' + REG.id + '.';
+      ? 'Shashi checks your payment, and your seat is confirmed by email. Your personal joining link comes 24 hours, 2 hours and 10 minutes before we start. Your registration: ' + REG.id + '.'
+      : 'Your personal joining link comes by email - 24 hours, 2 hours and 10 minutes before we start. Your registration: ' + REG.id + '.';
     $('done-wa').href = 'https://wa.me/' + W.whatsapp + '?text=' + encodeURIComponent('Hi Shashi, I just registered for the webinar (' + REG.id + ').');
     $('done').hidden = false;
     $('reg-h').textContent = 'See you there';

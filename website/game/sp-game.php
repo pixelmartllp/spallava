@@ -1200,8 +1200,8 @@ See you inside: " . home_url( '/member-space/' ) );
 			return $phone;
 		}
 		$email = sanitize_email( (string) $req->get_param( 'email' ) );
-		if ( '' !== $email && ! is_email( $email ) ) {
-			return sp_g_err( 'sp_email', 'Please enter a valid email address, or leave it empty.' );
+		if ( ! is_email( $email ) ) {
+			return sp_g_err( 'sp_email', 'Please enter your email address - your joining link and reminders come there.' );
 		}
 		$consent = sp_g_consent( $req, 'webinar_registration' );
 		if ( is_wp_error( $consent ) ) {
@@ -1443,15 +1443,15 @@ See you inside: " . home_url( '/member-space/' ) );
 		if ( null === $seen && ! ( sp_g_is_admin() && $req->get_param( 'dry' ) ) ) {
 			$wa = 'https://wa.me/' . preg_replace( '/\D/', '', $phone );
 			wp_mail( sp_g_conf()['notify'], 'New website lead: ' . $name . ', ' . $city,
-				implode( "\n", array( 'Someone asked for the free webinar invite on the website (' . $row['id'] . ').', '',
+				implode( "\n", array( 'Someone asked for the webinar invite on the website (' . $row['id'] . ').', '',
 					'Name: ' . $name, 'City: ' . $city, 'WhatsApp: ' . $phone . ' - ' . $wa, 'Email: ' . $email,
 					'Page: ' . ( $page ? $page : home_url( '/' ) ) . ( $src ? ' (' . $src . ')' : '' ), '',
 					'All leads: ' . home_url( '/#admin' ) ) ),
 				array( 'Content-Type: text/plain; charset=UTF-8', 'Reply-To: ' . $name . ' <' . $email . '>' ) );
-			sp_g_mail( $email, 'Your free webinar invite',
+			sp_g_mail( $email, 'Your webinar invite',
 				'Hi ' . $name . ",\n\nThank you for reaching out. I am glad you are here.\n\n"
-				. "My free live webinar is where most women begin - an hour to understand what is really going on inside, and what you can start changing this week.\n\n"
-				. 'Save your seat here: ' . home_url( '/#register' ) . "\n\n"
+				. "My live webinar is where most women begin - a session to understand what is really going on inside, and what you can start changing this week.\n\n"
+				. 'See the next date and save your seat here: ' . home_url( '/webinar/' ) . "\n\n"
 				. "I will also send you the next date on WhatsApp. If you would like to talk before that, just reply to this email or message me: https://wa.me/919876732099\n\n"
 				. 'While you wait, the Member Space has free Brain Games and reflections: ' . home_url( '/member-space/' ) );
 		}
@@ -1552,7 +1552,7 @@ add_action( 'deleted_user', function ( $uid ) {
 
 /** the webinar as Shashi wrote it on the page "webinar-details" */
 function sp_g_webinar() {
-	$out  = array( 'title' => 'Free live webinar with Shashi Pallava', 'date' => '', 'time' => '', 'duration' => '', 'where' => 'Online', 'fee' => 0,
+	$out  = array( 'title' => 'Live webinar with Shashi Pallava', 'date' => '', 'time' => '', 'duration' => '', 'where' => 'Online', 'fee' => 0,
 		'upi' => 'shashipallav@ybl', 'payee' => 'Shashi Pallava', 'whatsapp' => '919876732099' );
 	$page = get_page_by_path( 'webinar-details' );
 	if ( ! $page || 'publish' !== $page->post_status ) {
@@ -1628,11 +1628,14 @@ function sp_g_webinar_message( $kind, $r, $w ) {
 			return array( 'You are registered: ' . $w['title'], sp_g_webinar_confirm_text( $r['first'], $w, $r ) );
 		case '24h':
 			return array( 'Tomorrow: ' . $w['title'], $hi . 'A reminder that ' . $w['title'] . ' is tomorrow' . ( $when ? ' - ' . $when : '' ) . ".\n\n"
-				. ( $link ? 'Your personal joining link: ' . $link . "\n\nIt opens 30 minutes before we start - join right in your browser, or in the Zoom app. It is only for you, so please do not share it." : 'Your joining link comes one hour before we start.' )
+				. ( $link ? 'Your personal joining link: ' . $link . "\n\nIt opens 30 minutes before we start - join right in your browser, or in the Zoom app. It is only for you, so please do not share it." : 'Your joining link comes before we start.' )
 				. "\n\nFind a quiet corner, keep a notebook nearby, and come with one question you would like answered." . $help );
-		case '1h':
-			return array( 'Starting in 1 hour: ' . $w['title'], $hi . $w['title'] . ' starts in one hour' . ( $w['time'] ? ' (' . $w['time'] . ')' : '' ) . ".\n\n"
-				. ( $link ? 'Join here: ' . $link . "\n\nIt opens 30 minutes before the start. On a laptop you can join right in the browser; on a phone, the Zoom app is smoothest - the page has a button for both." : 'Shashi sends the joining link on WhatsApp now.' ) . $help );
+		case '2h':
+			return array( 'Starting in 2 hours: ' . $w['title'], $hi . $w['title'] . ' starts in two hours' . ( $w['time'] ? ' (' . $w['time'] . ')' : '' ) . ".\n\n"
+				. ( $link ? 'Your joining link: ' . $link . "\n\nIt opens 30 minutes before the start. On a laptop you can join right in the browser; on a phone, the Zoom app is smoothest - the page has a button for both." : 'Your joining link comes before we start.' ) . $help );
+		case '10m':
+			return array( 'Starting in 10 minutes: ' . $w['title'], $hi . 'We are about to begin - ' . $w['title'] . " starts in ten minutes.\n\n"
+				. ( $link ? 'Join now: ' . $link : 'Message Shashi on WhatsApp for the link: https://wa.me/919876732099' ) . "\n\nSee you inside." );
 	}
 	return array( '', '' );
 }
@@ -1657,7 +1660,8 @@ function sp_g_webinar_send( $kind, &$r, $w ) {
 	return $ok || $wa;
 }
 
-/** every 15 minutes: 24-hour and 1-hour reminders for the current webinar */
+/** every 5 minutes: reminders 24 hours, 2 hours and 10 minutes before the current webinar
+    (the 10-minute one goes in the run that falls 12 to 7 minutes before the start) */
 function sp_g_webinar_tick( $now = null ) {
 	$real  = ! $now; // tests pass a time and stay off the network
 	$now   = $now ? $now : time();
@@ -1676,8 +1680,10 @@ function sp_g_webinar_tick( $now = null ) {
 		if ( $r['webinar'] !== $key || ! in_array( $r['status'], array( 'registered', 'paid' ), true ) ) {
 			continue;
 		}
-		if ( $now >= $start - HOUR_IN_SECONDS ) {
-			$sent += sp_g_webinar_send( '1h', $r, $w ) ? 1 : 0;
+		if ( $now >= $start - 12 * MINUTE_IN_SECONDS ) {
+			$sent += sp_g_webinar_send( '10m', $r, $w ) ? 1 : 0;
+		} elseif ( $now >= $start - 2 * HOUR_IN_SECONDS ) {
+			$sent += sp_g_webinar_send( '2h', $r, $w ) ? 1 : 0;
 		} elseif ( $now >= $start - DAY_IN_SECONDS ) {
 			$sent += sp_g_webinar_send( '24h', $r, $w ) ? 1 : 0;
 		}
@@ -1687,13 +1693,18 @@ function sp_g_webinar_tick( $now = null ) {
 	return $sent;
 }
 add_filter( 'cron_schedules', function ( $s ) {
-	$s['sp_quarter'] = array( 'interval' => 15 * MINUTE_IN_SECONDS, 'display' => 'Every 15 minutes' );
+	$s['sp_five'] = array( 'interval' => 5 * MINUTE_IN_SECONDS, 'display' => 'Every 5 minutes' );
 	return $s;
 } );
 add_action( 'sp_g_webinar_tick', 'sp_g_webinar_tick' );
 add_action( 'init', function () {
-	if ( ! wp_next_scheduled( 'sp_g_webinar_tick' ) ) {
-		wp_schedule_event( time() + 60, 'sp_quarter', 'sp_g_webinar_tick' );
+	$next = wp_get_scheduled_event( 'sp_g_webinar_tick' );
+	if ( $next && 'sp_five' !== $next->schedule ) {
+		wp_clear_scheduled_hook( 'sp_g_webinar_tick' ); // it ran every 15 minutes before
+		$next = false;
+	}
+	if ( ! $next ) {
+		wp_schedule_event( time() + 60, 'sp_five', 'sp_g_webinar_tick' );
 	}
 } );
 
@@ -1703,7 +1714,7 @@ function sp_g_webinar_confirm_text( $first, $w, $r = null ) {
 	return 'Hi ' . $first . ",\n\nYou are registered for " . $w['title'] . ( $when ? ' on ' . $when : '' ) . ".\n\n"
 		. ( $w['duration'] ? 'It runs for ' . $w['duration'] . ".\n\n" : '' )
 		. ( $join ? 'Your personal joining link: ' . $join . "\nIt opens 30 minutes before we start - in your browser or the Zoom app. It is only for you.\n\n" : '' )
-		. "You will get reminders 24 hours and 1 hour before, with the joining link. Keep this email - and if you have a question, simply reply to it.\n\n"
+		. "You will get reminders 24 hours, 2 hours and 10 minutes before, with the joining link. Keep this email - and if you have a question, simply reply to it.\n\n"
 		. 'See you there: ' . home_url( '/webinar/' );
 }
 
@@ -1815,12 +1826,14 @@ function sp_g_webinar_zoom_sync( $force = false ) {
 		'settings' => array( 'join_before_host' => false, 'waiting_room' => false, 'mute_upon_entry' => true, 'host_video' => true,
 			'participant_video' => false, 'approval_type' => 2, 'meeting_authentication' => false, 'auto_recording' => 'none' ) );
 	$z = get_option( 'sp_g_webinar_zoom', array() );
-	if ( ! empty( $z['id'] ) && $z['key'] === $key ) {
-		if ( ! $force && (int) $z['start'] === $start && (int) $z['minutes'] === $min ) {
+	// the same webinar, or one whose title/date text was edited before it happened: move that meeting
+	if ( ! empty( $z['id'] ) && ( $z['key'] === $key || (int) $z['start'] > time() ) ) {
+		if ( ! $force && $z['key'] === $key && (int) $z['start'] === $start && (int) $z['minutes'] === $min ) {
 			return $z;
 		}
 		$r = sp_g_zoom( 'PATCH', '/meetings/' . $z['id'], $want );
 		if ( ! is_wp_error( $r ) ) {
+			$z['key']     = $key;
 			$z['start']   = $start;
 			$z['minutes'] = $min;
 			update_option( 'sp_g_webinar_zoom', $z, false );

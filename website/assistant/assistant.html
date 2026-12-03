@@ -239,7 +239,7 @@
   var MENU = function(){ return [
     ['Book a 1:1 session', function(){ talk('book'); }, true],
     ['Programs ' + AMP + ' fees', function(){ A.programs(); }],
-    ['Free webinar', function(){ A.webinar(); }],
+    ['Live webinar', function(){ A.webinar(); }],
     ['Brain Game', function(){ playGame('game'); }]]; };
   A.hello = function(){
     if (isAdmin) {
@@ -252,24 +252,24 @@
   };
   A.greet = function(){
     bot(['Hello! How can I help you today?',
-      'You can ask me about Shashi, her programs and fees, the free webinar, booking a 1:1 session, or the Brain Game and missions.'], MENU());
+      'You can ask me about Shashi, her programs and fees, the live webinar, booking a 1:1 session, or the Brain Game and missions.'], MENU());
   };
   A.help = function(){
     bot(['Here is what I can help with:',
-      '**Programs and fees** - the free webinar and the 6-month ' + RRR + ' program.',
+      '**Programs and fees** - the live webinar and the 6-month ' + RRR + ' program.',
       '**Talk to Shashi** - request a call back or book a 1:1 session.',
       '**Play ' + AMP + ' Grow** - the Brain Game, monthly missions and your points wallet.',
       'Or just type your question.'], MENU());
   };
   A.programs = function(){
     bot(['There are **two ways** to begin with Shashi:',
-      '**1. Live Webinar - free.** Online and open to everyone. The easiest way to see whether this way of working is right for you.',
+      '**1. Live Webinar - ₹499.** Online and open to everyone. The easiest way to see whether this way of working is right for you.',
       '**2. ' + RRR + ' - ₹999 for 6 months.** Work on your mindset, confidence, emotional well-being and relationships: a private WhatsApp community, interactive live webinars, practical challenges and missions on Mentie Go, and **one personal 1:1 session** with Shashi. 100% online, for women aged 18 to 55.',
       'Want to go deeper? There are four memberships: Unlocking Power (Starter), The Rise Circle (Gold), The Elite Inner Circle (Diamond) and Personal Breakthrough with Shashi (one-to-one mentorship).'], [
-      ['Join the program', base + '#pay', true], ['Free webinar', base + '#register'], ['Memberships', '/member-space/?tab=membership'], ['How do I pay?', function(){ A.price(); }]]);
+      ['Join the program', base + '#pay', true], ['Live webinar', base + '#register'], ['Memberships', '/member-space/?tab=membership'], ['How do I pay?', function(){ A.price(); }]]);
   };
   A.price = function(){
-    bot(['**' + RRR + ': ₹999** for the full 6 months. The webinar is completely **free**.',
+    bot(['**' + RRR + ': ₹999** for the full 6 months. The live webinar is **₹499**.',
       'Pay by UPI: scan the QR code or send ₹999 to the UPI ID **shashipallav@ybl**, then share the screenshot on WhatsApp - Shashi adds you herself.',
       'Card and netbanking are coming soon. Memberships: Unlocking Power (Starter) ₹9,999. The Rise Circle (Gold) ₹1,26,150, benchmarked to 10g of 24K gold, so the Member Area shows the current price. The Elite Inner Circle (Diamond) ₹4,99,999, limited seats. Personal Breakthrough with Shashi (one-to-one) ₹14,999.'], [
       ['Pay ₹999', base + '#pay', true],
@@ -277,9 +277,9 @@
       ['Memberships', '/member-space/?tab=membership']]);
   };
   A.webinar = function(){
-    var lines = ['**Free live webinar** - for women who know they are capable of more, but feel stuck, overwhelmed or confused somewhere.',
+    var lines = ['**Live webinar (₹499)** - for women who know they are capable of more, but feel stuck, overwhelmed or confused somewhere.',
       'You learn simple, practical ways to shift your mindset, build confidence, handle emotions and build healthier relationships - and you can ask Shashi your questions directly. You leave with a new direction, not just motivation.'];
-    var acts = [['Register free', base + '#register', true]];
+    var acts = [['Register', base + '#register', true]];
     fetch('/wp-json/wp/v2/pages?slug=webinar-details').then(function(r){ return r.json(); }).then(function(list){
       if (list) {
         if (list.length) {
@@ -319,7 +319,7 @@
   A.who = function(){
     bot(['The program is for **women aged 18 to 55** - homemakers, working professionals, entrepreneurs, students, mothers, daughters, married or unmarried - or anyone at a new turning point in life.',
       'Your growth is not defined by your relationship status or your role. Your story may be different, but everyone deserves to grow.',
-      'The free webinar is open to everyone.']);
+      'The live webinar is open to everyone.']);
   };
   A.about = function(){
     bot(['**Shashi Pallava** - Life, Relationship ' + AMP + ' Mindset Coach, Mindset Mentor and Entrepreneur, based in Chandigarh, Punjab.',
@@ -352,9 +352,9 @@
      bring up any blog posts on the same subject */
   A.support = function(q){
     bot(['Thank you for sharing that. What you are going through matters.',
-      'Shashi coaches women on exactly these things - mindset, confidence, emotions and relationships. The gentlest first step is the **free webinar**; if you want to talk about your situation personally, **book a 1:1 session**.'], [
+      'Shashi coaches women on exactly these things - mindset, confidence, emotions and relationships. The gentlest first step is the **live webinar**; if you want to talk about your situation personally, **book a 1:1 session**.'], [
       ['Book a 1:1 session', function(){ talk('book'); }, true],
-      ['Free webinar', base + '#register'],
+      ['Live webinar', base + '#register'],
       ['Is this therapy?', function(){ A.therapy(); }]]);
     reads(q, 'These short reads may help:');
   };
@@ -370,7 +370,7 @@
         'Shashi can answer it personally. Leave your details and she will get back to you.'], [
         ['Talk to Shashi', function(){ talk('call'); }, true],
         ['Programs ' + AMP + ' fees', function(){ A.programs(); }],
-        ['Free webinar', function(){ A.webinar(); }]]);
+        ['Live webinar', function(){ A.webinar(); }]]);
     });
   };
   /* blog posts on the same subject, from the site's own search */
@@ -908,7 +908,7 @@
     chip('Brain Game', startTest, true);
     chip('Missions', function(){ playGame('missions'); });
     chip('Programs ' + AMP + ' fees', A.programs);
-    chip('Free webinar', A.webinar);
+    chip('Live webinar', A.webinar);
     chip('Is this therapy?', A.therapy);
     chip('Book a 1:1 session', A.book);
     chip('Talk to Shashi', A.contact);

@@ -930,6 +930,42 @@ meeting: SDK preview, then "Waiting for the host to start the meeting" - the
 signature is accepted. Zoom retires old Web SDK versions roughly yearly: bump
 `SDK` in `join.js` (and keep it 2+ weeks old) before late 2027.
 
+## 7o. Webinar is ₹499; form first, then payment (3 Dec 2026)
+
+Owner: the live webinar costs **₹499**; people fill the form and pay first,
+WhatsApp comes after; reminders 24 hours, 2 hours and 10 minutes before.
+- Fee comes from page "webinar-details" (`Fee: 499`, set by the owner). The
+  homepage details box hides any "... note" line and shows the fee as ₹499.
+- **Homepage `#register`** (live page 4, edited in place by
+  `scratchpad/home499.py` - the live page has drifted far from
+  `website/page.html`, so do not push that file over it): first name, last
+  name, WhatsApp, email, city, consent -> `POST /sp/v1/webinar/register`
+  (source "homepage") -> saves `sp-webinar-reg` in localStorage -> goes to
+  `/webinar/#register`, which resumes the UPI payment step. It no longer opens
+  WhatsApp. Programs card: "Start Here", ₹499, "Join the Webinar".
+- **Email is now required** for webinar registration (API, landing, homepage):
+  until a WhatsApp Business API is connected it is the only automatic channel.
+- Reminders: kinds `24h`, `2h`, `10m` (the 10-minute one in the run 12-7
+  minutes before). WP-Cron schedule `sp_five` (every 5 minutes; the old
+  15-minute event is cleared on init). **hPanel cron must run every 5 minutes**
+  or the 10-minute reminder can arrive late.
+- WhatsApp: `sp_g_whatsapp()` is called for every message with template names
+  `webinar_unpaid`, `webinar_confirmed`, `webinar_24h`, `webinar_2h`,
+  `webinar_10m` - still a no-op until a provider is chosen.
+- "Free webinar" wording removed from: homepage (hero, programs, how it works,
+  assistant), the four live templates' assistant and the blog CTA, About page,
+  lead popup (`seo/sp-lead.php`), the lead email, policy (also: email now
+  required). Member Space page (405) still says free - it redirects to the
+  portal, so it is not seen.
+- Zoom sync: a title/date text edit before the webinar now moves the existing
+  meeting instead of making a second one. The edit from "Sunday" to "Saturday,
+  12 December" on 3 Dec made a duplicate (84737944690, orphaned - the owner
+  deletes it in Zoom; the app has no delete scope). Current: 86577117399.
+- Test incident 3 Dec: a puppeteer check of the homepage form created a real
+  registration (W-CWDME, "Asha Rani", asha@example.com) because the PWA service
+  worker bypasses request interception; removed. Mock with the service worker
+  blocked (`serviceWorkers: 'block'` context) next time.
+
 ## 8. Sharing
 
 There were **no Open Graph tags at all**, which is why WhatsApp showed no

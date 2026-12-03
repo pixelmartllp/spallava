@@ -7,7 +7,7 @@
  *
  * A browser cannot hand over who is visiting, so every page offers a short
  * form instead: name, city, WhatsApp number and email, in return for the
- * invite to Shashi's free live webinar. It posts to /sp/v1/lead (SP Game),
+ * invite to Shashi's live webinar. It posts to /sp/v1/lead (SP Game),
  * which stores one row per person (option sp_g_visitors), emails Shashi and
  * sends the visitor a branded welcome email. The leads are in Play & Grow ->
  * Admin, with a CSV download.
@@ -89,9 +89,9 @@ add_action( 'wp_footer', function () {
   <div class="spx">
     <button type="button" class="spx-x" aria-label="Close">&times;</button>
     <div class="spx-form">
-      <span class="spx-eye">Free live webinar</span>
+      <span class="spx-eye">Live webinar</span>
       <h2 id="spx-t">Ready to feel like <span>yourself</span> again?</h2>
-      <p>Leave your details and Shashi will send you the invite for her next free live webinar.</p>
+      <p>Leave your details and Shashi will send you the invite for her next live webinar.</p>
       <form novalidate>
         <label><span>Your name</span><input type="text" name="name" autocomplete="name" required></label>
         <div class="spx-two">
@@ -110,7 +110,7 @@ add_action( 'wp_footer', function () {
         </label>
         <div class="spx-hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
         <p class="spx-note">Shashi Pallava uses these details only for what you tick below, keeps them for up to 2 years, and never sells them. You can withdraw any time. <a href="/policy/" target="_blank" rel="noopener">Privacy notice</a></p>
-        <label class="spx-ok"><input type="checkbox" name="consent" value="1"><span>I am 18 or older, and I agree that Shashi Pallava may use my details to send me the free webinar invite and contact me about it on WhatsApp and email. <b>(required)</b></span></label>
+        <label class="spx-ok"><input type="checkbox" name="consent" value="1"><span>I am 18 or older, and I agree that Shashi Pallava may use my details to send me the webinar invite and contact me about it on WhatsApp and email. <b>(required)</b></span></label>
         <label class="spx-ok"><input type="checkbox" name="updates" value="1"><span>Also send me news about Shashi's programs and offers. <b>(optional)</b></span></label>
         <button type="submit" class="spx-go">Send me the invite</button>
         <p class="spx-err" role="alert"></p>
@@ -122,7 +122,7 @@ add_action( 'wp_footer', function () {
       <h2>Thank you, <span class="spx-name"></span>!</h2>
       <p>Your invite is on its way to <b class="spx-mail"></b>. If you do not see it, check the Promotions or Spam folder.</p>
       <button type="button" class="spx-go spx-close">Continue reading</button>
-      <a class="spx-wa" href="https://wa.me/919876732099?text=Hi%20Shashi%2C%20I%20just%20asked%20for%20the%20free%20webinar%20invite%20on%20your%20website." target="_blank" rel="noopener">Message Shashi on WhatsApp</a>
+      <a class="spx-wa" href="https://wa.me/919876732099?text=Hi%20Shashi%2C%20I%20just%20asked%20for%20the%20webinar%20invite%20on%20your%20website." target="_blank" rel="noopener">Message Shashi on WhatsApp</a>
     </div>
   </div>
 </div>

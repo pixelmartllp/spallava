@@ -756,7 +756,7 @@
       api('admin/webinar-link', { link: inp.value.trim() }).then(function () { msg.textContent = 'Saved ✓'; save.disabled = false; })
         .catch(function (e) { msg.textContent = e.message; save.disabled = false; });
     } });
-    var when = st ? 'Starts ' + fmt(st) + ' IST. Reminders: ' + fmt(new Date(st - 864e5)) + ' and ' + fmt(new Date(st - 36e5)) + '.'
+    var when = st ? 'Starts ' + fmt(st) + ' IST. Reminders: ' + fmt(new Date(st - 864e5)) + ', ' + fmt(new Date(st - 72e5)) + ' and ' + fmt(new Date(st - 6e5)) + '.'
       : 'Add Date: and Time: on the page Webinar Details to switch the reminders on.';
     /* Zoom: the meeting is made from the page, and everyone joins from her own link */
     var z = o.webinar_zoom || {}, m = z.meeting;
@@ -770,7 +770,7 @@
       : m ? 'Zoom meeting ' + String(m.id).replace(/(\d{3})(\d{3,4})(\d+)/, '$1 $2 $3') + ' · ' + fmt(new Date(m.start * 1000)) + ' IST · ' + m.minutes + ' min. Start it from your Zoom app - it is in Upcoming.'
       : st ? 'No Zoom meeting yet - it is made automatically within 15 minutes, or press the button.' : 'The Zoom meeting is made once the date is on the page.';
     return h('div', null, [
-      h('p', { class: 'lede', text: 'Emails go out on registration, when you mark a payment as paid, 24 hours before and 1 hour before - to everyone registered or paid for this webinar. Each person gets her own joining link; it opens 30 minutes before the start, in the browser or the Zoom app.' }),
+      h('p', { class: 'lede', text: 'Emails go out on registration, when you mark a payment as paid, 24 hours, 2 hours and 10 minutes before - to everyone registered or paid for this webinar. Each person gets her own joining link; it opens 30 minutes before the start, in the browser or the Zoom app.' }),
       h('p', { class: 'w', style: 'margin:6px 0 10px', text: when }),
       h('p', { class: 'w', style: 'margin:0 0 8px', text: zoomLine + (z.ready && !z.sdk ? ' Joining inside the browser needs the Meeting SDK keys too.' : '') }),
       z.ready ? h('div', { class: 'spg-memf', style: 'margin-bottom:14px' }, [zbtn, zmsg]) : null,

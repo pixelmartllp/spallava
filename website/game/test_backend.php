@@ -137,7 +137,7 @@ ok( 'data request saved with a reference', is_array( $pr ) && 0 === strpos( $pr[
 // webinar landing: registration, payment reference, admin
 $keep_page = $GLOBALS['page'];
 $GLOBALS['page'] = (object) array( 'post_status' => 'publish', 'post_content' => '<p>Title: From Overwhelm to Clarity</p><p>Date: Sunday, 14 December 2026</p><p>Fee: 0</p>' );
-$wr = array( 'first_name' => 'Asha', 'last_name' => 'Rani', 'cc' => '91', 'phone' => '9814012345', 'consent' => 1 );
+$wr = array( 'first_name' => 'Asha', 'last_name' => 'Rani', 'cc' => '91', 'phone' => '9814012345', 'consent' => 1, 'email' => 'w@example.com' );
 ok( 'webinar needs a last name', call( '/webinar/register', array_merge( $wr, array( 'last_name' => '' ) ) ) instanceof WP_Error );
 ok( 'webinar needs consent', call( '/webinar/register', array_merge( $wr, array( 'consent' => 0 ) ) ) instanceof WP_Error );
 $r = call( '/webinar/register', $wr );
@@ -163,8 +163,12 @@ $GLOBALS['opts']['sp_g_webinar_regs'][] = array( 'id' => 'W-UNPAID', 'webinar' =
 $GLOBALS['mails'] = array();
 ok( 'two days before: nothing yet', 0 === sp_g_webinar_tick( $st - 2 * 86400 ) );
 ok( '23 hours before: the 24-hour reminder', 1 === sp_g_webinar_tick( $st - 23 * 3600 ) );
+ok( '3 hours before: nothing new', 0 === sp_g_webinar_tick( $st - 3 * 3600 ) );
+ok( '100 minutes before: the 2-hour reminder', 1 === sp_g_webinar_tick( $st - 100 * 60 ) );
+ok( '30 minutes before: nothing new', 0 === sp_g_webinar_tick( $st - 30 * 60 ) );
 ok( '... and only once', 0 === sp_g_webinar_tick( $st - 22 * 3600 ) );
-ok( '50 minutes before: the 1-hour reminder', 1 === sp_g_webinar_tick( $st - 50 * 60 ) );
+ok( '10 minutes before: the 10-minute reminder', 1 === sp_g_webinar_tick( $st - 10 * 60 ) && false !== strpos( end( $GLOBALS['mails'] )[1], '10 minutes' ) );
+ok( 'webinar needs an email for the joining link', call( '/webinar/register', array_merge( $wr, array( 'email' => '' ) ) ) instanceof WP_Error );
 ok( 'unpaid registrations get no reminders', empty( $GLOBALS['opts']['sp_g_webinar_regs'][1]['sent'] ) );
 ok( 'after it ended: nothing', 0 === sp_g_webinar_tick( $st + 3 * 3600 ) );
 // personal joining links and Zoom
