@@ -966,6 +966,40 @@ WhatsApp comes after; reminders 24 hours, 2 hours and 10 minutes before.
   worker bypasses request interception; removed. Mock with the service worker
   blocked (`serviceWorkers: 'block'` context) next time.
 
+## 7p. Account approval, Free membership, upgrade (3 Dec 2026)
+
+Owner: members log in with a WhatsApp OTP, become members only after admin
+approval, start as Free and can upgrade.
+- **WhatsApp OTP is NOT built** - it needs a WhatsApp Business API provider
+  (an approved "authentication" template). Login stays email OTP / password.
+- **Approval**: user meta `sp_status` = `pending` | `approved` | `rejected`;
+  no meta = approved (every account from before). `sp_g_new_account()` runs on
+  both sign-up routes: sets pending + `sp_applied`, emails Shashi (with the
+  confidential note) and the member. `sp_g_uid()` = signed-in AND approved;
+  the `$member` permission, quiz, answer and missions use it, so a waiting
+  account plays as a guest and earns nothing. `/me` for a waiting account
+  returns only name, email, status. `/logout` uses `$signed` (any sign-in).
+  `POST /admin/approve {uid, action: approve|reject}` - approve gives the
+  welcome bonus once (`sp_bonus_given`) and emails "Free membership is active";
+  reject emails politely. Admin: "New members" stat card, a waiting list on
+  Overview, and "New members waiting for approval" in Members.
+- **Free member** = approved, no paid plan. Portal shows "Free member".
+- **Upgrade**: `POST /upgrade {plan}` (starter, gold, diamond, mentor; prices
+  from conf) creates `U-XXXXX` in option `sp_g_upgrades` (or returns the open
+  one); amount above `SP_G_UPI_MAX` (Rs 1,00,000 - UPI daily limits) is
+  `mode: bank` and Shashi sends bank details on WhatsApp; otherwise UPI QR +
+  deep link. `POST /upgrade/paid {id, utr}` -> payment_sent, Shashi emailed.
+  `POST /admin/upgrade {id, action: paid|reject, until}` -> paid sets
+  `sp_plan` / `sp_plan_until` and emails the member. Admin: "Upgrades" stat
+  card and "Upgrade requests" in Members (end date optional per request).
+- Portal: `waiting()` screen for pending/rejected; My Membership has Upgrade
+  buttons, the payment card (`#pay`, QR from cdnjs qrcodejs 1.0.0) and "Your
+  upgrade requests". Play & Grow: a waiting account is shown as a guest with a
+  note in Account; sign-up button reads "Request my account".
+- Privacy notice `2026-12-03`: account approval, upgrade payment data.
+- Checked 3 Dec on the live portal with every API call mocked (service worker
+  bypassed, CORS headers on the mocks); nothing was written on the server.
+
 ## 8. Sharing
 
 There were **no Open Graph tags at all**, which is why WhatsApp showed no

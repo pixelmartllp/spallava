@@ -278,8 +278,11 @@
           return h('div', { class: 'plan' + (mine ? ' me' : '') }, [h('span', { class: 'k', text: p[1] }), h('b', { text: p[2] }), h('span', { class: 'pr', text: inr(pr[p[0]]) }),
             p[0] === 'gold' ? h('span', { class: 'sub', text: 'Benchmarked to 10g of 24K gold' }) : null,
             h('ul', null, p[3].map(function (t) { return h('li', { text: t }); })),
-            mine ? h('span', { class: 'chip ok', text: 'Your plan' }) : h('a', { class: 'btn ghost', href: WA + '?text=' + encodeURIComponent('Hi Shashi, I\'m interested in ' + p[2] + '.'), target: '_blank', rel: 'noopener', text: 'Enquire on WhatsApp' })]);
-        }))]);
+            mine ? h('span', { class: 'chip ok', text: 'Your plan' }) : h('button', { class: 'btn', type: 'button', text: me.plan ? 'Switch to this' : 'Upgrade', onclick: function () { upgrade(p[0]); } }),
+            mine ? null : h('a', { class: 'sub', style: 'display:block;text-align:center;margin-top:8px', href: WA + '?text=' + encodeURIComponent('Hi Shashi, I have a question about ' + p[2] + '.'), target: '_blank', rel: 'noopener', text: 'Questions? WhatsApp' })]);
+        })),
+        (me.upgrades || []).length ? card('Your upgrade requests', null, [upgradesList()]) : null]);
+      if (S.pay) { var pay = S.pay; S.pay = null; upgradeStep(pay); }
     },
 
     help: function () {
@@ -320,9 +323,63 @@
     var me = S.me;
     if (me.plan) return h('div', null, [h('p', { style: 'font-size:1.3rem;font-weight:900;margin:4px 0', text: me.plan }),
       h('p', { class: 'sub', text: me.plan_until ? 'Active until ' + me.plan_until : 'Active, no end date' }), h('span', { class: 'chip ok', style: 'margin-top:8px', text: 'Active' })]);
-    return h('div', null, [h('p', { style: 'font-weight:800;margin:4px 0', text: 'No paid membership yet' }),
-      h('p', { class: 'sub', text: 'Your free account gives you the Brain Game, points and this portal. A membership opens the missions, live classes and member circles.' }),
+    return h('div', null, [h('p', { style: 'font-size:1.3rem;font-weight:900;margin:4px 0', text: 'Free member' }),
+      h('p', { class: 'sub', text: 'Your Free membership gives you the Brain Game, points and this portal. Upgrade to open the missions, live classes and member circles.' }),
       h('div', { class: 'row' }, [h('a', { class: 'btn', href: link('membership'), text: 'See memberships' })])]);
+  }
+  /* ---------- upgrade: pick a membership, pay, send the transaction ID ---------- */
+  var NAMES = { unpaid: 'Waiting for payment', payment_sent: 'Payment being checked', paid: 'Active', rejected: 'Closed' };
+  function upgradesList() {
+    return h('div', { class: 'list' }, (S.me.upgrades || []).map(function (u) {
+      return h('div', { class: 'li' }, [h('div', null, [h('b', { text: u.label }), h('div', { class: 'w', text: u.id + ' · ' + inr(u.amount) + ' · ' + day(u.at) })]),
+        h('span', { class: 'chip' + (u.status === 'paid' ? ' ok' : ''), text: NAMES[u.status] || u.status })]);
+    }));
+  }
+  function upgrade(plan) {
+    api('upgrade', { plan: plan }).then(function (r) { S.pay = r; return load(); }).then(function () {
+      if (route() === 'membership') VIEWS.membership(); else location.hash = link('membership');
+    }).catch(function (x) { alert(x.message); });
+  }
+  function qrLib() {
+    if (window.QRCode) return Promise.resolve();
+    return new Promise(function (ok, bad) {
+      var s = document.createElement('script'); s.src = 'https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';
+      s.onload = ok; s.onerror = bad; document.head.appendChild(s);
+    });
+  }
+  function upgradeStep(r) {
+    var page = app.querySelector('.page');
+    if (!page) return;
+    var msg = h('p', { class: 'msg', role: 'status' });
+    var kids = [h('p', { style: 'font-size:1.6rem;font-weight:900;margin:2px 0', text: inr(r.amount) }),
+      h('p', { class: 'sub', text: r.label + ' · request ' + r.id })];
+    if (r.mode === 'bank') {
+      kids.push(h('p', { class: 'lede', text: 'For this amount the payment is a bank transfer - UPI apps stop at ₹1 lakh a day. Shashi has your request and will send you the bank details on WhatsApp personally.' }));
+      kids.push(h('div', { class: 'row' }, [h('a', { class: 'btn', href: WA + '?text=' + encodeURIComponent('Hi Shashi, please send me the bank details for ' + r.label + ' (' + r.id + ').'), target: '_blank', rel: 'noopener' }, [ic('wa'), 'Ask for bank details'])]));
+    } else {
+      var upi = 'upi://pay?pa=' + r.upi + '&pn=' + encodeURIComponent(r.payee) + '&am=' + r.amount + '&cu=INR&tn=' + encodeURIComponent(r.id);
+      var qr = h('div', { style: 'background:#fff;padding:10px;border-radius:12px;display:inline-block;margin:10px 0' });
+      kids.push(h('p', { class: 'lede', text: 'Scan with any UPI app (GPay, PhonePe, Paytm), or tap the button on your phone. Put ' + r.id + ' in the note.' }));
+      kids.push(h('div', { style: 'text-align:center' }, [qr]));
+      kids.push(h('p', { class: 'sub', style: 'text-align:center', text: 'UPI ID: ' + r.upi + ' (' + r.payee + ')' }));
+      kids.push(h('div', { class: 'row', style: 'justify-content:center' }, [h('a', { class: 'btn ghost', href: upi, text: 'Pay with a UPI app' })]));
+      qrLib().then(function () { new window.QRCode(qr, { text: upi, width: 180, height: 180, correctLevel: window.QRCode.CorrectLevel.M }); }).catch(function () { qr.textContent = 'Use the UPI ID below'; });
+    }
+    var utr = h('input', { type: 'text', inputmode: 'numeric', placeholder: 'UPI transaction ID / UTR (12 digits)', maxlength: '30' });
+    var send = h('button', { class: 'btn', type: 'submit', text: 'I have paid' });
+    var f = h('form', { class: 'form', style: 'margin-top:14px' }, [h('label', null, [r.mode === 'bank' ? 'After the transfer: its reference number' : 'After paying: the transaction ID', utr]), send, msg]);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault(); send.disabled = true; msg.className = 'msg'; msg.textContent = 'Sending…';
+      api('upgrade/paid', { id: r.id, utr: utr.value }).then(function () {
+        msg.className = 'msg good'; msg.textContent = 'Thank you! Shashi checks the payment and switches your membership on - you will get an email.';
+        return load();
+      }).then(function () { setTimeout(function () { VIEWS.membership(); }, 2200); }).catch(function (x) { msg.textContent = x.message; send.disabled = false; });
+    });
+    kids.push(f);
+    var c = card('Pay for ' + r.label, null, kids, 'gold');
+    c.id = 'pay';
+    page.insertBefore(c, page.firstChild);
+    c.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   function contactForm(kind) {
     var me = S.me, f = h('form', { class: 'form' });
@@ -420,7 +477,7 @@
     } else {
       var email = h('input', { type: 'email', autocomplete: 'email', inputmode: 'email', placeholder: 'you@example.com', value: S.otp.email || null });
       var hp = h('input', { class: 'hp', type: 'text', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });
-      box.appendChild(h('p', { class: 'lede', text: 'Your courses, live classes, mentorship and rewards in one place. Enter your email and we will send you a one-time code - new here? The same code creates your free account.' }));
+      box.appendChild(h('p', { class: 'lede', text: 'Your courses, live classes, mentorship and rewards in one place. Enter your email and we will send you a one-time code. New here? The same code starts your membership request - Shashi approves every new member personally.' }));
       var agree = h('input', { type: 'checkbox' });
       [h('label', null, ['Email', email]), hp,
         h('label', { class: 'ok' }, [agree, h('span', { html: 'I am 18 or older and agree that Shashi Pallava may use my email to send me a sign-in code and run my member account, as set out in the <a href="' + MAIN + '/policy/" target="_blank" rel="noopener">privacy notice</a>.' })]),
@@ -445,7 +502,28 @@
   function render() {
     if (!S.me) return;
     if (!S.me.logged_in) return gate('email');
+    if (S.me.status && S.me.status !== 'approved') return waiting();
     VIEWS[route()]();
+  }
+  /* a new account waits for Shashi's approval (owner, 3 Dec 2026) */
+  function waiting() {
+    var me = S.me, no = me.status === 'rejected';
+    var box = h('div', { class: 'card' }, [h('img', { class: 'logo', src: LOGO, alt: 'Shashi Pallava' }),
+      h('h2', { text: no ? 'We could not approve this request' : 'Thank you, ' + first(me.name) + '!' }),
+      h('p', { class: 'lede', text: no
+        ? 'Shashi was not able to approve this membership request for now. If you think this is a mistake, or would like to talk, message her on WhatsApp.'
+        : 'Your membership request is with Shashi. She welcomes every new member personally, and you will get an email at ' + me.email + ' as soon as your Free membership is active.' }),
+      no ? null : h('div', { class: 'list', style: 'margin:14px 0;text-align:left' }, [
+        h('div', { class: 'li' }, [h('span', { class: 'w', text: 'Status' }), h('span', { class: 'chip', text: 'Waiting for approval' })]),
+        me.applied ? h('div', { class: 'li' }, [h('span', { class: 'w', text: 'Requested' }), h('b', { text: day(me.applied) })]) : null]),
+      h('div', { class: 'row', style: 'justify-content:center;flex-wrap:wrap;gap:10px' }, [
+        h('a', { class: 'btn', href: WA + '?text=' + encodeURIComponent('Hi Shashi, I just signed up for the Member Portal (' + me.email + ').'), target: '_blank', rel: 'noopener' }, [ic('wa'), 'Message Shashi']),
+        no ? null : h('button', { class: 'btn ghost', type: 'button', text: 'Check again', onclick: function () { load().then(render); } }),
+        h('button', { class: 'btn ghost', type: 'button', onclick: logout }, [ic('out'), 'Log out'])]),
+      h('p', { class: 'sub', style: 'text-align:center;margin-top:16px' }, [h('a', { href: MAIN, text: '\u2190 Back to shashipallava.com' })])]);
+    app.textContent = '';
+    app.appendChild(h('div', { class: 'gate' }, [box]));
+    document.title = 'Member Portal - Shashi Pallava';
   }
   window.addEventListener('hashchange', render);
   load().then(render).catch(function (e) {

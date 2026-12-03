@@ -41,6 +41,8 @@ if ( ! function_exists( 'is_email' ) ) { function is_email( $e ) { return (bool)
 if ( ! function_exists( 'esc_url_raw' ) ) { function esc_url_raw( $u ) { return (string) $u; } }
 if ( ! function_exists( 'home_url' ) ) { function home_url( $p = '' ) { return 'https://shashipallava.com' . $p; } }
 if ( ! function_exists( 'wp_mail' ) ) { function wp_mail( $to, $s, $b, $h = array() ) { $GLOBALS['mails'][] = array( $to, $s, $b ); return true; } }
+if ( ! function_exists( 'user_can' ) ) { function user_can() { return false; } }
+if ( ! function_exists( 'get_userdata' ) ) { function get_userdata( $id ) { return (object) array( 'ID' => $id, 'display_name' => 'Asha Rani', 'user_email' => 'asha@example.com' ); } }
 if ( ! function_exists( 'wp_json_encode' ) ) { function wp_json_encode( $v ) { return json_encode( $v ); } }
 $code = file_get_contents( __DIR__ . '/sp-game.php' );
 eval( '?>' . $code );
@@ -199,5 +201,41 @@ $pl  = json_decode( base64_decode( strtr( $pp[1], '-_', '+/' ) ), true );
 ok( 'SDK signature is a valid HS256 token for this meeting', 3 === count( $pp ) && '987654321' === $pl['mn'] && 0 === $pl['role'] && 'KEY123' === $pl['appKey']
 	&& rtrim( strtr( base64_encode( hash_hmac( 'sha256', $pp[0] . '.' . $pp[1], 'SECRET456', true ) ), '+/', '-_' ), '=' ) === $pp[2] && $pl['exp'] > time() );
 unset( $GLOBALS['opts']['sp_g_webinar_link'] );
+// approval, Free membership, upgrade (owner, 3 Dec 2026)
+$GLOBALS['uid'] = 7;
+$GLOBALS['meta'][7]['first_name'] = 'Asha';
+$GLOBALS['meta'][7]['sp_phone'] = '+91 9814012345';
+ok( 'an account from before approval existed counts as approved', 'approved' === sp_g_status( 7 ) );
+$GLOBALS['meta'][7]['sp_status'] = 'pending';
+$before = (int) sp_g_meta( 7, 'sp_points', 0 );
+$GLOBALS['mails'] = array();
+sp_g_new_account( 7 );
+ok( 'a new account waits, and both Shashi and the member are told', 'pending' === sp_g_status( 7 ) && 2 === count( $GLOBALS['mails'] ) );
+ok( 'a waiting account plays as a guest - no points', 0 === sp_g_uid() );
+$me = sp_g_me();
+ok( 'the portal is told the account is waiting', 'pending' === $me['status'] && empty( $me['ledger'] ) );
+$GLOBALS['mails'] = array();
+$r = call( '/admin/approve', array( 'uid' => 7, 'action' => 'approve' ) );
+ok( 'approve: Free member, welcome email', is_array( $r ) && 'approved' === sp_g_status( 7 ) && 1 === count( $GLOBALS['mails'] ) && 7 === sp_g_uid() );
+ok( 'approve: the welcome bonus arrives with approval', (int) sp_g_meta( 7, 'sp_points', 0 ) === $before + sp_g_conf()['signup_bonus'] );
+ok( 'approving twice is refused', call( '/admin/approve', array( 'uid' => 7, 'action' => 'approve' ) ) instanceof WP_Error );
+$GLOBALS['opts']['sp_g_upgrades'] = array();
+$g = call( '/upgrade', array( 'plan' => 'gold' ) );
+ok( 'upgrade above Rs 1 lakh goes by bank transfer', is_array( $g ) && 'bank' === $g['mode'] && 'unpaid' === $g['status'] );
+$st = call( '/upgrade', array( 'plan' => 'starter' ) );
+ok( 'upgrade to Starter is paid by UPI', is_array( $st ) && 'upi' === $st['mode'] && 9999 === $st['amount'] );
+$again = call( '/upgrade', array( 'plan' => 'starter' ) );
+ok( 'asking again returns the same open request', $again['id'] === $st['id'] && 2 === count( $GLOBALS['opts']['sp_g_upgrades'] ) );
+ok( 'an unknown plan is refused', call( '/upgrade', array( 'plan' => 'rrr' ) ) instanceof WP_Error );
+ok( 'a short UPI reference is refused', call( '/upgrade/paid', array( 'id' => $st['id'], 'utr' => '12' ) ) instanceof WP_Error );
+$p = call( '/upgrade/paid', array( 'id' => $st['id'], 'utr' => '412345678901' ) );
+ok( 'UPI reference saved for Shashi to check', is_array( $p ) && 'payment_sent' === $p['status'] );
+$p = call( '/admin/upgrade', array( 'id' => $st['id'], 'action' => 'paid', 'until' => '2027-12-31' ) );
+ok( 'marked paid: the plan is on with its end date', is_array( $p ) && 'starter' === get_user_meta( 7, 'sp_plan', true ) && '2027-12-31' === get_user_meta( 7, 'sp_plan_until', true ) );
+ok( 'a bad end date is refused', call( '/admin/upgrade', array( 'id' => $g['id'], 'action' => 'paid', 'until' => '31/12/2027' ) ) instanceof WP_Error );
+$GLOBALS['meta'][7]['sp_status'] = 'rejected';
+ok( 'a declined account is not a member', 0 === sp_g_uid() && 'rejected' === sp_g_me()['status'] );
+$GLOBALS['meta'][7]['sp_status'] = 'approved';
+delete_user_meta( 7, 'sp_plan' );
 $GLOBALS['page'] = $keep_page;
 echo empty( $GLOBALS['fail'] ) ? "ALL PASS\n" : "SOME FAILED\n";
