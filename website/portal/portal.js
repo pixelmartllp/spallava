@@ -451,7 +451,7 @@
       var fn = h('input', { type: 'text', autocomplete: 'given-name' });
       var ln = h('input', { type: 'text', autocomplete: 'family-name' });
       var occ = h('input', { type: 'text', autocomplete: 'organization-title', placeholder: 'For example teacher, homemaker, business' });
-      var con = h('textarea', { placeholder: 'Only Shashi reads this' });
+      var con = h('textarea', { placeholder: 'Confidential – Only Shashi can read this. Your response helps us make this webinar/community more meaningful and supportive for you.' });
       var cc = h('select', null, [['91', '+91 IN'], ['1', '+1 US/CA'], ['44', '+44 UK'], ['61', '+61 AU'], ['971', '+971 AE'], ['65', '+65 SG']].map(function (c) { return h('option', { value: c[0], text: c[1] }); }));
       var num = h('input', { type: 'tel', inputmode: 'tel', autocomplete: 'tel-national', placeholder: '98765 43210' });
       var ok = h('input', { type: 'checkbox' });

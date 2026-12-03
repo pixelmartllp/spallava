@@ -755,7 +755,7 @@
     var first = h('input', { type: 'text', autocomplete: 'given-name', placeholder: 'First name' });
     var last = h('input', { type: 'text', autocomplete: 'family-name', placeholder: 'Last name' });
     var occ = h('input', { type: 'text', autocomplete: 'organization-title', placeholder: 'For example teacher, homemaker, business' });
-    var con = h('textarea', { rows: '3', placeholder: 'Only Shashi reads this' });
+    var con = h('textarea', { rows: '3', placeholder: 'Confidential – Only Shashi can read this. Your response helps us make this webinar/community more meaningful and supportive for you.' });
     return {
       top: h('div', null, [h('label', { text: 'First name' }), first, h('label', { text: 'Last name' }), last]),
       more: h('div', null, [h('label', { text: 'Occupation (optional)' }), occ,
