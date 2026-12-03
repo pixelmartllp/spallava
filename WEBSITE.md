@@ -1000,6 +1000,29 @@ approval, start as Free and can upgrade.
 - Checked 3 Dec on the live portal with every API call mocked (service worker
   bypassed, CORS headers on the mocks); nothing was written on the server.
 
+## 7q. Webinar in the client's Google Calendar (3 Dec 2026)
+
+- The **confirmation** and the **24-hour reminder** carry an iCalendar invite
+  (`sp_g_webinar_ics()`): METHOD:REQUEST, organizer = the SMTP sender
+  (rrr@shashipallava.com), attendee = her, RSVP=FALSE, PARTSTAT=ACCEPTED,
+  30-minute alarm, location/URL = her personal join page. Sent both as the
+  PHPMailer `Ical` part (text/calendar;method=REQUEST - what Gmail reads) and
+  as `invite.ics` (Apple, Outlook). Added by a `phpmailer_init` hook at
+  priority 30 while `$GLOBALS['sp_g_ics']` is set by `sp_g_webinar_send()`.
+- UID = md5(webinar key | registration id), SEQUENCE rises with send time, so
+  the 24-hour invite updates the same event if the date moved.
+- Lines folded to 75 octets (continuations 74 + space); text escaped.
+- "Add to Google Calendar" link (`sp_g_gcal_url()`) in the confirmation and the
+  24-hour email, and as a button on `/webinar/join/` before it opens
+  (`gcal` in the join response).
+- Whether Gmail adds it without a click depends on the person's Google
+  Calendar setting "Add invitations to my calendar" (default: from everyone or
+  known senders); otherwise Gmail shows the invitation card with Yes/No. The
+  link always works.
+- Verified 3 Dec: 98 backend tests; on the server the MIME was built and
+  stopped before sending - multipart/mixed > alternative (plain, html,
+  text/calendar method=REQUEST) + invite.ics.
+
 ## 8. Sharing
 
 There were **no Open Graph tags at all**, which is why WhatsApp showed no

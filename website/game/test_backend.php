@@ -237,5 +237,18 @@ $GLOBALS['meta'][7]['sp_status'] = 'rejected';
 ok( 'a declined account is not a member', 0 === sp_g_uid() && 'rejected' === sp_g_me()['status'] );
 $GLOBALS['meta'][7]['sp_status'] = 'approved';
 delete_user_meta( 7, 'sp_plan' );
+// calendar invite and Google Calendar link (owner, 3 Dec 2026)
+$GLOBALS['page'] = (object) array( 'post_status' => 'publish', 'post_content' => '<p>Title: Test, Webinar; One</p><p>Date: Saturday, 12 December 2026</p><p>Time: 7:00 PM IST</p><p>Duration: 90 minutes</p><p>Fee: 499</p>' );
+$cw  = sp_g_webinar();
+$cr  = array( 'id' => 'W-CAL01', 'first' => 'Asha', 'last' => 'Rani', 'email' => 'asha@example.com', 'tok' => 'abcdefghijklmnopqrstuvwx' );
+$ics = sp_g_webinar_ics( $cr, $cw );
+ok( 'invite: 7 PM IST is 13:30 UTC, 90 minutes long', false !== strpos( $ics, "DTSTART:20261212T133000Z\r\n" ) && false !== strpos( $ics, "DTEND:20261212T150000Z\r\n" ) );
+ok( 'invite: a request to her own email, with her join page', false !== strpos( $ics, 'METHOD:REQUEST' ) && false !== strpos( str_replace( "\r\n ", '', $ics ), 'mailto:asha@example.com' ) && false !== strpos( str_replace( "\r\n ", '', $ics ), '/webinar/join/?t=abcdefghijklmnopqrstuvwx' ) );
+ok( 'invite: commas and semicolons escaped', false !== strpos( $ics, 'SUMMARY:Test\, Webinar\; One' ) );
+ok( 'invite: no line longer than 75 octets', max( array_map( 'strlen', explode( "\r\n", $ics ) ) ) <= 75 );
+ok( 'invite: the same event every time (same UID)', preg_match( '/UID:(\S+)/', $ics, $u1 ) && preg_match( '/UID:(\S+)/', sp_g_webinar_ics( $cr, $cw ), $u2 ) && $u1[1] === $u2[1] );
+$gc = sp_g_gcal_url( $cr, $cw );
+ok( 'Google Calendar link has the right times', false !== strpos( $gc, 'calendar.google.com' ) && false !== strpos( $gc, 'dates=20261212T133000Z%2F20261212T150000Z' ) );
+ok( 'no date, no invite', '' === sp_g_webinar_ics( $cr, array_merge( $cw, array( 'date' => '' ) ) ) );
 $GLOBALS['page'] = $keep_page;
 echo empty( $GLOBALS['fail'] ) ? "ALL PASS\n" : "SOME FAILED\n";

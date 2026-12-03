@@ -1527,7 +1527,7 @@ See you inside: " . home_url( '/member-space/' ) );
 			$now   = time();
 			$out   = array( 'title' => $w['title'], 'date' => $w['date'], 'time' => $w['time'], 'duration' => $w['duration'], 'first' => $r['first'], 'id' => $r['id'],
 				'whatsapp' => $w['whatsapp'], 'now' => $now, 'start' => $start, 'opens' => $start - 30 * MINUTE_IN_SECONDS,
-				'ends' => $start + ( sp_g_webinar_minutes( $w ) + 60 ) * MINUTE_IN_SECONDS );
+				'ends' => $start + ( sp_g_webinar_minutes( $w ) + 60 ) * MINUTE_IN_SECONDS, 'gcal' => sp_g_gcal_url( $r, $w ) );
 			if ( ! $start ) {
 				return $out + array( 'state' => 'nolink' );
 			}
@@ -1821,6 +1821,7 @@ function sp_g_webinar_message( $kind, $r, $w ) {
 		case '24h':
 			return array( 'Tomorrow: ' . $w['title'], $hi . 'A reminder that ' . $w['title'] . ' is tomorrow' . ( $when ? ' - ' . $when : '' ) . ".\n\n"
 				. ( $link ? 'Your personal joining link: ' . $link . "\n\nIt opens 30 minutes before we start - join right in your browser, or in the Zoom app. It is only for you, so please do not share it." : 'Your joining link comes before we start.' )
+				. ( sp_g_gcal_url( $r, $w ) ? "\n\nNot in your calendar yet? Add it to Google Calendar: " . sp_g_gcal_url( $r, $w ) : '' )
 				. "\n\nFind a quiet corner, keep a notebook nearby, and come with one question you would like answered." . $help );
 		case '2h':
 			return array( 'Starting in 2 hours: ' . $w['title'], $hi . $w['title'] . ' starts in two hours' . ( $w['time'] ? ' (' . $w['time'] . ')' : '' ) . ".\n\n"
@@ -1842,7 +1843,10 @@ function sp_g_webinar_send( $kind, &$r, $w ) {
 	list( $subject, $body ) = sp_g_webinar_message( $kind, $r, $w );
 	$ok = false;
 	if ( $r['email'] ) {
+		// the confirmation and the 24-hour reminder carry a calendar invite, so it lands in her Google Calendar
+		$GLOBALS['sp_g_ics'] = in_array( $kind, array( 'confirmed', '24h' ), true ) ? sp_g_webinar_ics( $r, $w ) : '';
 		$ok = (bool) sp_g_mail( $r['email'], $subject, $body );
+		$GLOBALS['sp_g_ics'] = '';
 	}
 	$wa = sp_g_whatsapp( $r['phone'], 'webinar_' . $kind, array( $r['first'], $w['title'] ) );
 	if ( ! isset( $r['sent'] ) || ! is_array( $r['sent'] ) ) {
@@ -1906,6 +1910,7 @@ function sp_g_webinar_confirm_text( $first, $w, $r = null ) {
 	return 'Hi ' . $first . ",\n\nYou are registered for " . $w['title'] . ( $when ? ' on ' . $when : '' ) . ".\n\n"
 		. ( $w['duration'] ? 'It runs for ' . $w['duration'] . ".\n\n" : '' )
 		. ( $join ? 'Your personal joining link: ' . $join . "\nIt opens 30 minutes before we start - in your browser or the Zoom app. It is only for you.\n\n" : '' )
+		. ( $r && sp_g_gcal_url( $r, $w ) ? 'Add it to your Google Calendar: ' . sp_g_gcal_url( $r, $w ) . "\n(The invite attached to this email does the same in Gmail, Apple and Outlook calendars.)\n\n" : '' )
 		. "You will get reminders 24 hours, 2 hours and 10 minutes before, with the joining link. Keep this email - and if you have a question, simply reply to it.\n\n"
 		. 'See you there: ' . home_url( '/webinar/' );
 }
@@ -2052,6 +2057,93 @@ add_action( 'save_post_page', function ( $id, $post ) {
 		sp_g_webinar_zoom_sync();
 	}
 }, 20, 2 );
+
+/* ---- the webinar in her calendar (owner, 3 Dec 2026) ----
+   The confirmation and the 24-hour reminder carry an iCalendar invite
+   (METHOD:REQUEST, as a text/calendar part and as invite.ics): Gmail shows it
+   as an invitation and puts it in Google Calendar; Apple Mail and Outlook offer
+   to add it. The same UID with a rising SEQUENCE means a later invite (after a
+   date change) updates the event instead of adding a second one. The emails
+   and the join page also carry an "Add to Google Calendar" link. */
+
+function sp_g_ics_text( $s ) {
+	return str_replace( array( '\\', ';', ',', "\r\n", "\n" ), array( '\\\\', '\;', '\,', '\n', '\n' ), (string) $s );
+}
+
+/** fold to 75 octets as RFC 5545 asks; never split a UTF-8 character */
+function sp_g_ics_fold( $line ) {
+	$out = '';
+	$max = 75; // the first line; continuation lines lose one octet to the leading space
+	while ( strlen( $line ) > $max ) {
+		$cut = $max;
+		while ( $cut > 0 && ( ord( $line[ $cut ] ) & 0xC0 ) === 0x80 ) {
+			$cut--;
+		}
+		$out .= substr( $line, 0, $cut ) . "\r\n ";
+		$line = substr( $line, $cut );
+		$max  = 74;
+	}
+	return $out . $line;
+}
+
+function sp_g_webinar_ics( $r, $w ) {
+	$start = sp_g_webinar_start( $w );
+	if ( ! $start || empty( $r['email'] ) ) {
+		return '';
+	}
+	$end   = $start + sp_g_webinar_minutes( $w ) * MINUTE_IN_SECONDS;
+	$join  = ! empty( $r['tok'] ) ? sp_g_webinar_join_url( $r ) : home_url( '/webinar/' );
+	$smtp  = get_option( 'sp_g_smtp', array() );
+	$from  = ! empty( $smtp['from'] ) ? $smtp['from'] : ( ! empty( $smtp['user'] ) ? $smtp['user'] : 'rrr@shashipallava.com' );
+	$name  = trim( $r['first'] . ' ' . $r['last'] );
+	$lines = array(
+		'BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//Shashi Pallava//Webinar//EN', 'CALSCALE:GREGORIAN', 'METHOD:REQUEST',
+		'BEGIN:VEVENT',
+		'UID:webinar-' . md5( sp_g_webinar_key( $w ) . '|' . $r['id'] ) . '@shashipallava.com',
+		'SEQUENCE:' . max( 0, (int) floor( ( time() - 1796000000 ) / 60 ) ), // rises with every invite sent
+		'DTSTAMP:' . gmdate( 'Ymd\THis\Z' ),
+		'DTSTART:' . gmdate( 'Ymd\THis\Z', $start ),
+		'DTEND:' . gmdate( 'Ymd\THis\Z', $end ),
+		'SUMMARY:' . sp_g_ics_text( $w['title'] . ' - live with Shashi Pallava' ),
+		'DESCRIPTION:' . sp_g_ics_text( "Your personal joining link (opens 30 minutes before the start):\n" . $join
+			. "\n\nJoin in your browser or the Zoom app. This link is only for you - please do not share it.\n\nQuestions: https://wa.me/919876732099" ),
+		'LOCATION:' . sp_g_ics_text( $join ),
+		'URL:' . $join,
+		'ORGANIZER;CN=Shashi Pallava:mailto:' . $from,
+		'ATTENDEE;CN=' . sp_g_ics_text( $name ) . ';ROLE=REQ-PARTICIPANT;PARTSTAT=ACCEPTED;RSVP=FALSE:mailto:' . $r['email'],
+		'STATUS:CONFIRMED', 'TRANSP:OPAQUE',
+		'BEGIN:VALARM', 'ACTION:DISPLAY', 'DESCRIPTION:' . sp_g_ics_text( $w['title'] . ' starts in 30 minutes' ), 'TRIGGER:-PT30M', 'END:VALARM',
+		'END:VEVENT', 'END:VCALENDAR',
+	);
+	return implode( "\r\n", array_map( 'sp_g_ics_fold', $lines ) ) . "\r\n";
+}
+
+/** the "Add to Google Calendar" link for her */
+function sp_g_gcal_url( $r, $w ) {
+	$start = sp_g_webinar_start( $w );
+	if ( ! $start ) {
+		return '';
+	}
+	$end  = $start + sp_g_webinar_minutes( $w ) * MINUTE_IN_SECONDS;
+	$join = ! empty( $r['tok'] ) ? sp_g_webinar_join_url( $r ) : home_url( '/webinar/' );
+	return 'https://calendar.google.com/calendar/render?' . http_build_query( array(
+		'action'   => 'TEMPLATE',
+		'text'     => $w['title'] . ' - live with Shashi Pallava',
+		'dates'    => gmdate( 'Ymd\THis\Z', $start ) . '/' . gmdate( 'Ymd\THis\Z', $end ),
+		'details'  => "Your personal joining link (opens 30 minutes before the start):\n" . $join,
+		'location' => $join,
+		'ctz'      => 'Asia/Kolkata',
+	), '', '&', PHP_QUERY_RFC3986 );
+}
+
+/* attach the invite while that one email is being built (after the branded HTML, priority 20) */
+add_action( 'phpmailer_init', function ( $m ) {
+	if ( empty( $GLOBALS['sp_g_ics'] ) ) {
+		return;
+	}
+	$m->Ical = $GLOBALS['sp_g_ics'];
+	$m->addStringAttachment( $GLOBALS['sp_g_ics'], 'invite.ics', 'base64', 'text/calendar; charset=UTF-8; method=REQUEST' );
+}, 30 );
 
 /** the Meeting SDK signature (a short JWT) for joining as a participant */
 function sp_g_zoom_sdk_sig( $key, $secret, $mn ) {

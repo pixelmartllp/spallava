@@ -56,8 +56,10 @@
     var skew = d.now * 1000 - Date.now(); // trust the server clock, not the phone's
     var who = d.first ? 'Hi ' + d.first + ', ' : '';
     if (d.state === 'early') {
+      var cal = d.gcal ? btn('Add to Google Calendar', 'ghost', d.gcal) : null;
+      if (cal) cal.target = '_blank';
       show(d.title, who + 'you are registered. This page opens the webinar 30 minutes before the start - keep it, or come back from your email.', {
-        when: fmt(d.start), tip: 'Doors open at ' + fmt(d.opens) + '.' });
+        when: fmt(d.start), tip: 'Doors open at ' + fmt(d.opens) + '.', acts: cal ? [cal] : [] });
       var c = $('j-count');
       var tick = function () {
         var left = Math.round((d.opens * 1000 - (Date.now() + skew)) / 1000);
