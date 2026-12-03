@@ -885,6 +885,51 @@ it for og:image) or as og tags in the static pages. Membership's Slim SEO
 title/description no longer say Silver/Gold/Platinum. Generator:
 `scratchpad share/cards.py` logic - photo right, Archivo, black and gold.
 
+## 7n. Zoom - meeting from the page, joining from the website (3 Dec 2026)
+
+**Keys** (entered by the owner in wp-admin > Zoom Events > Settings > Connect;
+plugin "video-conferencing-with-zoom-api" 4.7.0 stores them, we only read):
+- Server-to-Server OAuth app "Shashi Pallava" (options `vczapi_oauth_*`):
+  scopes meeting write/update/read/invitation/registrant/past_meeting, report
+  participants/history, user read - all `:admin`. **No delete or list scope**
+  (add `meeting:delete:meeting:admin` / `meeting:read:list_meetings:admin` if
+  ever needed). Our own token cache: transient `sp_g_zoom_token`.
+- General app "Shashi Pallava Web" (user-managed, Meeting SDK on, unpublished,
+  Development credentials) -> `vczapi_sdk_key` / `vczapi_sdk_secret_key`.
+  Unpublished is fine: it joins meetings of its own account only.
+- Account is **Basic (free)** on 3 Dec 2026: meetings cut at 40 minutes,
+  participant reports need Pro. Owner told: buy Pro before a 90-minute webinar.
+
+**Meeting**: `sp_g_webinar_zoom_sync()` creates it (POST /users/me/meetings)
+for the webinar on page "webinar-details" (future start only), and PATCHes it
+when the date/time/duration changes; a 404 makes a new one. Runs on saving that
+page, every 15-minute tick, and Admin -> Webinar -> *Create/Update the Zoom
+meeting*. Stored in option `sp_g_webinar_zoom` {key, id, pwd, join_url, start,
+minutes}. Settings: mute on entry, no waiting room, no join before host, no
+registration, no auto-recording. Shashi starts it from her Zoom app (Upcoming).
+Duration from the page ("90 minutes", "1.5 hours", "1 hour 30 minutes"; 90).
+
+**Personal joining link**: every registration gets `tok` (24 chars);
+`/webinar/join/?t=<tok>` (static, `website/landing/webinar/join/`, noindex,
+no-referrer). REST `POST /sp/v1/webinar/join` checks the token, the current
+webinar and status registered/paid, then by time: `early` (countdown; opens
+30 min before), `open`, `over` (start + duration + 60 min), `nolink`. Only
+`open` returns the Zoom app link and the SDK data (meeting number, passcode,
+HS256 signature from `sp_g_zoom_sdk_sig()`, role 0, 2 h, video_webrtc_mode 1).
+First open while live sets `opened` on the registration - shown in Admin as a
+rough attendance mark (works on the free plan). Emails (confirmation, 24 h,
+1 h) carry this page, never the raw Zoom link. A manual `sp_g_webinar_link` is
+still used when there is no API meeting (app button only).
+
+**Join page**: phone -> "Open in the Zoom app" first; desktop -> "Join here in
+the browser" first. The browser button loads Meeting SDK **client view 6.10.0**
+from source.zoom.us (react, react-dom, redux, redux-thunk, lodash, then
+zoom-meeting-6.10.0.min.js, ~14 MB) only when pressed; component view is
+desktop-only per Zoom, so it is not used. Tested 3 Dec against a real test
+meeting: SDK preview, then "Waiting for the host to start the meeting" - the
+signature is accepted. Zoom retires old Web SDK versions roughly yearly: bump
+`SDK` in `join.js` (and keep it 2+ weeks old) before late 2027.
+
 ## 8. Sharing
 
 There were **no Open Graph tags at all**, which is why WhatsApp showed no

@@ -964,6 +964,7 @@ add_action( 'rest_api_init', function () {
 			'webinar_link' => get_option( 'sp_g_webinar_link', '' ),
 			'webinar_start' => sp_g_webinar_start(),
 			'webinar_key' => sp_g_webinar_key(),
+			'webinar_zoom' => sp_g_webinar_zoom_public(),
 			'mail_err'    => get_option( 'sp_g_mail_err', null ),
 			// never the password: only who the site sends as, and whether the test mail went
 			'smtp'        => array_intersect_key( (array) get_option( 'sp_g_smtp', array() ), array_flip( array( 'host', 'port', 'secure', 'user', 'from', 'ok' ) ) ),
@@ -1218,6 +1219,7 @@ See you inside: " . home_url( '/member-space/' ) );
 			'fee' => $w['fee'], 'status' => $w['fee'] > 0 ? 'unpaid' : 'registered', 'utr' => '',
 			'source' => substr( sanitize_text_field( (string) $req->get_param( 'source' ) ), 0, 120 ),
 			'uid' => get_current_user_id(), 'at' => time(), 'consent' => $consent,
+			'tok' => wp_generate_password( 24, false ), // her personal joining link
 		);
 		$all = get_option( 'sp_g_webinar_regs', array() );
 		array_unshift( $all, $row );
@@ -1294,6 +1296,76 @@ See you inside: " . home_url( '/member-space/' ) );
 		}
 		update_option( 'sp_g_webinar_link', $link, false );
 		return array( 'ok' => true, 'link' => $link );
+	} ) );
+
+	/* create the Zoom meeting for the webinar now, or bring it in line with the page */
+	register_rest_route( $ns, '/admin/webinar-zoom', array( 'methods' => 'POST', 'permission_callback' => $admin, 'callback' => function () {
+		$z = sp_g_webinar_zoom_sync( true );
+		if ( is_wp_error( $z ) ) {
+			return sp_g_err( 'sp_zoom', $z->get_error_message() );
+		}
+		if ( ! $z ) {
+			return sp_g_err( 'sp_zoom_date', sp_g_zoom_ready() ? 'Add a future Date: and Time: on the page Webinar Details first.' : 'Zoom is not connected - add the keys in wp-admin > Zoom Events > Settings.' );
+		}
+		return array( 'ok' => true, 'zoom' => sp_g_webinar_zoom_public() );
+	} ) );
+
+	/* /webinar/join/?t=...: the registered person's own way into the meeting */
+	register_rest_route( $ns, '/webinar/join', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
+		$t = preg_replace( '/[^A-Za-z0-9]/', '', (string) $req->get_param( 't' ) );
+		if ( strlen( $t ) < 16 ) {
+			return sp_g_err( 'sp_join', 'This joining link is not complete. Please open it again from your email.', 404 );
+		}
+		if ( ! sp_g_throttle( 'webjoin', 60, HOUR_IN_SECONDS ) ) {
+			return sp_g_err( 'sp_slow', 'Too many tries from here. Please wait a few minutes.', 429 );
+		}
+		$w   = sp_g_webinar();
+		$all = get_option( 'sp_g_webinar_regs', array() );
+		foreach ( $all as &$r ) {
+			if ( empty( $r['tok'] ) || ! hash_equals( $r['tok'], $t ) ) {
+				continue;
+			}
+			if ( $r['webinar'] !== sp_g_webinar_key( $w ) ) {
+				return sp_g_err( 'sp_join_old', 'This link was for an earlier webinar (' . $r['webinar'] . '). To join the next one, register at ' . home_url( '/webinar/' ), 410 );
+			}
+			if ( ! in_array( $r['status'], array( 'registered', 'paid' ), true ) ) {
+				return sp_g_err( 'sp_join_pay', 'Your seat is confirmed once the payment is checked. If you have paid, message Shashi on WhatsApp with your registration number ' . $r['id'] . '.', 403 );
+			}
+			$start = sp_g_webinar_start( $w );
+			$now   = time();
+			$out   = array( 'title' => $w['title'], 'date' => $w['date'], 'time' => $w['time'], 'duration' => $w['duration'], 'first' => $r['first'], 'id' => $r['id'],
+				'whatsapp' => $w['whatsapp'], 'now' => $now, 'start' => $start, 'opens' => $start - 30 * MINUTE_IN_SECONDS,
+				'ends' => $start + ( sp_g_webinar_minutes( $w ) + 60 ) * MINUTE_IN_SECONDS );
+			if ( ! $start ) {
+				return $out + array( 'state' => 'nolink' );
+			}
+			if ( $now < $out['opens'] ) {
+				return $out + array( 'state' => 'early' );
+			}
+			if ( $now > $out['ends'] ) {
+				return $out + array( 'state' => 'over' );
+			}
+			$z = sp_g_webinar_zoom_current();
+			if ( ! $z ) {
+				$link = get_option( 'sp_g_webinar_link', '' );
+				return $out + ( $link ? array( 'state' => 'open', 'app' => $link ) : array( 'state' => 'nolink' ) );
+			}
+			$out['state'] = 'open';
+			$out['app']   = $z['join_url'];
+			$key = trim( (string) get_option( 'vczapi_sdk_key', '' ) );
+			$sec = trim( (string) get_option( 'vczapi_sdk_secret_key', '' ) );
+			if ( $key && $sec ) {
+				$out['sdk'] = array( 'mn' => $z['id'], 'pwd' => $z['pwd'], 'sig' => sp_g_zoom_sdk_sig( $key, $sec, $z['id'] ),
+					'name' => trim( $r['first'] . ' ' . $r['last'] ), 'email' => (string) $r['email'] );
+			}
+			// a simple attendance mark: she opened her link while the meeting was open
+			if ( empty( $r['opened'] ) ) {
+				$r['opened'] = $now;
+				update_option( 'sp_g_webinar_regs', $all, false );
+			}
+			return $out;
+		}
+		return sp_g_err( 'sp_join', 'We could not find this joining link. Please open it again from your email, or message Shashi on WhatsApp.', 404 );
 	} ) );
 
 	register_rest_route( $ns, '/admin/webinar.csv', array( 'methods' => 'GET', 'permission_callback' => $admin, 'callback' => function () {
@@ -1543,7 +1615,8 @@ function sp_g_whatsapp( $phone, $template, $vars ) {
 /** the four messages, as plain text (the email template brands them) */
 function sp_g_webinar_message( $kind, $r, $w ) {
 	$when = trim( $w['date'] . ( $w['time'] ? ', ' . $w['time'] : '' ) );
-	$link = get_option( 'sp_g_webinar_link', '' );
+	// her own page, which opens the meeting in the browser or the Zoom app; only once a meeting or a link exists
+	$link = ( sp_g_webinar_zoom_current() || get_option( 'sp_g_webinar_link', '' ) ) && ! empty( $r['tok'] ) ? sp_g_webinar_join_url( $r ) : '';
 	$hi   = 'Hi ' . $r['first'] . ",\n\n";
 	$help = "\n\nIf you have a question, simply reply to this email or message Shashi on WhatsApp: https://wa.me/919876732099";
 	switch ( $kind ) {
@@ -1552,14 +1625,14 @@ function sp_g_webinar_message( $kind, $r, $w ) {
 				. 'To confirm your seat, pay Rs ' . $r['fee'] . ' by UPI to ' . $w['upi'] . ' (' . $w['payee'] . '), with the note ' . $r['id'] . ".\n\n"
 				. 'Then open ' . home_url( '/webinar/' ) . ' and enter the UPI transaction ID, or send the payment screenshot to Shashi on WhatsApp with your registration number ' . $r['id'] . '.' . $help );
 		case 'confirmed':
-			return array( 'You are registered: ' . $w['title'], sp_g_webinar_confirm_text( $r['first'], $w ) );
+			return array( 'You are registered: ' . $w['title'], sp_g_webinar_confirm_text( $r['first'], $w, $r ) );
 		case '24h':
 			return array( 'Tomorrow: ' . $w['title'], $hi . 'A reminder that ' . $w['title'] . ' is tomorrow' . ( $when ? ' - ' . $when : '' ) . ".\n\n"
-				. ( $link ? 'Your joining link: ' . $link . "\n\nKeep it handy - it is the same link tomorrow." : 'Your joining link comes one hour before we start.' )
+				. ( $link ? 'Your personal joining link: ' . $link . "\n\nIt opens 30 minutes before we start - join right in your browser, or in the Zoom app. It is only for you, so please do not share it." : 'Your joining link comes one hour before we start.' )
 				. "\n\nFind a quiet corner, keep a notebook nearby, and come with one question you would like answered." . $help );
 		case '1h':
 			return array( 'Starting in 1 hour: ' . $w['title'], $hi . $w['title'] . ' starts in one hour' . ( $w['time'] ? ' (' . $w['time'] . ')' : '' ) . ".\n\n"
-				. ( $link ? 'Join here: ' . $link . "\n\nOn a phone, install the Zoom app first so you can join in one tap." : 'Shashi sends the joining link on WhatsApp now.' ) . $help );
+				. ( $link ? 'Join here: ' . $link . "\n\nIt opens 30 minutes before the start. On a laptop you can join right in the browser; on a phone, the Zoom app is smoothest - the page has a button for both." : 'Shashi sends the joining link on WhatsApp now.' ) . $help );
 	}
 	return array( '', '' );
 }
@@ -1567,6 +1640,9 @@ function sp_g_webinar_message( $kind, $r, $w ) {
 function sp_g_webinar_send( $kind, &$r, $w ) {
 	if ( ! empty( $r['sent'][ $kind ] ) ) {
 		return false;
+	}
+	if ( empty( $r['tok'] ) ) {
+		$r['tok'] = wp_generate_password( 24, false ); // registrations from before personal links
 	}
 	list( $subject, $body ) = sp_g_webinar_message( $kind, $r, $w );
 	$ok = false;
@@ -1583,11 +1659,15 @@ function sp_g_webinar_send( $kind, &$r, $w ) {
 
 /** every 15 minutes: 24-hour and 1-hour reminders for the current webinar */
 function sp_g_webinar_tick( $now = null ) {
+	$real  = ! $now; // tests pass a time and stay off the network
 	$now   = $now ? $now : time();
 	$w     = sp_g_webinar();
 	$start = sp_g_webinar_start( $w );
 	if ( ! $start || $now > $start + 30 * MINUTE_IN_SECONDS ) {
 		return 0;
+	}
+	if ( $real ) {
+		sp_g_webinar_zoom_sync(); // the meeting follows the page; errors wait for the next run
 	}
 	$key  = sp_g_webinar_key( $w );
 	$all  = get_option( 'sp_g_webinar_regs', array() );
@@ -1617,12 +1697,167 @@ add_action( 'init', function () {
 	}
 } );
 
-function sp_g_webinar_confirm_text( $first, $w ) {
+function sp_g_webinar_confirm_text( $first, $w, $r = null ) {
 	$when = trim( $w['date'] . ( $w['time'] ? ', ' . $w['time'] : '' ) );
+	$join = $r && ! empty( $r['tok'] ) ? sp_g_webinar_join_url( $r ) : '';
 	return 'Hi ' . $first . ",\n\nYou are registered for " . $w['title'] . ( $when ? ' on ' . $when : '' ) . ".\n\n"
 		. ( $w['duration'] ? 'It runs for ' . $w['duration'] . ".\n\n" : '' )
+		. ( $join ? 'Your personal joining link: ' . $join . "\nIt opens 30 minutes before we start - in your browser or the Zoom app. It is only for you.\n\n" : '' )
 		. "You will get reminders 24 hours and 1 hour before, with the joining link. Keep this email - and if you have a question, simply reply to it.\n\n"
 		. 'See you there: ' . home_url( '/webinar/' );
+}
+
+/* ---- Zoom: the webinar's meeting, and joining it from the website ----
+   The keys are the ones saved in wp-admin > Zoom Events > Settings (plugin
+   options vczapi_*): Server-to-Server OAuth to create the meeting, Meeting
+   SDK to join it inside the browser. The meeting is created for the webinar
+   on the page "webinar-details" and follows it when the date or time
+   changes. Each registration has its own token; /webinar/join/?t=... opens
+   the meeting from 30 minutes before the start. Nothing here is public. */
+
+function sp_g_zoom_ready() {
+	return get_option( 'vczapi_oauth_account_id' ) && get_option( 'vczapi_oauth_client_id' ) && get_option( 'vczapi_oauth_client_secret' );
+}
+
+function sp_g_zoom_token() {
+	$t = get_transient( 'sp_g_zoom_token' );
+	if ( $t ) {
+		return $t;
+	}
+	$r = wp_remote_post( 'https://zoom.us/oauth/token', array(
+		'timeout' => 20,
+		'headers' => array( 'Authorization' => 'Basic ' . base64_encode( trim( get_option( 'vczapi_oauth_client_id' ) ) . ':' . trim( get_option( 'vczapi_oauth_client_secret' ) ) ) ),
+		'body'    => array( 'grant_type' => 'account_credentials', 'account_id' => trim( get_option( 'vczapi_oauth_account_id' ) ) ),
+	) );
+	if ( is_wp_error( $r ) ) {
+		return $r;
+	}
+	$b = json_decode( wp_remote_retrieve_body( $r ), true );
+	if ( empty( $b['access_token'] ) ) {
+		return new WP_Error( 'sp_zoom_auth', 'Zoom did not accept the keys (' . ( isset( $b['reason'] ) ? $b['reason'] : wp_remote_retrieve_response_code( $r ) ) . ').' );
+	}
+	set_transient( 'sp_g_zoom_token', $b['access_token'], max( 60, (int) $b['expires_in'] - 300 ) );
+	return $b['access_token'];
+}
+
+function sp_g_zoom( $method, $path, $body = null, $retry = true ) {
+	if ( ! sp_g_zoom_ready() ) {
+		return new WP_Error( 'sp_zoom_keys', 'Zoom is not connected yet.' );
+	}
+	$tok = sp_g_zoom_token();
+	if ( is_wp_error( $tok ) ) {
+		return $tok;
+	}
+	$args = array( 'method' => $method, 'timeout' => 20, 'headers' => array( 'Authorization' => 'Bearer ' . $tok, 'Content-Type' => 'application/json' ) );
+	if ( null !== $body ) {
+		$args['body'] = wp_json_encode( $body );
+	}
+	$r = wp_remote_request( 'https://api.zoom.us/v2' . $path, $args );
+	if ( is_wp_error( $r ) ) {
+		return $r;
+	}
+	$code = (int) wp_remote_retrieve_response_code( $r );
+	$b    = json_decode( wp_remote_retrieve_body( $r ), true );
+	if ( 401 === $code && $retry ) {
+		delete_transient( 'sp_g_zoom_token' );
+		return sp_g_zoom( $method, $path, $body, false );
+	}
+	if ( $code >= 300 ) {
+		return new WP_Error( 'sp_zoom', 'Zoom: ' . ( isset( $b['message'] ) ? $b['message'] : 'error ' . $code ), array( 'status' => $code ) );
+	}
+	return is_array( $b ) ? $b : array();
+}
+
+/** minutes from "90 minutes", "1.5 hours", "1 hour 30 minutes" - 90 when unclear */
+function sp_g_webinar_minutes( $w ) {
+	$d = strtolower( (string) $w['duration'] );
+	if ( preg_match( '/([\d.]+)\s*(h|hr|hrs|hour|hours)\b/', $d, $m ) ) {
+		$min = (int) round( 60 * (float) $m[1] );
+		if ( preg_match( '/(\d+)\s*(m|min|mins|minutes)\b/', $d, $n ) ) {
+			$min += (int) $n[1];
+		}
+		return max( 15, min( 600, $min ) );
+	}
+	if ( preg_match( '/(\d+)/', $d, $m ) ) {
+		return max( 15, min( 600, (int) $m[1] ) );
+	}
+	return 90;
+}
+
+/** the Zoom meeting of the current webinar, or null */
+function sp_g_webinar_zoom_current() {
+	$z = get_option( 'sp_g_webinar_zoom', array() );
+	return ! empty( $z['id'] ) && $z['key'] === sp_g_webinar_key() ? $z : null;
+}
+
+/** what Admin may see (no passcode) */
+function sp_g_webinar_zoom_public() {
+	$z = sp_g_webinar_zoom_current();
+	return array( 'ready' => (bool) sp_g_zoom_ready(), 'sdk' => (bool) get_option( 'vczapi_sdk_key' ),
+		'meeting' => $z ? array( 'id' => $z['id'], 'start' => $z['start'], 'minutes' => $z['minutes'], 'at' => $z['at'] ) : null );
+}
+
+function sp_g_webinar_join_url( $r ) {
+	return home_url( '/webinar/join/?t=' . $r['tok'] );
+}
+
+/** create the meeting for the webinar on the page, or move it when the page changed */
+function sp_g_webinar_zoom_sync( $force = false ) {
+	$w     = sp_g_webinar();
+	$start = sp_g_webinar_start( $w );
+	if ( ! sp_g_zoom_ready() || ! $start || $start < time() ) {
+		return null;
+	}
+	$key  = sp_g_webinar_key( $w );
+	$min  = sp_g_webinar_minutes( $w );
+	$want = array( 'topic' => substr( $w['title'], 0, 200 ), 'type' => 2, 'start_time' => gmdate( 'Y-m-d\TH:i:s\Z', $start ), 'duration' => $min,
+		'timezone' => 'Asia/Kolkata', 'agenda' => 'Live webinar with Shashi Pallava. Registered participants join from their link at shashipallava.com.',
+		'settings' => array( 'join_before_host' => false, 'waiting_room' => false, 'mute_upon_entry' => true, 'host_video' => true,
+			'participant_video' => false, 'approval_type' => 2, 'meeting_authentication' => false, 'auto_recording' => 'none' ) );
+	$z = get_option( 'sp_g_webinar_zoom', array() );
+	if ( ! empty( $z['id'] ) && $z['key'] === $key ) {
+		if ( ! $force && (int) $z['start'] === $start && (int) $z['minutes'] === $min ) {
+			return $z;
+		}
+		$r = sp_g_zoom( 'PATCH', '/meetings/' . $z['id'], $want );
+		if ( ! is_wp_error( $r ) ) {
+			$z['start']   = $start;
+			$z['minutes'] = $min;
+			update_option( 'sp_g_webinar_zoom', $z, false );
+			return $z;
+		}
+		$d = $r->get_error_data();
+		if ( empty( $d['status'] ) || 404 !== (int) $d['status'] ) {
+			return $r;
+		}
+		// deleted in Zoom: make a new one below
+	}
+	$r = sp_g_zoom( 'POST', '/users/me/meetings', $want );
+	if ( is_wp_error( $r ) ) {
+		return $r;
+	}
+	$z = array( 'key' => $key, 'id' => (string) $r['id'], 'pwd' => isset( $r['password'] ) ? (string) $r['password'] : '',
+		'join_url' => (string) $r['join_url'], 'start' => $start, 'minutes' => $min, 'at' => time() );
+	update_option( 'sp_g_webinar_zoom', $z, false );
+	return $z;
+}
+// Shashi changes the date on the page: the meeting follows straight away
+add_action( 'save_post_page', function ( $id, $post ) {
+	if ( 'webinar-details' === $post->post_name && 'publish' === $post->post_status ) {
+		sp_g_webinar_zoom_sync();
+	}
+}, 20, 2 );
+
+/** the Meeting SDK signature (a short JWT) for joining as a participant */
+function sp_g_zoom_sdk_sig( $key, $secret, $mn ) {
+	$b64 = function ( $s ) {
+		return rtrim( strtr( base64_encode( $s ), '+/', '-_' ), '=' );
+	};
+	$iat = time() - 30;
+	$exp = $iat + 2 * HOUR_IN_SECONDS;
+	$h   = $b64( wp_json_encode( array( 'alg' => 'HS256', 'typ' => 'JWT' ) ) );
+	$p   = $b64( wp_json_encode( array( 'appKey' => $key, 'sdkKey' => $key, 'mn' => (string) $mn, 'role' => 0, 'iat' => $iat, 'exp' => $exp, 'tokenExp' => $exp, 'video_webrtc_mode' => 1 ) ) );
+	return $h . '.' . $p . '.' . $b64( hash_hmac( 'sha256', $h . '.' . $p, $secret, true ) );
 }
 
 /* ---- retention (privacy notice, "How long we keep it") ----

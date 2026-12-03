@@ -40,7 +40,8 @@ if ( ! function_exists( 'sanitize_email' ) ) { function sanitize_email( $e ) { r
 if ( ! function_exists( 'is_email' ) ) { function is_email( $e ) { return (bool) filter_var( $e, FILTER_VALIDATE_EMAIL ); } }
 if ( ! function_exists( 'esc_url_raw' ) ) { function esc_url_raw( $u ) { return (string) $u; } }
 if ( ! function_exists( 'home_url' ) ) { function home_url( $p = '' ) { return 'https://shashipallava.com' . $p; } }
-if ( ! function_exists( 'wp_mail' ) ) { function wp_mail( $to, $s, $b, $h = array() ) { $GLOBALS['mails'][] = array( $to, $s ); return true; } }
+if ( ! function_exists( 'wp_mail' ) ) { function wp_mail( $to, $s, $b, $h = array() ) { $GLOBALS['mails'][] = array( $to, $s, $b ); return true; } }
+if ( ! function_exists( 'wp_json_encode' ) ) { function wp_json_encode( $v ) { return json_encode( $v ); } }
 $code = file_get_contents( __DIR__ . '/sp-game.php' );
 eval( '?>' . $code );
 
@@ -166,5 +167,33 @@ ok( '... and only once', 0 === sp_g_webinar_tick( $st - 22 * 3600 ) );
 ok( '50 minutes before: the 1-hour reminder', 1 === sp_g_webinar_tick( $st - 50 * 60 ) );
 ok( 'unpaid registrations get no reminders', empty( $GLOBALS['opts']['sp_g_webinar_regs'][1]['sent'] ) );
 ok( 'after it ended: nothing', 0 === sp_g_webinar_tick( $st + 3 * 3600 ) );
+// personal joining links and Zoom
+ok( 'duration: 90 minutes', 90 === sp_g_webinar_minutes( array( 'duration' => '90 minutes' ) ) );
+ok( 'duration: 1 hour 30 minutes', 90 === sp_g_webinar_minutes( array( 'duration' => '1 hour 30 minutes' ) ) );
+ok( 'duration: 1.5 hours', 90 === sp_g_webinar_minutes( array( 'duration' => '1.5 hours' ) ) );
+ok( 'duration: empty means 90', 90 === sp_g_webinar_minutes( array( 'duration' => '' ) ) );
+$asha = $GLOBALS['opts']['sp_g_webinar_regs'][0];
+ok( 'registration gets a personal token', strlen( $asha['tok'] ) >= 20 );
+$GLOBALS['mails'] = array();
+$GLOBALS['opts']['sp_g_webinar_link'] = 'https://us06web.zoom.us/j/123?pwd=x';
+$r2 = $asha; $r2['sent'] = array();
+sp_g_webinar_send( '24h', $r2, sp_g_webinar() );
+ok( 'reminder carries her own join page, not the Zoom link', false !== strpos( $GLOBALS['mails'][0][2], '/webinar/join/?t=' . $asha['tok'] ) && false === strpos( $GLOBALS['mails'][0][2], 'zoom.us' ) );
+$j = call( '/webinar/join', array( 't' => 'short' ) );
+ok( 'join: a cut-off link is refused', is_wp_error( $j ) );
+$j = call( '/webinar/join', array( 't' => str_repeat( 'a', 24 ) ) );
+ok( 'join: an unknown link is refused', is_wp_error( $j ) && 'sp_join' === $j->c );
+$j = call( '/webinar/join', array( 't' => $asha['tok'] ) );
+ok( 'join: before the start it says when it opens', is_array( $j ) && in_array( $j['state'], array( 'early', 'over', 'open' ), true ) && $j['opens'] === $st - 1800 );
+ok( 'join: no meeting details before it opens', 'early' !== $j['state'] || ! isset( $j['sdk'] ) && ! isset( $j['app'] ) );
+$GLOBALS['opts']['sp_g_webinar_regs'][1]['tok'] = 'unpaidtokenunpaidtoken12';
+$j = call( '/webinar/join', array( 't' => 'unpaidtokenunpaidtoken12' ) );
+ok( 'join: unpaid registrations are asked to wait for the payment check', is_wp_error( $j ) && 'sp_join_pay' === $j->c );
+$sig = sp_g_zoom_sdk_sig( 'KEY123', 'SECRET456', '987654321' );
+$pp  = explode( '.', $sig );
+$pl  = json_decode( base64_decode( strtr( $pp[1], '-_', '+/' ) ), true );
+ok( 'SDK signature is a valid HS256 token for this meeting', 3 === count( $pp ) && '987654321' === $pl['mn'] && 0 === $pl['role'] && 'KEY123' === $pl['appKey']
+	&& rtrim( strtr( base64_encode( hash_hmac( 'sha256', $pp[0] . '.' . $pp[1], 'SECRET456', true ) ), '+/', '-_' ), '=' ) === $pp[2] && $pl['exp'] > time() );
+unset( $GLOBALS['opts']['sp_g_webinar_link'] );
 $GLOBALS['page'] = $keep_page;
 echo empty( $GLOBALS['fail'] ) ? "ALL PASS\n" : "SOME FAILED\n";

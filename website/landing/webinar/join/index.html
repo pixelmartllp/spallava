@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Join the webinar - Shashi Pallava</title>
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#0A0A0B">
+<link rel="icon" href="https://shashipallava.com/wp-content/uploads/2026/10/sp-logo-rrr-dark.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;700;800;900&display=swap">
+<link rel="stylesheet" href="../webinar.css?v=2">
+<style>
+body{padding-bottom:0}
+.join{min-height:calc(100vh - 66px);display:grid;place-items:center;padding:34px 0 48px;background:radial-gradient(ellipse at 50% 0%,rgba(251,189,35,.12),transparent 60%)}
+.panel{width:100%;max-width:560px;margin:0 auto;padding:26px 22px;border-radius:22px;background:var(--card);border:1px solid var(--gl);text-align:center}
+.panel h1{font-size:clamp(1.6rem,5vw,2.2rem);font-weight:900;margin-top:4px}
+.panel .lede{margin-top:10px}
+.when{margin:18px auto 0;display:inline-flex;flex-direction:column;gap:2px;padding:12px 18px;border-radius:14px;background:var(--bg);border:1px solid var(--line)}
+.when b{color:var(--gold);font-size:.64rem;letter-spacing:.16em;text-transform:uppercase}
+.when span{font-weight:800;font-size:1.05rem}
+.count{font-size:2rem;font-weight:900;letter-spacing:.02em;margin-top:14px;font-variant-numeric:tabular-nums}
+.acts{display:grid;gap:10px;margin-top:22px}
+.btn.ghost{background:transparent;color:var(--fg);border:1px solid var(--gl)}
+.tip{color:var(--muted);font-size:.8rem;margin-top:14px}
+.msg{margin-top:12px}
+.spin{width:34px;height:34px;margin:18px auto 0;border-radius:50%;border:3px solid var(--line);border-top-color:var(--gold);animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+body.in-meeting .bar,body.in-meeting .join{display:none}
+</style>
+</head>
+<body>
+<header class="bar">
+  <a class="lg" href="/"><img src="https://shashipallava.com/wp-content/uploads/2026/10/sp-logo-rrr-dark.png" alt="Shashi Pallava - Revive, Rise &amp; Relive" width="48" height="48"></a>
+  <a class="wa" id="wa-top" href="https://wa.me/919876732099?text=Hi%20Shashi%2C%20I%20need%20help%20joining%20the%20webinar." target="_blank" rel="noopener">Need help? WhatsApp</a>
+</header>
+<main class="join">
+  <div class="wrap">
+    <section class="panel" id="panel" aria-live="polite">
+      <p class="eyebrow">Live webinar</p>
+      <h1 id="j-h">Opening your link…</h1>
+      <div class="spin" id="j-spin"></div>
+      <p class="lede" id="j-p"></p>
+      <div id="j-when"></div>
+      <div class="count" id="j-count" hidden></div>
+      <div class="acts" id="j-acts"></div>
+      <p class="msg" id="j-msg"></p>
+      <p class="tip" id="j-tip"></p>
+    </section>
+  </div>
+</main>
+<script src="join.js?v=1"></script>
+</body>
+</html>

@@ -758,9 +758,23 @@
     } });
     var when = st ? 'Starts ' + fmt(st) + ' IST. Reminders: ' + fmt(new Date(st - 864e5)) + ' and ' + fmt(new Date(st - 36e5)) + '.'
       : 'Add Date: and Time: on the page Webinar Details to switch the reminders on.';
+    /* Zoom: the meeting is made from the page, and everyone joins from her own link */
+    var z = o.webinar_zoom || {}, m = z.meeting;
+    var zmsg = h('span', { class: 'w' });
+    var zbtn = h('button', { class: 'spg-btn', type: 'button', style: 'min-height:38px;padding:0 14px', text: m ? 'Update the Zoom meeting' : 'Create the Zoom meeting', onclick: function () {
+      zbtn.disabled = true; zmsg.textContent = 'Talking to Zoom…';
+      api('admin/webinar-zoom', {}).then(function () { zmsg.textContent = 'Done ✓'; viewAdmin(); })
+        .catch(function (e) { zmsg.textContent = e.message; zbtn.disabled = false; });
+    } });
+    var zoomLine = !z.ready ? 'Zoom is not connected: add the keys in wp-admin › Zoom Events › Settings.'
+      : m ? 'Zoom meeting ' + String(m.id).replace(/(\d{3})(\d{3,4})(\d+)/, '$1 $2 $3') + ' · ' + fmt(new Date(m.start * 1000)) + ' IST · ' + m.minutes + ' min. Start it from your Zoom app - it is in Upcoming.'
+      : st ? 'No Zoom meeting yet - it is made automatically within 15 minutes, or press the button.' : 'The Zoom meeting is made once the date is on the page.';
     return h('div', null, [
-      h('p', { class: 'lede', text: 'Emails go out on registration, when you mark a payment as paid, 24 hours before and 1 hour before - to everyone registered or paid for this webinar. The link below is added to the reminders; it is never shown on the website.' }),
+      h('p', { class: 'lede', text: 'Emails go out on registration, when you mark a payment as paid, 24 hours before and 1 hour before - to everyone registered or paid for this webinar. Each person gets her own joining link; it opens 30 minutes before the start, in the browser or the Zoom app.' }),
       h('p', { class: 'w', style: 'margin:6px 0 10px', text: when }),
+      h('p', { class: 'w', style: 'margin:0 0 8px', text: zoomLine + (z.ready && !z.sdk ? ' Joining inside the browser needs the Meeting SDK keys too.' : '') }),
+      z.ready ? h('div', { class: 'spg-memf', style: 'margin-bottom:14px' }, [zbtn, zmsg]) : null,
+      h('p', { class: 'w', style: 'margin:0 0 6px', text: 'Only if you run the meeting outside this account: paste its link here instead.' }),
       h('div', { class: 'spg-memf' }, [inp, save, msg]),
       h('p', { class: 'w', style: 'margin-top:8px', text: 'WhatsApp messages start once a WhatsApp Business API is connected.' })]);
   }
@@ -779,7 +793,7 @@
       box.appendChild(h('div', { class: 'spg-li' }, [h('div', null, [
         h('p', null, [h('span', { class: 'spg-chip ' + (r.status === 'paid' || r.status === 'registered' ? 'done' : 'pending'), text: names[r.status] || r.status }), ' ', h('b', { text: r.first + ' ' + r.last }),
           ' · ', h('a', { href: wa, target: '_blank', rel: 'noopener', style: 'color:inherit', text: r.phone })]),
-        h('p', { class: 'w', text: [r.id, r.email, r.city, r.occupation, r.fee ? '\u20B9' + r.fee : 'free', r.utr ? 'UPI ref ' + r.utr : '', r.source ? 'from ' + r.source : '', when(r.at)].filter(Boolean).join(' · ') }),
+        h('p', { class: 'w', text: [r.id, r.email, r.city, r.occupation, r.fee ? '\u20B9' + r.fee : 'free', r.utr ? 'UPI ref ' + r.utr : '', r.source ? 'from ' + r.source : '', when(r.at), r.opened ? 'opened her joining link ' + when(r.opened) : ''].filter(Boolean).join(' · ') }),
         r.concern ? h('p', { class: 'w', html: '<b>Confidential:</b> ' }, [document.createTextNode(r.concern)]) : null]), acts]));
     });
     if (!list.length) box.appendChild(h('p', { class: 'lede', style: 'padding:10px 0', text: 'No registrations yet. The page is shashipallava.com/webinar/' }));
