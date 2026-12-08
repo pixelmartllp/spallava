@@ -50,7 +50,7 @@
     var fee = W.fee > 0 ? inr(W.fee) : 'Free';
     $('w-fee-btn').textContent = fee; $('w-fee-sticky').textContent = fee;
     $('reg-sub').textContent = W.fee > 0 ? 'Fill this in, then pay ' + inr(W.fee) + ' by UPI to confirm your seat.' : 'Fill this in - it takes a minute.';
-    $('reg-btn').textContent = W.fee > 0 ? 'Continue to payment' : 'Register now';
+    $('reg-btn').textContent = W.fee > 0 ? 'Proceed to Secure Your Spot' : 'Register now';
   }).catch(function () {});
 
   /* ---- step 1: register ---- */
@@ -75,7 +75,7 @@
       track('Lead', { content_name: W.title, value: r.fee || 0, currency: 'INR' });
       form.hidden = true;
       if (r.fee > 0) { showPay(); } else { showDone(false); }
-    }).catch(function (x) { msg.textContent = x.message; btn.disabled = false; btn.textContent = W.fee > 0 ? 'Continue to payment' : 'Register now'; });
+    }).catch(function (x) { msg.textContent = x.message; btn.disabled = false; btn.textContent = W.fee > 0 ? 'Proceed to Secure Your Spot' : 'Register now'; });
   });
 
   /* ---- step 2: pay by UPI ---- */

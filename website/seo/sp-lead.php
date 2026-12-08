@@ -109,9 +109,8 @@ add_action( 'wp_footer', function () {
           </span>
         </label>
         <div class="spx-hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
-        <p class="spx-note">Shashi Pallava uses these details only for what you tick below, keeps them for up to 2 years, and never sells them. You can withdraw any time. <a href="/policy/" target="_blank" rel="noopener">Privacy notice</a></p>
-        <label class="spx-ok"><input type="checkbox" name="consent" value="1"><span>I am 18 or older, and I agree that Shashi Pallava may use my details to send me the webinar invite and contact me about it on WhatsApp and email. <b>(required)</b></span></label>
-        <label class="spx-ok"><input type="checkbox" name="updates" value="1"><span>Also send me news about Shashi's programs and offers. <b>(optional)</b></span></label>
+        <p class="spx-note">Shashi Pallava uses these details only for what you agree to below, keeps them for up to 2 years, and never sells them. You can withdraw any time. <a href="/policy/" target="_blank" rel="noopener">Privacy notice</a></p>
+        <label class="spx-ok"><input type="checkbox" name="consent" value="1"><span>I am 18 or older, and I agree that Shashi Pallava may use my details to send me the webinar invite, contact me about it on WhatsApp and email, and send me news about Shashi's programs and offers.</span></label>
         <button type="submit" class="spx-go">Send me the invite</button>
         <p class="spx-err" role="alert"></p>
       </form>
@@ -179,13 +178,13 @@ add_action( 'wp_footer', function () {
 		var d = {};
 		['name', 'city', 'email', 'cc', 'phone', 'website'].forEach(function (k) { d[k] = (form.elements[k].value || '').trim(); });
 		d.consent = form.elements.consent.checked ? 1 : 0;
-		d.updates = form.elements.updates.checked ? 1 : 0;
+		d.updates = d.consent; /* one tick covers the invite and the news (owner, 8 Dec 2026) */
 		var msg = '';
 		if (d.name.length < 2) { msg = 'Please enter your name.'; }
 		else if (d.city.length < 2) { msg = 'Please enter your city.'; }
 		else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { msg = 'Please enter a valid email address.'; }
 		else if (d.phone.replace(/\D/g, '').length < 6) { msg = 'Please enter your WhatsApp number.'; }
-		else if (!d.consent) { msg = 'Please tick the first box - we need your consent to send the invite.'; }
+		else if (!d.consent) { msg = 'Please tick the box - we need your consent to send the invite.'; }
 		if (msg) { err.textContent = msg; return; }
 		var q = new URLSearchParams(location.search);
 		d.page = location.pathname;
