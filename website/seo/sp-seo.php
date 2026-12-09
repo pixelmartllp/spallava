@@ -34,6 +34,25 @@ function sp_seo_facts() {
 	);
 }
 
+/* Brand type, site-wide (owner, 9 Dec 2026): Playfair Display for headings,
+   Montserrat for everything else. The same rules sit in the static /webinar/
+   and /members/ pages - website/brandfont/sp-fonts.css is the source. */
+add_action( 'wp_head', function () {
+	if ( is_admin() ) {
+		return;
+	}
+	echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
+		. '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800&display=swap">'
+		. "<style id=\"sp-brand-type\">
+" . <<<'CSS'
+html body,html body *:not(:where(code,pre,kbd,samp)){font-family:"Montserrat",-apple-system,"Segoe UI",Arial,sans-serif!important}
+html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,html body .sp .hero .name{font-family:"Playfair Display",Georgia,"Times New Roman",serif!important;font-weight:700!important;letter-spacing:-.005em!important}
+CSS
+		. "
+</style>
+";
+}, 99 );
+
 add_action( 'wp_head', function () {
 	if ( is_admin() || is_feed() ) {
 		return;

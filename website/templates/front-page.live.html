@@ -26,10 +26,10 @@
     if (!nav) { return; }
     var game = nav.querySelector('a[href="#play"]');
     var mem = nav.querySelector('a[href="/membership/"]');
-    var area = link(PORTAL, 'Member Area');
-    if (game) { nav.replaceChild(area, game); }
+    var area = side ? link(PORTAL, 'Member Area') : null;
+    if (game) { if (area) { nav.replaceChild(area, game); } else { game.remove(); } }
     if (mem) {
-      if (game) { mem.remove(); } else { nav.replaceChild(area, mem); }
+      if (game) { mem.remove(); } else if (area) { nav.replaceChild(area, mem); } else { mem.remove(); }
     }
     if (side) { drop(nav, ['#missions', '#dashboard', '#wallet', '#account']); }
     else { drop(nav, ['#account']); }
