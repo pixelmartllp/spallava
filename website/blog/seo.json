@@ -786,6 +786,486 @@
     "the-version-of-you-who-survived-deserves-thanks",
     "your-body-kept-the-score"
    ]
+  },
+  "give-your-feeling-its-real-name": {
+   "cat": "healing",
+   "title": "Give Your Feeling Its Real Name | Shashi Pallava",
+   "desc": "\"My mood is off\" hides a clearer feeling. Shashi Pallava, life and mindset coach, on naming emotions so you can handle them.",
+   "steps": [
+    "When you feel low, stop and write: \"What exactly am I feeling right now?\"",
+    "Choose one precise word - angry, afraid, tired, lonely - instead of \"upset\".",
+    "Ask what that feeling needs from you today: rest, a talk, or a boundary."
+   ],
+   "faq": [
+    [
+     "Why does naming an emotion help?",
+     "Putting a precise word to a feeling makes it clearer and smaller, so you can respond to it instead of being swept along by it."
+    ],
+    [
+     "What if I cannot tell what I am feeling?",
+     "Start with the body: a tight chest, heavy shoulders, restlessness. Then try a few words until one fits. It gets easier with practice."
+    ]
+   ],
+   "related": [
+    "everything-looks-fine-so-why-do-i-feel-empty",
+    "your-body-kept-the-score"
+   ]
+  },
+  "listen-to-understand-not-to-reply": {
+   "cat": "relationships",
+   "title": "Listen to Understand, Not to Reply | Shashi Pallava",
+   "desc": "We often listen only to answer. Shashi Pallava, relationship coach, on three simple steps to make someone feel truly heard.",
+   "steps": [
+    "Keep your phone aside while you talk.",
+    "Let them finish completely before you speak.",
+    "Repeat back what you heard: \"You are saying that...?\""
+   ],
+   "faq": [
+    [
+     "What is active listening?",
+     "Giving someone your full attention, letting them finish, and checking you understood before you respond."
+    ],
+    [
+     "How can I improve communication in my relationship?",
+     "Start by listening better. When both people feel heard, difficult conversations become calmer and shorter."
+    ]
+   ],
+   "related": [
+    "not-every-silence-needs-an-explanation",
+    "love-is-not-enough-on-its-own"
+   ]
+  },
+  "put-your-overthinking-on-paper": {
+   "cat": "mindset",
+   "title": "Put Your Overthinking on Paper | Shashi Pallava",
+   "desc": "Not every thought is true. Shashi Pallava, mindset coach, on a ten-minute writing exercise that lightens overthinking.",
+   "steps": [
+    "Write everything on your mind for ten minutes, without editing.",
+    "Next to each point, ask: \"Is this in my hands?\"",
+    "Act on one thing you control; set the rest aside for today."
+   ],
+   "faq": [
+    [
+     "How can I stop overthinking?",
+     "Move the thoughts out of your head and onto paper, then separate what you can control from what you cannot. Act only on the first."
+    ],
+    [
+     "Why does writing help with overthinking?",
+     "On paper, a looping thought becomes one line you can look at, question and answer, instead of a feeling that keeps growing."
+    ]
+   ],
+   "related": [
+    "why-me-keeps-you-stuck",
+    "everything-looks-fine-so-why-do-i-feel-empty"
+   ]
+  },
+  "saying-no-is-self-respect-too": {
+   "cat": "boundaries",
+   "title": "Saying No Is Self-Respect Too | Shashi Pallava",
+   "desc": "Saying no is not rude. Shashi Pallava, life and relationship coach, on three steps to say no clearly - and without guilt.",
+   "steps": [
+    "Do not answer immediately: \"Let me think about it\" is enough.",
+    "Keep the no short and clear, without a long explanation.",
+    "Notice the guilt, and remind yourself you are saying yes to yourself."
+   ],
+   "faq": [
+    [
+     "How do I say no without feeling guilty?",
+     "Expect some guilt at first; it is a sign of a new habit, not a wrong choice. Keep your no short, kind and clear."
+    ],
+    [
+     "Is saying no selfish?",
+     "No. Saying no protects your energy, so the yes you give is honest and freely given."
+    ]
+   ],
+   "related": [
+    "a-boundary-is-not-a-punishment",
+    "peacekeeping-is-not-peace"
+   ]
+  },
+  "talk-to-yourself-like-someone-you-love": {
+   "cat": "healing",
+   "title": "Talk to Yourself Like Someone You Love | Shashi Pallava",
+   "desc": "Would you say it to a friend? Shashi Pallava, life coach, on changing harsh self-talk - starting with \"I am learning\".",
+   "steps": [
+    "Notice one harsh thing you say to yourself today.",
+    "Rewrite it the way you would say it to a friend.",
+    "Swap \"I can't do this\" for \"I am learning\" and repeat it when you slip."
+   ],
+   "faq": [
+    [
+     "What is negative self-talk?",
+     "It is the critical inner voice that judges you harshly - \"I am useless\", \"I can't\". It shapes how confident you feel."
+    ],
+    [
+     "How do I change negative self-talk?",
+     "Catch the sentence, question whether it is fair, and replace it with something kinder and still true, like \"I am learning\"."
+    ]
+   ],
+   "related": [
+    "softness-is-not-weakness",
+    "you-are-not-too-much"
+   ]
+  },
+  "pause-breathe-then-respond": {
+   "cat": "relationships",
+   "title": "Pause, Breathe, Then Respond | Shashi Pallava",
+   "desc": "Arguments go wrong in the first seconds. Shashi Pallava, relationship coach, on three breaths and one question before you reply.",
+   "steps": [
+    "When a talk heats up, stop and take three slow breaths.",
+    "Ask yourself: \"Do I want to win, or to understand?\"",
+    "Reply to what the other person meant, not only to the words."
+   ],
+   "faq": [
+    [
+     "How do I stop reacting in arguments?",
+     "Build a pause between the trigger and your reply. Three slow breaths are often enough to move from reaction to response."
+    ],
+    [
+     "What is the difference between reacting and responding?",
+     "Reacting comes from the hurt of the moment; responding comes from what you actually want for the relationship."
+    ]
+   ],
+   "related": [
+    "not-every-silence-needs-an-explanation",
+    "green-flags-in-a-relationship"
+   ]
+  },
+  "a-promise-to-yourself-is-still-a-promise": {
+   "cat": "mindset",
+   "title": "A Promise to Yourself Is Still a Promise | Shashi Pallava",
+   "desc": "You keep your word to everyone but yourself. Shashi Pallava on rebuilding self-trust with one small promise you keep today.",
+   "steps": [
+    "Pick one promise small enough to keep today - ten minutes is plenty.",
+    "Put it in your calendar like any other commitment.",
+    "Keep it, then notice how it feels to keep your word to yourself."
+   ],
+   "faq": [
+    [
+     "How do I stop breaking promises to myself?",
+     "Make them smaller. A promise you can keep today builds more self-trust than a big plan you keep postponing."
+    ],
+    [
+     "Why is self-trust important?",
+     "When you trust yourself to follow through, decisions feel lighter and confidence grows from evidence, not from pep talks."
+    ]
+   ],
+   "related": [
+    "small-and-consistent-beats-big-and-occasional",
+    "protect-the-first-hour"
+   ]
+  },
+  "say-what-is-in-your-heart": {
+   "cat": "relationships",
+   "title": "Say What Is in Your Heart | Shashi Pallava",
+   "desc": "Relationships deepen through a small, sincere thank you. Shashi Pallava, relationship coach, on saying appreciation out loud.",
+   "steps": [
+    "Think of one person who makes your life easier.",
+    "Send them a message that begins \"I really love this about you...\".",
+    "Make it specific - name the habit or moment, not just \"you are great\"."
+   ],
+   "faq": [
+    [
+     "How can I make my relationships stronger?",
+     "Small, regular appreciation does more than grand gestures. Tell people specifically what you value in them."
+    ],
+    [
+     "What if saying it feels awkward?",
+     "Start in writing. A short message is easier than saying it face to face, and it still lands."
+    ]
+   ],
+   "related": [
+    "green-flags-in-a-relationship",
+    "healthy-love-feels-like"
+   ]
+  },
+  "you-dont-have-to-have-it-all-figured-out": {
+   "cat": "mindset",
+   "title": "You Don't Have to Have It All Figured Out | Shashi Pallava",
+   "desc": "You do not need the whole map - just the next kind step. Shashi Pallava on moving forward when the future feels overwhelming.",
+   "steps": [
+    "Stop planning the whole year and look only at this week.",
+    "Ask: \"What is one kind step I can take today?\"",
+    "Take it, and let tomorrow's step wait for tomorrow."
+   ],
+   "faq": [
+    [
+     "What should I do when the future feels overwhelming?",
+     "Narrow your focus to one next step you can take today. Clarity often comes from moving, not from more thinking."
+    ],
+    [
+     "Is it okay not to have a plan?",
+     "Yes. A direction and a next step are enough; the plan can take shape as you go."
+    ]
+   ],
+   "related": [
+    "change-feels-like-loss-before-it-feels-like-freedom",
+    "start-the-day-answering-to-yourself"
+   ]
+  },
+  "do-not-set-yourself-on-fire-to-keep-others-warm": {
+   "cat": "boundaries",
+   "title": "Don't Set Yourself on Fire to Keep Others Warm | Shashi Pallava",
+   "desc": "Generosity that costs your health is self-erasure. Shashi Pallava, life coach, on giving without burning yourself out.",
+   "steps": [
+    "List where your time and energy went this week.",
+    "Mark one place where giving is costing you sleep or health.",
+    "Give a little less there this week, and notice who adjusts."
+   ],
+   "faq": [
+    [
+     "How do I stop people-pleasing?",
+     "Start small: notice where giving costs you, and pull back a little in one place. Boundaries grow with practice."
+    ],
+    [
+     "Is it selfish to look after myself first?",
+     "No. You can only keep giving if you are well yourself."
+    ]
+   ],
+   "related": [
+    "khud-ko-sambhalna-selfishness-nahi-hai",
+    "peacekeeping-is-not-peace"
+   ]
+  },
+  "not-everything-at-once-one-thing-at-a-time": {
+   "cat": "mindset",
+   "title": "One Thing at a Time: Why Juggling Tires You | Shashi Pallava",
+   "desc": "Trying to handle everything at once is what drains you. Shashi Pallava on a 25-minute focus habit for a calmer mind.",
+   "steps": [
+    "Choose the one task that matters most today.",
+    "Put your phone away for 25 minutes and work only on that.",
+    "Take a one-minute pause with a glass of water before the next task."
+   ],
+   "faq": [
+    [
+     "Why do I feel tired even when I have not done much?",
+     "Holding many unfinished tasks in your mind at once is draining in itself. Finishing one thing with full attention often brings relief."
+    ],
+    [
+     "Does multitasking save time?",
+     "Usually not. Switching between tasks costs focus; doing one thing at a time is often faster and less tiring."
+    ]
+   ],
+   "related": [
+    "protect-the-first-hour",
+    "small-and-consistent-beats-big-and-occasional"
+   ]
+  },
+  "dont-carry-yesterdays-mistake-into-today": {
+   "cat": "healing",
+   "title": "Don't Carry Yesterday's Mistake Into Today | Shashi Pallava",
+   "desc": "Replaying a mistake does not undo it. Shashi Pallava on self-forgiveness and a simple Sunday exercise to put the weight down.",
+   "steps": [
+    "Write down one mistake you keep replaying.",
+    "Under it, write \"I have learned from this\" - and name the lesson.",
+    "If someone was hurt, decide on one honest step to repair it, then let the rest go."
+   ],
+   "faq": [
+    [
+     "How do I forgive myself for a mistake?",
+     "Acknowledge it, take what you can learn, repair what you can, and then stop punishing yourself for what cannot be changed."
+    ],
+    [
+     "Is self-forgiveness the same as making excuses?",
+     "No. Excuses avoid responsibility; self-forgiveness takes responsibility and then lets you move on."
+    ]
+   ],
+   "related": [
+    "you-dont-need-to-reopen-the-wound",
+    "healing-is-not-becoming-someone-new"
+   ]
+  },
+  "three-questions-to-start-your-day": {
+   "cat": "mindset",
+   "title": "Three Questions to Start Your Day | Shashi Pallava",
+   "desc": "Clarity in the morning brings peace all day. Shashi Pallava, life coach, on three questions that decide where your energy goes.",
+   "steps": [
+    "Before checking your phone, ask: \"What do I need today?\"",
+    "Ask: \"What can wait?\" - and let it wait.",
+    "Ask: \"What deserves my energy?\" - and start there."
+   ],
+   "faq": [
+    [
+     "What is a good morning routine for clarity?",
+     "A few quiet minutes with three questions - what you need, what can wait, what deserves your energy - before the day pulls you in."
+    ],
+    [
+     "How do I decide what to focus on each day?",
+     "Separate what is important from what is merely urgent, and give your best energy to the first."
+    ]
+   ],
+   "related": [
+    "protect-the-first-hour",
+    "start-the-day-answering-to-yourself"
+   ]
+  },
+  "stop-watering-what-was-never-going-to-grow": {
+   "cat": "relationships",
+   "title": "Stop Watering What Was Never Going to Grow | Shashi Pallava",
+   "desc": "Sometimes effort is not the problem - the soil is. Shashi Pallava, relationship coach, on knowing when to stop pouring in.",
+   "steps": [
+    "Name one place where you give a lot and nothing changes.",
+    "Ask honestly: has anything grown here in the last year?",
+    "Move some of that care to people and places that give back."
+   ],
+   "faq": [
+    [
+     "How do I know when to stop trying in a relationship?",
+     "When you have given steadily for a long time and nothing changes on the other side, more effort is rarely the answer."
+    ],
+    [
+     "Is letting go the same as giving up?",
+     "No. Letting go is choosing to put your energy where it can grow."
+    ]
+   ],
+   "related": [
+    "some-people-are-lessons",
+    "you-are-not-a-backup-plan"
+   ]
+  },
+  "you-are-allowed-to-want-more": {
+   "cat": "mindset",
+   "title": "You Are Allowed to Want More | Shashi Pallava",
+   "desc": "Gratitude and ambition are not opposites. Shashi Pallava, life and mindset coach, on wanting more without guilt.",
+   "steps": [
+    "Write three things you are grateful for today.",
+    "Below them, write one thing you want that you have not said out loud.",
+    "Share it with one person who supports you."
+   ],
+   "faq": [
+    [
+     "Is it wrong to want more when I am grateful?",
+     "No. Gratitude and ambition can sit together; wanting more is not a complaint about what you have."
+    ],
+    [
+     "Why do I feel guilty about my ambitions?",
+     "Many of us were taught that wanting more is selfish. Naming that belief is the first step to putting it down."
+    ]
+   ],
+   "related": [
+    "stop-shrinking-to-fit-rooms-you-have-outgrown",
+    "you-are-allowed-to-change-the-rules"
+   ]
+  },
+  "the-goal-is-not-to-never-be-triggered": {
+   "cat": "healing",
+   "title": "The Goal Is Not to Never Be Triggered | Shashi Pallava",
+   "desc": "Healing is not never being triggered - it is coming back sooner. Shashi Pallava on noticing your progress on hard days.",
+   "steps": [
+    "When you are triggered, name it: \"This is an old hurt.\"",
+    "Notice how long it takes you to come back, compared with before.",
+    "Write down one thing that helps you return to calm."
+   ],
+   "faq": [
+    [
+     "Does being triggered mean I have not healed?",
+     "No. Healing shows in how quickly you come back, not in never being affected again."
+    ],
+    [
+     "How do I measure progress in emotional healing?",
+     "Look at recovery time. Weeks becoming days, and days becoming hours, is real progress."
+    ]
+   ],
+   "related": [
+    "healing-is-not-becoming-someone-new",
+    "you-dont-need-to-reopen-the-wound"
+   ]
+  },
+  "confidence-is-not-feeling-ready": {
+   "cat": "mindset",
+   "title": "Confidence Is Not Feeling Ready | Shashi Pallava",
+   "desc": "Waiting to feel ready keeps good plans in drafts. Shashi Pallava, mindset coach, on confidence as moving while afraid.",
+   "steps": [
+    "Name one thing you are waiting to feel ready for.",
+    "Break it into the smallest first step you can take this week.",
+    "Take it while still nervous - and notice that you managed."
+   ],
+   "faq": [
+    [
+     "How can I build confidence?",
+     "Confidence grows from evidence. Take small steps while still nervous; each one proves you can handle more."
+    ],
+    [
+     "What if I never feel ready?",
+     "Most people never do. Readiness tends to come after you begin, not before."
+    ]
+   ],
+   "related": [
+    "change-feels-like-loss-before-it-feels-like-freedom",
+    "like-a-butterfly-leave-the-cocoon-behind"
+   ]
+  },
+  "you-are-not-indecisive": {
+   "cat": "mindset",
+   "title": "You Are Not Indecisive | Shashi Pallava",
+   "desc": "Most stuck decisions are not unclear - they are expensive. Shashi Pallava, mindset coach, on naming the cost and choosing.",
+   "steps": [
+    "Write down the decision you keep postponing.",
+    "Under each option, name honestly what it will cost you.",
+    "Ask: \"What do I already know?\" and write the answer first."
+   ],
+   "faq": [
+    [
+     "Why can't I make decisions?",
+     "Often you already know the answer, but every option costs something. Naming the cost makes the choice clearer."
+    ],
+    [
+     "How do I make a hard decision?",
+     "List the cost of each option, notice which loss you can live with, and decide without waiting for it to feel painless."
+    ]
+   ],
+   "related": [
+    "why-me-keeps-you-stuck",
+    "you-are-allowed-to-change-the-rules"
+   ]
+  },
+  "compare-yourself-with-yesterdays-you": {
+   "cat": "mindset",
+   "title": "Compare Yourself With Yesterday's You | Shashi Pallava",
+   "desc": "Comparison with others only shows what you lack. Shashi Pallava on measuring progress against who you were yesterday.",
+   "steps": [
+    "When you catch yourself comparing, pause and name the comparison.",
+    "Replace it with: \"What is one step I took since yesterday?\"",
+    "Write down three things you have learned in the past year."
+   ],
+   "faq": [
+    [
+     "How do I stop comparing myself to others?",
+     "Notice the moment it starts and shift the measure to your own past self. Your growth is the only fair comparison."
+    ],
+    [
+     "Why does comparison hurt so much?",
+     "You compare your whole life, including the hard parts, with someone else's best moments. It is never a fair match."
+    ]
+   ],
+   "related": [
+    "stop-shrinking-to-fit-rooms-you-have-outgrown",
+    "small-and-consistent-beats-big-and-occasional"
+   ]
+  },
+  "certainty-is-not-available-capability-is": {
+   "cat": "mindset",
+   "title": "Certainty Is Not Available. Capability Is. | Shashi Pallava",
+   "desc": "Waiting for a guarantee keeps you stuck. Shashi Pallava, mindset coach, on building trust in yourself to handle any outcome.",
+   "steps": [
+    "Write down the decision you are waiting to feel sure about.",
+    "List two times you handled something you were not sure about.",
+    "Take one small step today without waiting for certainty."
+   ],
+   "faq": [
+    [
+     "How do I deal with uncertainty?",
+     "Shift the goal from being certain about the outcome to trusting your ability to handle it, whatever it turns out to be."
+    ],
+    [
+     "Why do I keep waiting to feel sure?",
+     "Certainty feels safe, but it rarely comes first. Confidence usually follows action, not the other way round."
+    ]
+   ],
+   "related": [
+    "change-feels-like-loss-before-it-feels-like-freedom",
+    "you-are-allowed-to-change-the-rules"
+   ]
   }
  }
 }
