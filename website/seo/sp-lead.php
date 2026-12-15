@@ -151,7 +151,7 @@ add_action( 'wp_footer', function () {
 		shown = true;
 		try { sessionStorage.setItem('sp-lead-seen', '1'); } catch (e) {}
 		var light = false;
-		try { light = localStorage.getItem('sp-theme') === 'light'; } catch (e) {}
+		light = document.documentElement.classList.contains('spl');
 		wrap.classList.toggle('lt', light);
 		last = document.activeElement;
 		wrap.hidden = false;

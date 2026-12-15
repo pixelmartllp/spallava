@@ -111,9 +111,7 @@
   function themeBtn() {
     var lt = document.documentElement.classList.contains('lt');
     return h('button', { class: 'iconbtn', type: 'button', 'aria-label': lt ? 'Dark mode' : 'Light mode', onclick: function () {
-      var now = !document.documentElement.classList.contains('lt');
-      document.documentElement.classList.toggle('lt', now);
-      try { localStorage.setItem('sp-theme', now ? 'light' : 'dark'); } catch (e) {}
+      SPTheme.toggle();
       render();
     } }, [ic(lt ? 'moon' : 'sun')]);
   }

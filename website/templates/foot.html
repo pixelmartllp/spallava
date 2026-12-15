@@ -5,14 +5,11 @@
 </footer>
 <script>
 (function(){
-  /* same storage key as the homepage toggle, so the choice follows the reader */
+  /* SPTheme is printed in the head of every page by the SP SEO snippet */
   var b = document.querySelector('.spb-tg');
   if (!b) { return; }
   b.addEventListener('click', function(){
-    var on = document.documentElement.classList.toggle('spl');
-    var v = 'dark';
-    if (on) { v = 'light'; }
-    try { window.localStorage.setItem('sp-theme', v); } catch (e) {}
+    if (window.SPTheme) { window.SPTheme.toggle(); }
   });
 })();
 </script>
