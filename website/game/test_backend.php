@@ -57,7 +57,7 @@ if ( ! function_exists( 'wp_remote_post' ) ) {
 			return array( 'body' => json_encode( array( 'code' => 'pm_wa_tpl', 'message' => 'Choose a template Meta has approved.' ) ) );
 		}
 		if ( false !== strpos( $u, '/status' ) ) {
-			return array( 'body' => json_encode( array( 'ok' => true, 'phone' => '+91 90000 00000', 'left' => 250, 'templates' => array( array( 'name' => 'webinar_24h', 'language' => 'en', 'status' => 'APPROVED', 'sendable' => true ) ) ) ) );
+			return array( 'body' => json_encode( array( 'ok' => true, 'phone' => '+91 90000 00000', 'left' => 250, 'triggers' => array( 'webinar_24h' => '', 'webinar_1h' => 'switched off in piXelmart' ) ) ) );
 		}
 		return array( 'body' => json_encode( array( 'ok' => true, 'rows' => array_map( function ( $r ) { return false !== strpos( $r['to'], '0000000' ) ? array( 'ok' => false, 'error' => 'Not on WhatsApp' ) : array( 'ok' => true ); }, $b['rows'] ) ) ) );
 	}
@@ -217,7 +217,7 @@ ok( 'no key: emails go, nothing is asked of piXelmart', 1 === count( $GLOBALS['m
 ok( 'a wrong-looking key is refused', call( '/admin/whatsapp', array( 'key' => 'abc' ) ) instanceof WP_Error && array() === $GLOBALS['wa'] );
 $key = 'pmwa_' . str_repeat( 'k', 40 );
 $r = call( '/admin/whatsapp', array( 'key' => $key ) );
-ok( 'the key is checked, kept, and the missing templates named', is_array( $r ) && sp_g_whatsapp_on() && 5 === count( $r['missing'] ) && ! isset( $r['key'] ) );
+ok( 'the key is checked, kept, the triggers announced and the missing ones named', 6 === count( $GLOBALS['wa'][0][1]['triggers'] ) && is_array( $r ) && sp_g_whatsapp_on() && 5 === count( $r['missing'] ) && ! isset( $r['key'] ) );
 
 $GLOBALS['wa'] = array(); $GLOBALS['mails'] = array();
 $all = array();
@@ -228,7 +228,7 @@ $GLOBALS['opts']['sp_g_webinar_regs'] = $all;
 sp_g_webinar_tick();
 $s = $sends();
 ok( '1 hour before: 24 people in batches of 10, 10, 4; the unpaid one is not asked', 3 === count( $s ) && array( 10, 10, 4 ) === array_map( function ( $c ) { return count( $c[1]['rows'] ); }, $s ) );
-ok( '... right template, opt-in, key in the header, four blanks, a ref', 'webinar_1h' === $s[0][1]['template'] && true === $s[0][1]['optin'] && $key === $s[0][2]['X-PM-Key'] && 4 === count( $s[0][1]['rows'][0]['values'] ) && 'webinar-W-1-1h' === $s[0][1]['rows'][0]['ref'] );
+ok( '... right template, opt-in, key in the header, four blanks, a ref', 'webinar_1h' === $s[0][1]['trigger'] && true === $s[0][1]['optin'] && $key === $s[0][2]['X-PM-Key'] && 4 === count( $s[0][1]['rows'][0]['values'] ) && 'webinar-W-1-1h' === $s[0][1]['rows'][0]['ref'] );
 $regs = $GLOBALS['opts']['sp_g_webinar_regs'];
 ok( '... each registration marked: WhatsApp and email', true === $regs[0]['sent']['1h']['wa'] && true === $regs[0]['sent']['1h']['email'] && ! empty( $regs[0]['sent']['confirmed'] ) );
 ok( '... a refused number still got the email, and Admin is told why', false === $regs[23]['sent']['1h']['wa'] && true === $regs[23]['sent']['1h']['email'] && empty( $regs[24]['sent']['1h'] ) && 24 === count( $GLOBALS['mails'] ) && false !== strpos( $GLOBALS['opts']['sp_g_whatsapp_err']['msg'], 'Not on WhatsApp' ) );
@@ -241,7 +241,7 @@ $GLOBALS['opts']['sp_g_webinar_regs'] = array( $reg( 'W-A', '+91 9812345678', 'p
 $GLOBALS['wa'] = array(); $GLOBALS['mails'] = array();
 sp_g_webinar_tick();
 $s = $sends();
-ok( 'community: one invitation for a number, confirmed people only, no email', 1 === count( $s ) && 'webinar_community' === $s[0][1]['template'] && 1 === count( $s[0][1]['rows'] ) && 2 === count( $s[0][1]['rows'][0]['values'] ) && array() === $GLOBALS['mails'] );
+ok( 'community: one invitation for a number, confirmed people only, no email', 1 === count( $s ) && 'webinar_community' === $s[0][1]['trigger'] && 1 === count( $s[0][1]['rows'] ) && 2 === count( $s[0][1]['rows'][0]['values'] ) && array() === $GLOBALS['mails'] );
 sp_g_webinar_tick();
 ok( '... and never again', 1 === count( $sends() ) );
 
@@ -257,7 +257,7 @@ unset( $GLOBALS['wa_refuse'] );
 $blank = array();
 foreach ( array( 'unpaid' => 5, 'confirmed' => 4, '24h' => 4, '1h' => 4, '10m' => 3, 'community' => 2 ) as $k => $n ) {
 	$v = sp_g_webinar_wa_row( $k, $row, array( 'title' => 'T', 'date' => '', 'time' => '' ) )['values'];
-	if ( $n !== count( $v ) || in_array( '', $v, true ) ) { $blank[] = $k; }
+	if ( $n !== count( $v ) || $n !== count( sp_g_whatsapp_triggers()[ 'webinar_' . $k ] ) || in_array( '', $v, true ) ) { $blank[] = $k; }
 }
 ok( 'no template gets an empty blank, even with no date on the page', array() === $blank );
 $GLOBALS['opts']['sp_g_webinar_regs'] = array( $row );

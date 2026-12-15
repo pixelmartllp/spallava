@@ -1028,14 +1028,17 @@ approval, start as Free and can upgrade.
 Replaces every "once a WhatsApp Business API is connected" above. Owner's
 word: the 2-hour reminder is now **1 hour** (kind `1h`), and a community
 invitation goes out too.
-- `sp_g_whatsapp( $template, $rows )` posts to piXelmart (`SP_G_WA_API`,
-  header `X-PM-Key`), which sends an approved template from Shashi's own
-  connected number. Ten people a call; a call with no answer is tried once
+- `sp_g_whatsapp( $trigger, $rows )` posts to piXelmart (`SP_G_WA_API`,
+  header `X-PM-Key`), which sends the template chosen for that trigger from
+  Shashi's own connected number. piXelmart's administrator makes the key and
+  chooses or switches off each trigger: wp-admin -> Settings -> WhatsApp
+  leads -> 8. Client websites. Ten people a call; a call with no answer is tried once
   more - the `ref` (`webinar-<reg id>-<kind>`) goes only once.
-- Templates, English: `webinar_unpaid`, `webinar_confirmed`, `webinar_24h`,
+- Triggers, each with a template of the same name: `webinar_unpaid`, `webinar_confirmed`, `webinar_24h`,
   `webinar_1h`, `webinar_10m`, `webinar_community`. Words:
   `tools/wa_templates_webinar.php` in the piXelmart repo; the order of the
-  blanks is `sp_g_webinar_wa_row()` - change both together.
+  blanks is `sp_g_whatsapp_triggers()` / `sp_g_webinar_wa_row()` - change all
+  three together.
 - Key: Admin -> Webinar, checked with piXelmart before it is saved (option
   `sp_g_whatsapp_api`, never shown again). Last refusal: `sp_g_whatsapp_err`,
   shown in the same box. No key = emails only, as before.

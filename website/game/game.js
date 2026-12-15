@@ -811,12 +811,12 @@
       api('admin/whatsapp', { key: key }).then(function (r) {
         btn.disabled = false; inp.value = '';
         msg.textContent = !r.on ? 'Disconnected. Only emails go out now.'
-          : 'Connected ✓ ' + (r.phone || '') + ' · ' + r.left + ' messages left today. ' + (r.missing.length ? 'Not approved by Meta yet: ' + r.missing.join(', ') + ' - those messages go by email only.' : 'All six messages are approved.');
+          : 'Connected ✓ ' + (r.phone || '') + ' · ' + r.left + ' messages left today. ' + (r.missing.length ? 'Going by email only: ' + r.missing.join(', ') + '.' : 'All six messages are ready.');
       }).catch(function (e) { btn.disabled = false; msg.textContent = e.message; });
     };
     var btn = function (text, key) { var b = h('button', { class: 'spg-btn', type: 'button', style: 'min-height:38px;padding:0 14px', text: text, onclick: function () { run(b, key()); } }); return b; };
     return h('div', { style: 'margin-top:14px' }, [
-      h('p', { class: 'w', style: 'margin:0 0 6px', text: wa.tail ? 'WhatsApp is connected through piXelmart: ' + (wa.phone || '') + ' (key ending ' + wa.tail + ').' : 'WhatsApp: make a key in piXelmart › My Dashboard › WhatsApp, and paste it here.' }),
+      h('p', { class: 'w', style: 'margin:0 0 6px', text: wa.tail ? 'WhatsApp is connected through piXelmart: ' + (wa.phone || '') + ' (key ending ' + wa.tail + ').' : 'WhatsApp: paste the API key from piXelmart here. Their team makes it in wp-admin › Settings › WhatsApp leads › Client websites.' }),
       wa.err ? h('p', { class: 'w', style: 'margin:0 0 6px', text: 'Last WhatsApp problem: ' + wa.err.msg }) : null,
       h('div', { class: 'spg-memf' }, [inp, btn('Save', function () { return inp.value.trim() || 'empty'; }), wa.tail ? btn('Check', function () { return 'check'; }) : null, wa.tail ? btn('Disconnect', function () { return ''; }) : null]),
       msg]);

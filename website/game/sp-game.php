@@ -1504,21 +1504,21 @@ See you inside: " . home_url( '/member-space/' ) );
 		} elseif ( ! preg_match( '/^pmwa_[A-Za-z0-9]{40}$/', $key ) ) {
 			return sp_g_err( 'sp_wa_key', 'That is not a piXelmart WhatsApp key - it starts with pmwa_.' );
 		}
-		$b = sp_g_whatsapp_call( 'status', array(), $key );
+		$b = sp_g_whatsapp_call( 'status', array( 'triggers' => sp_g_whatsapp_triggers() ), $key );
 		if ( is_wp_error( $b ) ) {
 			return sp_g_err( 'sp_wa', $b->get_error_message() );
 		}
 		if ( $key ) {
 			update_option( 'sp_g_whatsapp_api', array( 'provider' => 'pixelmart', 'key' => $key, 'tail' => substr( $key, -4 ), 'phone' => (string) $b['phone'], 'at' => time() ), false );
 		}
-		$ready = array();
-		foreach ( (array) $b['templates'] as $t ) {
-			if ( 'en' === $t['language'] && 'APPROVED' === $t['status'] && ! empty( $t['sendable'] ) ) {
-				$ready[] = $t['name'];
+		$missing = array();
+		foreach ( array_keys( sp_g_whatsapp_triggers() ) as $name ) {
+			$why = isset( $b['triggers'][ $name ] ) ? (string) $b['triggers'][ $name ] : 'not known to piXelmart';
+			if ( '' !== $why ) {
+				$missing[] = $name . ' (' . $why . ')';
 			}
 		}
-		$need = array( 'webinar_unpaid', 'webinar_confirmed', 'webinar_24h', 'webinar_1h', 'webinar_10m', 'webinar_community' );
-		return array( 'ok' => true, 'on' => true, 'phone' => (string) $b['phone'], 'left' => (int) $b['left'], 'missing' => array_values( array_diff( $need, $ready ) ) );
+		return array( 'ok' => true, 'on' => true, 'phone' => (string) $b['phone'], 'left' => (int) $b['left'], 'missing' => $missing );
 	} ) );
 
 	/* create the Zoom meeting for the webinar now, or bring it in line with the page */
@@ -1827,8 +1827,10 @@ function sp_g_webinar_key( $w = null ) {
 
 /* ---- WhatsApp, through piXelmart (15 Dec 2026) ----
    piXelmart sends an approved template from Shashi's own connected number.
-   The key is made in piXelmart > My Dashboard > WhatsApp and pasted in
-   Admin > Webinar; it is kept in the option sp_g_whatsapp_api, never here. */
+   The key is made by piXelmart's administrator (wp-admin > Settings >
+   WhatsApp leads > 8. Client websites), who also chooses the template of each
+   trigger there. It is pasted in Admin > Webinar and kept in the option
+   sp_g_whatsapp_api, never here. */
 const SP_G_WA_API = 'https://pixelmart.in/wp-json/pixelmart/v1/whatsapp/';
 const SP_G_WA_COMMUNITY = 'https://chat.whatsapp.com/C2tCs8KDwiYCEmvj9CLXNy';
 
@@ -1855,18 +1857,18 @@ function sp_g_whatsapp_call( $path, $body, $key = '' ) {
 }
 
 /**
- * One template to many people. $rows: id => array( to, values, ref ).
+ * One trigger to many people - piXelmart knows which template it sends. $rows: id => array( to, values, ref ).
  * Returns id => true/false. Ten at a time; a call that got no answer is tried
  * once more - piXelmart sends the same ref only once, so nobody gets it twice.
  */
-function sp_g_whatsapp( $template, $rows ) {
+function sp_g_whatsapp( $trigger, $rows ) {
 	$out = array_fill_keys( array_keys( $rows ), false );
 	if ( ! $rows || ! sp_g_whatsapp_on() ) {
 		return $out;
 	}
 	$err = '';
 	foreach ( array_chunk( $rows, 10, true ) as $part ) {
-		$body = array( 'template' => $template, 'language' => 'en', 'optin' => true, 'rows' => array_values( $part ) );
+		$body = array( 'trigger' => $trigger, 'optin' => true, 'rows' => array_values( $part ) );
 		$b    = sp_g_whatsapp_call( 'send', $body );
 		if ( is_wp_error( $b ) && 'sp_wa_refused' !== $b->get_error_code() ) {
 			$b = sp_g_whatsapp_call( 'send', $body );
@@ -1883,14 +1885,26 @@ function sp_g_whatsapp( $template, $rows ) {
 		}
 	}
 	if ( '' !== $err ) {
-		update_option( 'sp_g_whatsapp_err', array( 'at' => time(), 'msg' => $template . ': ' . $err ), false );
+		update_option( 'sp_g_whatsapp_err', array( 'at' => time(), 'msg' => $trigger . ': ' . $err ), false );
 	} else {
 		delete_option( 'sp_g_whatsapp_err' );
 	}
 	return $out;
 }
 
-/** the blanks of each template, in order - tools/wa_templates_webinar.php in the piXelmart repo has the words */
+/** what the values of each trigger are, in order: shown to piXelmart's administrator */
+function sp_g_whatsapp_triggers() {
+	return array(
+		'webinar_unpaid'    => array( 'First name', 'Webinar', 'Date and time', 'Fee', 'Registration number' ),
+		'webinar_confirmed' => array( 'First name', 'Webinar', 'Date and time', 'Joining link' ),
+		'webinar_24h'       => array( 'First name', 'Webinar', 'Date and time', 'Joining link' ),
+		'webinar_1h'        => array( 'First name', 'Webinar', 'Time', 'Joining link' ),
+		'webinar_10m'       => array( 'First name', 'Webinar', 'Joining link' ),
+		'webinar_community' => array( 'First name', 'Community link' ),
+	);
+}
+
+/** the values of each trigger, in that order - tools/wa_templates_webinar.php in the piXelmart repo has the words */
 function sp_g_webinar_wa_row( $kind, $r, $w ) {
 	$when = trim( $w['date'] . ( $w['time'] ? ', ' . $w['time'] : '' ) );
 	$when = $when ? $when : 'the date on our website';
