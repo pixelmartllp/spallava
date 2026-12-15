@@ -811,7 +811,7 @@
       api('admin/whatsapp', { key: key }).then(function (r) {
         btn.disabled = false; inp.value = '';
         msg.textContent = !r.on ? 'Disconnected. Only emails go out now.'
-          : 'Connected ✓ ' + (r.phone || '') + ' · ' + r.left + ' messages left today. ' + (r.missing.length ? 'Going by email only: ' + r.missing.join(', ') + '.' : 'All six messages are ready.');
+          : 'Connected ✓ ' + (r.phone || '') + ' · ' + r.left + ' messages left today. ' + (r.missing.length ? 'Going by email only: ' + r.missing.join(', ') + '.' : 'All messages are ready.');
       }).catch(function (e) { btn.disabled = false; msg.textContent = e.message; });
     };
     var btn = function (text, key) { var b = h('button', { class: 'spg-btn', type: 'button', style: 'min-height:38px;padding:0 14px', text: text, onclick: function () { run(b, key()); } }); return b; };

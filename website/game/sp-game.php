@@ -193,6 +193,7 @@ function sp_g_new_account( $uid ) {
 	sp_g_mail( $u->user_email, 'Your membership request is with Shashi',
 		'Hi ' . get_user_meta( $uid, 'first_name', true ) . ",\n\nThank you for joining. Shashi welcomes every new member personally, so she looks at each request herself. You will get an email as soon as your Free membership is active.\n\n"
 		. "If you would like to say hello in the meantime, message her on WhatsApp: https://wa.me/919876732099" );
+	sp_g_whatsapp( 'account_created', array( $uid => array( 'to' => sp_g_meta( $uid, 'sp_phone', '' ), 'values' => array( get_user_meta( $uid, 'first_name', true ) ), 'ref' => 'account-' . $uid ) ) );
 }
 
 /** missions are for paid members; staff can always see them */
@@ -299,6 +300,121 @@ function sp_g_otp_key( $email ) {
 	return 'sp_otp_' . md5( strtolower( trim( $email ) ) );
 }
 
+/* ---- the same code on WhatsApp, for members who already have an account ----
+   A new member still starts with her email: we need it for her approval. */
+
+/** on once piXelmart holds a Meta-approved template for login_otp; the answer is kept for an hour */
+function sp_g_otp_wa_ready() {
+	if ( ! sp_g_otp_ready() || ! sp_g_whatsapp_on() ) {
+		return false;
+	}
+	$s = get_option( 'sp_g_wa_otp', array() );
+	return ! empty( $s['ok'] );
+}
+
+/** ask piXelmart once an hour (from the five-minute run) whether login_otp can be sent */
+function sp_g_otp_wa_check() {
+	$s = get_option( 'sp_g_wa_otp', array() );
+	if ( ! sp_g_whatsapp_on() || ( ! empty( $s['at'] ) && time() - $s['at'] < HOUR_IN_SECONDS ) ) {
+		return;
+	}
+	$b = sp_g_whatsapp_call( 'status', array( 'triggers' => sp_g_whatsapp_triggers() ), '', 12 );
+	if ( ! is_wp_error( $b ) ) {
+		sp_g_otp_wa_note( $b );
+	}
+}
+function sp_g_otp_wa_note( $b ) {
+	update_option( 'sp_g_wa_otp', array( 'ok' => isset( $b['triggers']['login_otp'] ) && '' === (string) $b['triggers']['login_otp'], 'at' => time() ), true );
+}
+
+/** the one member who owns this number, or null: approved first, never staff, never a guess between two */
+function sp_g_user_by_phone( $phone ) {
+	$ok = $all = array();
+	foreach ( get_users( array( 'meta_key' => 'sp_phone', 'meta_value' => $phone, 'number' => 10 ) ) as $u ) {
+		if ( user_can( $u, 'edit_posts' ) ) {
+			continue;
+		}
+		$all[] = $u;
+		if ( 'approved' === sp_g_status( $u->ID ) ) {
+			$ok[] = $u;
+		}
+	}
+	return 1 === count( $ok ) ? $ok[0] : ( ! $ok && 1 === count( $all ) ? $all[0] : null );
+}
+
+/**
+ * Send a sign-in code to a WhatsApp number. The answer is the same whether or not
+ * the number is a member's, so nobody can use the form to find out who is one.
+ * If WhatsApp does not take it, the same code goes to her email.
+ */
+function sp_g_otp_send_phone( $phone ) {
+	$key = sp_g_otp_key( 'tel:' . $phone );
+	if ( get_transient( $key . '_cd' ) ) {
+		return sp_g_err( 'sp_wait', 'A code was just sent. Please wait a minute before asking for another.', 429 );
+	}
+	// per visitor, and per number from everywhere: each message costs money and buzzes somebody's phone
+	$n = (int) get_transient( $key . '_n' );
+	if ( $n >= 5 || ! sp_g_throttle( 'otp', 8, HOUR_IN_SECONDS ) ) {
+		return sp_g_err( 'sp_slow', 'Too many codes requested. Please try again in an hour.', 429 );
+	}
+	set_transient( $key . '_n', $n + 1, HOUR_IN_SECONDS );
+	set_transient( $key . '_cd', 1, 50 );
+	$user = sp_g_user_by_phone( $phone );
+	if ( $user ) {
+		$conf = sp_g_conf();
+		$code = (string) random_int( 100000, 999999 );
+		set_transient( $key, array( 'h' => hash_hmac( 'sha256', $code, wp_salt( 'auth' ) ), 'n' => 0, 'uid' => $user->ID ), $conf['otp_ttl'] );
+		// codes may use 100 of the day's 250 messages; the rest stay free for webinar reminders
+		$day  = 'sp_g_otp_wa_' . wp_date( 'Ymd' );
+		$used = (int) get_transient( $day );
+		$sent = false;
+		if ( $used < 100 ) {
+			set_transient( $day, $used + 1, DAY_IN_SECONDS );
+			$b    = sp_g_whatsapp_call( 'send', array( 'trigger' => 'login_otp', 'optin' => true, 'rows' => array( array( 'to' => $phone, 'values' => array( $code ), 'ref' => 'otp-' . wp_generate_password( 16, false ) ) ) ), '', 12 );
+			$sent = ! is_wp_error( $b ) && ! empty( $b['rows'][0]['ok'] );
+			if ( ! $sent ) {
+				$why = is_wp_error( $b ) ? $b->get_error_message() : ( ! empty( $b['rows'][0]['error'] ) ? (string) $b['rows'][0]['error'] : 'not sent' );
+				update_option( 'sp_g_whatsapp_err', array( 'at' => time(), 'msg' => 'login_otp: ' . $why ), false );
+			}
+		}
+		if ( ! $sent ) {
+			sp_g_otp_mail( $user->user_email, $code );
+		}
+	}
+	return array( 'ok' => true, 'sent' => true );
+}
+
+function sp_g_otp_mail( $email, $code ) {
+	return sp_g_mail( $email, 'Your Shashi Pallava sign-in code: ' . $code,
+		"Your sign-in code is: " . $code . "\n\nIt works for 10 minutes. If you did not ask for it, you can ignore this email.\n\nShashi Pallava\n" . home_url( '/' ) );
+}
+
+/** check a code sent to a number: one answer for every failure, for the same reason */
+function sp_g_otp_verify_phone( $phone, $code ) {
+	$key  = sp_g_otp_key( 'tel:' . $phone );
+	$conf = sp_g_conf();
+	$rec  = get_transient( $key );
+	$no   = sp_g_err( 'sp_otp_bad', 'That code is not right, or it has expired. Try again, ask for a new one, or use your email.', 403 );
+	if ( ! is_array( $rec ) || empty( $rec['uid'] ) ) {
+		return $no;
+	}
+	if ( ! hash_equals( $rec['h'], hash_hmac( 'sha256', $code, wp_salt( 'auth' ) ) ) ) {
+		$rec['n']++;
+		if ( $rec['n'] >= $conf['otp_tries'] ) {
+			delete_transient( $key );
+		} else {
+			set_transient( $key, $rec, $conf['otp_ttl'] );
+		}
+		return $no;
+	}
+	delete_transient( $key );
+	$user = get_userdata( $rec['uid'] );
+	if ( ! $user || user_can( $user, 'edit_posts' ) ) {
+		return $no;
+	}
+	return sp_g_sign_in( $user->ID );
+}
+
 /** log a member in and return the fresh state */
 function sp_g_sign_in( $uid ) {
 	wp_set_current_user( $uid );
@@ -323,6 +439,7 @@ function sp_g_me() {
 		'is_admin'  => sp_g_is_admin(),
 		'conf'      => array_intersect_key( sp_g_conf(), array_flip( array( 'per_level', 'daily_cap', 'unlock', 'guest_levels', 'min_redeem', 'items', 'prices', 'signup_bonus', 'mind_points', 'mind_unlock', 'mind_levels' ) ) ),
 		'otp'       => sp_g_otp_ready(),
+		'otp_wa'    => sp_g_otp_wa_ready(),
 		'progress'  => sp_g_progress( $uid ),
 		'progress_mind' => sp_g_progress( $uid, 'mind' ),
 	);
@@ -578,6 +695,13 @@ add_action( 'rest_api_init', function () {
 		if ( ! sp_g_otp_ready() ) {
 			return sp_g_err( 'sp_otp_off', 'Code sign-in is not switched on yet. Please log in with your password.', 503 );
 		}
+		if ( $req->get_param( 'phone' ) ) {
+			if ( ! sp_g_otp_wa_ready() ) {
+				return sp_g_err( 'sp_otp_wa_off', 'WhatsApp codes are not available just now. Please use your email.', 503 );
+			}
+			$phone = sp_g_phone( $req->get_param( 'cc' ), $req->get_param( 'phone' ) );
+			return is_wp_error( $phone ) ? $phone : sp_g_otp_send_phone( $phone );
+		}
 		$email = sanitize_email( (string) $req->get_param( 'email' ) );
 		if ( ! is_email( $email ) ) {
 			return sp_g_err( 'sp_email', 'Please enter a valid email address.' );
@@ -597,8 +721,7 @@ add_action( 'rest_api_init', function () {
 		$code = (string) wp_rand( 100000, 999999 );
 		set_transient( $key, array( 'h' => hash_hmac( 'sha256', $code, wp_salt( 'auth' ) ), 'n' => 0 ), $conf['otp_ttl'] );
 		set_transient( $key . '_cd', 1, 50 );
-		$sent = sp_g_mail( $email, 'Your Shashi Pallava sign-in code: ' . $code,
-			"Your sign-in code is: " . $code . "\n\nIt works for 10 minutes. If you did not ask for it, you can ignore this email.\n\nShashi Pallava\n" . home_url( '/' ) );
+		$sent = sp_g_otp_mail( $email, $code );
 		if ( ! $sent ) {
 			delete_transient( $key );
 			delete_transient( $key . '_cd' );
@@ -610,6 +733,10 @@ add_action( 'rest_api_init', function () {
 	register_rest_route( $ns, '/otp/verify', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
 		$email = sanitize_email( (string) $req->get_param( 'email' ) );
 		$code  = preg_replace( '/\D/', '', (string) $req->get_param( 'code' ) );
+		if ( $req->get_param( 'phone' ) ) {
+			$phone = sp_g_phone( $req->get_param( 'cc' ), $req->get_param( 'phone' ) );
+			return is_wp_error( $phone ) ? $phone : sp_g_otp_verify_phone( $phone, $code );
+		}
 		$key   = sp_g_otp_key( $email );
 		$conf  = sp_g_conf();
 		$rec   = get_transient( $key );
@@ -1497,6 +1624,7 @@ See you inside: " . home_url( '/member-space/' ) );
 		if ( '' === $key ) {
 			delete_option( 'sp_g_whatsapp_api' );
 			delete_option( 'sp_g_whatsapp_err' );
+			delete_option( 'sp_g_wa_otp' );
 			return array( 'ok' => true, 'on' => false );
 		}
 		if ( 'check' === $key ) {
@@ -1511,6 +1639,7 @@ See you inside: " . home_url( '/member-space/' ) );
 		if ( $key ) {
 			update_option( 'sp_g_whatsapp_api', array( 'provider' => 'pixelmart', 'key' => $key, 'tail' => substr( $key, -4 ), 'phone' => (string) $b['phone'], 'at' => time() ), false );
 		}
+		sp_g_otp_wa_note( $b );
 		$missing = array();
 		foreach ( array_keys( sp_g_whatsapp_triggers() ) as $name ) {
 			$why = isset( $b['triggers'][ $name ] ) ? (string) $b['triggers'][ $name ] : 'not known to piXelmart';
@@ -1800,7 +1929,8 @@ function sp_g_webinar() {
 
 /* ---- webinar messages: registration, payment, 24 hours, 1 hour and 10 minutes before ----
    By email, and on WhatsApp once the piXelmart key is in (sp_g_whatsapp():
-   templates webinar_unpaid, _confirmed, _24h, _1h, _10m and _community). */
+   triggers webinar_unpaid, _confirmed, _24h, _1h, _10m and _community).
+   A new account gets account_created, from sp_g_new_account(). */
 
 /** when the webinar starts (Unix time), read as India time, or 0 if unknown */
 function sp_g_webinar_start( $w = null ) {
@@ -1840,10 +1970,10 @@ function sp_g_whatsapp_on() {
 }
 
 /** one call to piXelmart: the answer as an array, or a WP_Error that says why */
-function sp_g_whatsapp_call( $path, $body, $key = '' ) {
+function sp_g_whatsapp_call( $path, $body, $key = '', $timeout = 40 ) {
 	$api = get_option( 'sp_g_whatsapp_api', array() );
 	$key = $key ? $key : ( isset( $api['key'] ) ? (string) $api['key'] : '' );
-	$res = wp_remote_post( SP_G_WA_API . $path, array( 'timeout' => 40, 'redirection' => 0,
+	$res = wp_remote_post( SP_G_WA_API . $path, array( 'timeout' => $timeout, 'redirection' => 0,
 		'headers' => array( 'X-PM-Key' => $key, 'Content-Type' => 'application/json' ), 'body' => wp_json_encode( $body ) ) );
 	if ( is_wp_error( $res ) ) {
 		return $res;
@@ -1895,6 +2025,8 @@ function sp_g_whatsapp( $trigger, $rows ) {
 /** what the values of each trigger are, in order: shown to piXelmart's administrator */
 function sp_g_whatsapp_triggers() {
 	return array(
+		'login_otp'         => array( 'Code' ),
+		'account_created'   => array( 'First name' ),
 		'webinar_unpaid'    => array( 'First name', 'Webinar', 'Date and time', 'Fee', 'Registration number' ),
 		'webinar_confirmed' => array( 'First name', 'Webinar', 'Date and time', 'Joining link' ),
 		'webinar_24h'       => array( 'First name', 'Webinar', 'Date and time', 'Joining link' ),
@@ -2075,6 +2207,7 @@ add_filter( 'cron_schedules', function ( $s ) {
 	return $s;
 } );
 add_action( 'sp_g_webinar_tick', 'sp_g_webinar_tick' );
+add_action( 'sp_g_webinar_tick', 'sp_g_otp_wa_check' );
 add_action( 'init', function () {
 	$next = wp_get_scheduled_event( 'sp_g_webinar_tick' );
 	if ( $next && 'sp_five' !== $next->schedule ) {

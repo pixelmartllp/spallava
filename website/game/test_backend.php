@@ -41,7 +41,16 @@ if ( ! function_exists( 'is_email' ) ) { function is_email( $e ) { return (bool)
 if ( ! function_exists( 'esc_url_raw' ) ) { function esc_url_raw( $u ) { return (string) $u; } }
 if ( ! function_exists( 'home_url' ) ) { function home_url( $p = '' ) { return 'https://shashipallava.com' . $p; } }
 if ( ! function_exists( 'wp_mail' ) ) { function wp_mail( $to, $s, $b, $h = array() ) { $GLOBALS['mails'][] = array( $to, $s, $b ); return true; } }
-if ( ! function_exists( 'user_can' ) ) { function user_can() { return false; } }
+if ( ! function_exists( 'user_can' ) ) { function user_can( $u ) { return is_object( $u ) && in_array( $u->ID, isset( $GLOBALS['staff'] ) ? $GLOBALS['staff'] : array(), true ); }
+	function get_users( $a ) { return array_map( 'get_userdata', isset( $GLOBALS['users'][ $a['meta_value'] ] ) ? $GLOBALS['users'][ $a['meta_value'] ] : array() ); }
+	function get_user_by() { return false; }
+	function delete_transient( $k ) { unset( $GLOBALS['tr'][ $k ] ); }
+	function wp_salt() { return 's'; }
+	function wp_rand( $a, $b ) { return mt_rand( $a, $b ); }
+	function wp_set_current_user( $u ) { $GLOBALS['uid'] = $u; }
+	function wp_set_auth_cookie() {}
+	function is_ssl() { return true; }
+ }
 if ( ! function_exists( 'get_userdata' ) ) { function get_userdata( $id ) { return (object) array( 'ID' => $id, 'display_name' => 'Asha Rani', 'user_email' => 'asha@example.com' ); } }
 if ( ! function_exists( 'wp_json_encode' ) ) { function wp_json_encode( $v ) { return json_encode( $v ); } }
 if ( ! function_exists( 'wp_remote_post' ) ) {
@@ -217,7 +226,7 @@ ok( 'no key: emails go, nothing is asked of piXelmart', 1 === count( $GLOBALS['m
 ok( 'a wrong-looking key is refused', call( '/admin/whatsapp', array( 'key' => 'abc' ) ) instanceof WP_Error && array() === $GLOBALS['wa'] );
 $key = 'pmwa_' . str_repeat( 'k', 40 );
 $r = call( '/admin/whatsapp', array( 'key' => $key ) );
-ok( 'the key is checked, kept, the triggers announced and the missing ones named', 6 === count( $GLOBALS['wa'][0][1]['triggers'] ) && is_array( $r ) && sp_g_whatsapp_on() && 5 === count( $r['missing'] ) && ! isset( $r['key'] ) );
+ok( 'the key is checked, kept, the triggers announced and the missing ones named', 8 === count( $GLOBALS['wa'][0][1]['triggers'] ) && is_array( $r ) && sp_g_whatsapp_on() && 7 === count( $r['missing'] ) && ! isset( $r['key'] ) );
 
 $GLOBALS['wa'] = array(); $GLOBALS['mails'] = array();
 $all = array();
@@ -265,6 +274,13 @@ $late = $reg( 'W-F', '+91 9812345672', 'unpaid', array() );
 array_unshift( $GLOBALS['opts']['sp_g_webinar_regs'], $late );
 sp_g_webinar_mark( array( 'W-E' => array( 'sent' => array( 'x' => 1 ), 'tok' => 't' ) ) );
 ok( 'somebody who registered while messages were going out is kept', 2 === count( $GLOBALS['opts']['sp_g_webinar_regs'] ) && 'W-F' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['id'] );
+$m = isset( $GLOBALS['meta'][77] ) ? $GLOBALS['meta'][77] : null;
+$GLOBALS['meta'][77] = array( 'sp_phone' => '+91 9812345688', 'first_name' => 'Asha' );
+$GLOBALS['wa'] = array(); $GLOBALS['mails'] = array();
+sp_g_new_account( 77 );
+$s = $sends();
+ok( 'a new account: both emails, and one WhatsApp message', 2 === count( $GLOBALS['mails'] ) && 1 === count( $s ) && 'account_created' === $s[0][1]['trigger'] && array( 'Asha' ) === $s[0][1]['rows'][0]['values'] && '+91 9812345688' === $s[0][1]['rows'][0]['to'] );
+unset( $GLOBALS['meta'][77] ); if ( $m ) { $GLOBALS['meta'][77] = $m; }
 $r = call( '/admin/whatsapp', array( 'key' => '' ) );
 ok( 'disconnect removes the key', false === $r['on'] && ! sp_g_whatsapp_on() );
 list( $GLOBALS['opts'], $GLOBALS['page'] ) = $keep;
@@ -341,5 +357,52 @@ ok( 'invite: the same event every time (same UID)', preg_match( '/UID:(\S+)/', $
 $gc = sp_g_gcal_url( $cr, $cw );
 ok( 'Google Calendar link has the right times', false !== strpos( $gc, 'calendar.google.com' ) && false !== strpos( $gc, 'dates=20261212T133000Z%2F20261212T150000Z' ) );
 ok( 'no date, no invite', '' === sp_g_webinar_ics( $cr, array_merge( $cw, array( 'date' => '' ) ) ) );
+
+/* sign-in codes on WhatsApp */
+$GLOBALS['opts']['sp_g_smtp'] = array( 'host' => 'h', 'ok' => 1 );
+$GLOBALS['opts']['sp_g_whatsapp_api'] = array( 'key' => $key );
+unset( $GLOBALS['opts']['sp_g_wa_otp'], $GLOBALS['wa_refuse'], $GLOBALS['wa_down'] );
+$GLOBALS['tr'] = array(); $GLOBALS['uid'] = 0; $GLOBALS['users'] = array(); $GLOBALS['staff'] = array();
+$mob = array( 'cc' => '91', 'phone' => '98123 45600' );
+$lastcode = function () use ( $sends ) { $s = $sends(); return $s ? end( $s )[1]['rows'][0]['values'][0] : ''; };
+$again = function () { $GLOBALS['tr'] = array(); $GLOBALS['wa'] = array(); $GLOBALS['mails'] = array(); $GLOBALS['uid'] = 0; };
+$GLOBALS['wa'] = array();
+$r = call( '/otp/send', $mob );
+ok( 'WhatsApp code: off until the template is approved', $r instanceof WP_Error && 'sp_otp_wa_off' === $r->get_error_code() && array() === $GLOBALS['wa'] );
+sp_g_otp_wa_note( array( 'triggers' => array( 'login_otp' => 'template not approved by Meta yet' ) ) );
+ok( '... still off while Meta has not approved it', ! sp_g_otp_wa_ready() );
+sp_g_otp_wa_note( array( 'triggers' => array( 'login_otp' => '' ) ) );
+ok( '... on by itself after that', sp_g_otp_wa_ready() );
+$again();
+$unknown = call( '/otp/send', $mob );
+ok( 'a number nobody has: same answer, nothing sent', array( 'ok' => true, 'sent' => true ) === $unknown && array() === $GLOBALS['wa'] && array() === $GLOBALS['mails'] );
+$GLOBALS['users'] = array( '+91 9812345600' => array( 501 ) );
+$GLOBALS['meta'][501] = array( 'sp_status' => 'approved', 'sp_points' => 0 );
+$again();
+$r = call( '/otp/send', $mob ); $c1 = $lastcode();
+ok( 'a member: same answer, one WhatsApp with the code, no email', $unknown === $r && 1 === count( $sends() ) && 'login_otp' === $sends()[0][1]['trigger'] && 1 === preg_match( '/^\d{6}$/', $c1 ) && array() === $GLOBALS['mails'] );
+ok( '... not twice in a minute', call( '/otp/send', $mob ) instanceof WP_Error && 1 === count( $sends() ) );
+$bad = call( '/otp/verify', $mob + array( 'code' => '000000' ) );
+ok( '... a wrong code does not sign in', $bad instanceof WP_Error && 0 === $GLOBALS['uid'] );
+$r = call( '/otp/verify', $mob + array( 'code' => $c1 ) );
+ok( '... the right one does, as her', is_array( $r ) && 501 === $GLOBALS['uid'] );
+$GLOBALS['uid'] = 0;
+ok( '... and only once', call( '/otp/verify', $mob + array( 'code' => $c1 ) ) instanceof WP_Error && 0 === $GLOBALS['uid'] );
+$again(); call( '/otp/send', $mob ); $c1 = $lastcode();
+for ( $i = 0; $i < 5; $i++ ) { call( '/otp/verify', $mob + array( 'code' => '000000' ) ); }
+ok( 'five wrong tries end the code', call( '/otp/verify', $mob + array( 'code' => $c1 ) ) instanceof WP_Error && 0 === $GLOBALS['uid'] );
+$x = call( '/otp/verify', array( 'cc' => '91', 'phone' => '9812345699', 'code' => '123456' ) );
+ok( 'an unknown number and a wrong code get the same words', $x->get_error_message() === $bad->get_error_message() );
+$again(); $GLOBALS['wa_refuse'] = 1; $r = call( '/otp/send', $mob ); unset( $GLOBALS['wa_refuse'] );
+ok( 'WhatsApp refuses: the same code goes by email', $unknown === $r && 1 === count( $GLOBALS['mails'] ) && false !== strpos( $GLOBALS['mails'][0][2], $lastcode() ) );
+$again(); $GLOBALS['tr'][ 'sp_g_otp_wa_' . wp_date( 'Ymd' ) ] = 100; call( '/otp/send', $mob );
+ok( '100 codes a day on WhatsApp, then email', array() === $GLOBALS['wa'] && 1 === count( $GLOBALS['mails'] ) );
+$again(); $GLOBALS['staff'] = array( 501 ); call( '/otp/send', $mob );
+ok( 'a staff account never gets one', array() === $GLOBALS['wa'] && array() === $GLOBALS['mails'] );
+$GLOBALS['staff'] = array(); $GLOBALS['users']['+91 9812345600'] = array( 501, 502 ); $GLOBALS['meta'][502] = array( 'sp_status' => 'approved' );
+$again(); call( '/otp/send', $mob );
+ok( 'two members with one number: no guessing, they use email', array() === $GLOBALS['wa'] && array() === $GLOBALS['mails'] );
+$again(); $r = call( '/otp/send', array( 'email' => 'asha@example.com' ) );
+ok( 'the email code works as before', is_array( $r ) && 1 === count( $GLOBALS['mails'] ) && array() === $GLOBALS['wa'] );
 $GLOBALS['page'] = $keep_page;
 echo empty( $GLOBALS['fail'] ) ? "ALL PASS\n" : "SOME FAILED\n";

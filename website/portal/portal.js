@@ -18,7 +18,7 @@
   var COMMUNITY = 'https://chat.whatsapp.com/C2tCs8KDwiYCEmvj9CLXNy';
   var WA = 'https://wa.me/919876732099';
   var app = document.getElementById('app');
-  var S = { me: null, nonce: '', missions: null, otp: { email: '' } };
+  var S = { me: null, nonce: '', missions: null, otp: { email: '', via: '' } };
 
   /* ---------- tiny helpers ---------- */
   function h(tag, attrs, kids) {
@@ -296,7 +296,7 @@
       var me = S.me;
       shell('settings', 'Account Settings', [h('div', { class: 'grid g2' }, [
         card('Your details', 'To change your name, email or number, send a request - we update it for you.', [h('div', { class: 'list' }, [
-          ['Name', me.name], ['Email', me.email], ['WhatsApp', me.phone || '-'], ['Occupation', me.occupation || '-'], ['Member since', me.joined ? day(me.joined) : '-'], ['Sign-in', me.otp ? 'One-time code by email' : 'Password']].map(function (r) {
+          ['Name', me.name], ['Email', me.email], ['WhatsApp', me.phone || '-'], ['Occupation', me.occupation || '-'], ['Member since', me.joined ? day(me.joined) : '-'], ['Sign-in', me.otp ? (me.otp_wa ? 'One-time code by WhatsApp or email' : 'One-time code by email') : 'Password']].map(function (r) {
             return h('div', { class: 'li' }, [h('span', { class: 'w', text: r[0] }), h('b', { text: r[1] })]); })),
           h('div', { class: 'row' }, [h('a', { class: 'btn ghost', href: MAIN + '/policy/#your-rights', target: '_blank', rel: 'noopener', text: 'Correct or delete my data' })])]),
         card('Preferences', null, [h('div', { class: 'list' }, [
@@ -423,7 +423,9 @@
     return f;
   }
 
-  /* ---------- sign-in: one-time code by email ---------- */
+  /* ---------- sign-in: one-time code by email, or on WhatsApp for members once it is on (me.otp_wa) ---------- */
+  function otpTo() { var o = S.otp; return o.via === 'wa' ? { cc: o.cc, phone: o.phone } : { email: o.email }; }
+  function ccList() { return [['91', '+91 IN'], ['1', '+1 US/CA'], ['44', '+44 UK'], ['61', '+61 AU'], ['971', '+971 AE'], ['65', '+65 SG']].map(function (c) { return h('option', { value: c[0], text: c[1] }); }); }
   function gate(step, err) {
     var box = h('div', { class: 'card' }, [h('img', { class: 'logo', src: LOGO, alt: 'Shashi Pallava' }), h('h2', { text: 'Member Portal' }), h('p', { class: 'tag', text: 'REVIVE. RISE. RELIVE.' })]);
     var f = h('form', { class: 'form' }), msg = h('p', { class: 'msg', role: 'status', text: err || '' });
@@ -432,13 +434,13 @@
       box.appendChild(h('div', { class: 'row', style: 'justify-content:center' }, [h('a', { class: 'btn', href: MAIN + '/#account', text: 'Log in on shashipallava.com' })]));
     } else if (step === 'code') {
       var code = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6', placeholder: '6-digit code' });
-      box.appendChild(h('p', { class: 'lede', html: 'We sent a code to <b></b>. It works for 10 minutes.' }));
-      box.lastChild.querySelector('b').textContent = S.otp.email;
+      box.appendChild(h('p', { class: 'lede', html: S.otp.via === 'wa' ? 'If <b></b> is a member\u2019s number, a code is on its way on WhatsApp. If WhatsApp cannot deliver it, it comes to your email. It works for 10 minutes.' : 'We sent a code to <b></b>. It works for 10 minutes.' }));
+      box.lastChild.querySelector('b').textContent = S.otp.via === 'wa' ? '+' + S.otp.cc + ' ' + S.otp.phone : S.otp.email;
       [h('label', null, ['Code', code]), h('button', { class: 'btn', type: 'submit', text: 'Verify and continue' }), msg,
-        h('button', { class: 'btn ghost', type: 'button', text: 'Use a different email', onclick: function () { gate('email'); } })].forEach(function (k) { f.appendChild(k); });
+        h('button', { class: 'btn ghost', type: 'button', text: S.otp.via === 'wa' ? 'Change number, or use email' : 'Use a different email', onclick: function () { gate('email'); } })].forEach(function (k) { f.appendChild(k); });
       f.addEventListener('submit', function (e) {
         e.preventDefault(); msg.textContent = 'Checking…';
-        api('otp/verify', { email: S.otp.email, code: code.value.trim() }).then(function (r) {
+        api('otp/verify', Object.assign(otpTo(), { code: code.value.trim() })).then(function (r) {
           if (r.need_profile) return gate('profile');
           return getNonce().then(load).then(render);
         }).catch(function (x) { msg.textContent = x.message; });
@@ -450,7 +452,7 @@
       var ln = h('input', { type: 'text', autocomplete: 'family-name' });
       var occ = h('input', { type: 'text', autocomplete: 'organization-title', placeholder: 'For example teacher, homemaker, business' });
       var con = h('textarea', { placeholder: 'Confidential – Only Shashi can read this. Your response helps us make this webinar/community more meaningful and supportive for you.' });
-      var cc = h('select', null, [['91', '+91 IN'], ['1', '+1 US/CA'], ['44', '+44 UK'], ['61', '+61 AU'], ['971', '+971 AE'], ['65', '+65 SG']].map(function (c) { return h('option', { value: c[0], text: c[1] }); }));
+      var cc = h('select', null, ccList());
       var num = h('input', { type: 'tel', inputmode: 'tel', autocomplete: 'tel-national', placeholder: '98765 43210' });
       var ok = h('input', { type: 'checkbox' });
       box.appendChild(h('p', { class: 'lede', text: 'Email verified. One last step to create your account.' }));
@@ -472,14 +474,35 @@
           .then(function () { return getNonce().then(load).then(render); }).catch(function (x) { msg.textContent = x.message; });
       });
       box.appendChild(f);
+    } else if (S.me.otp_wa && S.otp.via !== 'email') {
+      S.otp.via = 'wa';
+      var wcc = h('select', { 'aria-label': 'Country code' }, ccList()); wcc.value = S.otp.cc || '91';
+      var wnum = h('input', { type: 'tel', inputmode: 'tel', autocomplete: 'tel-national', placeholder: '98765 43210', value: S.otp.phone || null });
+      var whp = h('input', { class: 'hp', type: 'text', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });
+      var wok = h('input', { type: 'checkbox' });
+      box.appendChild(h('p', { class: 'lede', text: 'Already a member? Enter your WhatsApp number and we will send you a one-time code there.' }));
+      [h('label', null, ['WhatsApp number', h('span', { class: 'ph' }, [wcc, wnum])]), whp,
+        h('label', { class: 'ok' }, [wok, h('span', { html: 'I am 18 or older and agree that Shashi Pallava may send me a sign-in code on WhatsApp and run my member account, as set out in the <a href="' + MAIN + '/policy/" target="_blank" rel="noopener">privacy notice</a>.' })]),
+        h('button', { class: 'btn', type: 'submit', text: 'Send code on WhatsApp' }), msg,
+        h('button', { class: 'btn ghost', type: 'button', text: 'New member? Use email', onclick: function () { S.otp.via = 'email'; gate('email'); } })].forEach(function (k) { f.appendChild(k); });
+      f.addEventListener('submit', function (e) {
+        e.preventDefault();
+        if (wnum.value.replace(/\D/g, '').length < 6) { msg.textContent = 'Please enter your WhatsApp number.'; return; }
+        if (!wok.checked) { msg.textContent = 'Please tick the box to agree before we send you a code.'; return; }
+        S.otp.cc = wcc.value; S.otp.phone = wnum.value.trim(); msg.textContent = 'Sending\u2026';
+        api('otp/send', Object.assign(otpTo(), { website: whp.value })).then(function () { gate('code'); }).catch(function (x) { msg.textContent = x.message; });
+      });
+      box.appendChild(f);
     } else {
+      S.otp.via = 'email';
       var email = h('input', { type: 'email', autocomplete: 'email', inputmode: 'email', placeholder: 'you@example.com', value: S.otp.email || null });
       var hp = h('input', { class: 'hp', type: 'text', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });
       box.appendChild(h('p', { class: 'lede', text: 'Your courses, live classes, mentorship and rewards in one place. Enter your email and we will send you a one-time code. New here? The same code starts your membership request - Shashi approves every new member personally.' }));
       var agree = h('input', { type: 'checkbox' });
       [h('label', null, ['Email', email]), hp,
         h('label', { class: 'ok' }, [agree, h('span', { html: 'I am 18 or older and agree that Shashi Pallava may use my email to send me a sign-in code and run my member account, as set out in the <a href="' + MAIN + '/policy/" target="_blank" rel="noopener">privacy notice</a>.' })]),
-        h('button', { class: 'btn', type: 'submit', text: 'Send my code' }), msg].forEach(function (k) { f.appendChild(k); });
+        h('button', { class: 'btn', type: 'submit', text: 'Send my code' }), msg,
+        S.me.otp_wa ? h('button', { class: 'btn ghost', type: 'button', text: 'Get code on WhatsApp', onclick: function () { S.otp.via = 'wa'; gate('email'); } }) : null].filter(Boolean).forEach(function (k) { f.appendChild(k); });
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         if (!agree.checked) { msg.textContent = 'Please tick the box to agree before we email you a code.'; return; }
