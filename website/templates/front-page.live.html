@@ -39,7 +39,7 @@
   if (top) { top.appendChild(link(PORTAL, loggedIn ? 'My Account' : 'Login', 'acct')); }
   swap(document.querySelector('aside.menu nav'), true);
   var tabs = document.querySelector('nav.tabs');
-  var work = tabs ? tabs.querySelector('a[href="#work"]') : null;
+  var work = tabs ? tabs.querySelector('a[href="/programme/"]') : null;
   if (work) {
     var t = link(PORTAL, '');
     var ns = 'http://www.w3.org/2000/svg';

@@ -1,0 +1,83 @@
+<!-- wp:html -->
+<style>
+/* /programme/ - the two ways to begin, and the ₹999 payment card (moved off the
+   homepage, owner, 15 Dec 2026). Colours come from the page template's tokens. */
+.spb-body .prg p,.spb-body .prg ul,.spb-body .prg li,.spb-body .prg h2,.spb-body .prg h3{margin:0!important;padding:0!important}
+.spb-body .prg ul{list-style:none}
+.spb-body .prg a{text-decoration:none}
+.prg-lede{color:var(--muted)!important}
+.prg-doors{display:grid;gap:18px;margin-top:30px}
+.prg-door{position:relative;display:flex;flex-direction:column;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:26px 22px}
+.prg-door.paid{border-color:var(--gold-line);box-shadow:0 24px 60px -40px var(--gold)}
+.prg-tag{position:absolute;top:-12px;right:18px;background:var(--grad);color:var(--on-gold);font-size:.62rem;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:6px 12px;border-radius:8px}
+.spb-body .prg .k{font-size:.66rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold)}
+.spb-body .prg-door h2{font-size:1.5rem!important;margin:8px 0 0!important}
+.spb-body .prg-door .s{font-size:.95rem;margin:8px 0 0!important}
+.spb-body .prg .amt{font-size:2rem;font-weight:900;letter-spacing:-.03em;color:var(--fg);margin:16px 0 0!important;line-height:1.1}
+.prg .amt small{font-size:.8rem;font-weight:600;letter-spacing:0;color:var(--muted)}
+.spb-body .prg-door ul{display:grid;gap:11px;margin:18px 0 24px!important}
+.spb-body .prg-door li{position:relative;padding-left:30px!important;color:var(--dim);font-size:.95rem;line-height:1.45}
+.prg-door li::before{content:"";position:absolute;left:0;top:1px;width:20px;height:20px;border-radius:50%;background:linear-gradient(135deg,#FFD666,#E3A21A)}
+.prg-door li::after{content:"";position:absolute;left:6px;top:7px;width:8px;height:4px;border-left:2px solid #2A1B05;border-bottom:2px solid #2A1B05;transform:rotate(-45deg)}
+.prg-door .spb-btn{margin-top:auto}
+.prg-pay{max-width:440px;margin:54px auto 0;padding:28px 22px;text-align:center;background:var(--card);border:1px solid var(--gold-line);border-radius:20px;scroll-margin-top:96px}
+.spb-body .prg-pay h2{font-size:1.5rem!important}
+.spb-body .prg-pay .for{font-size:.72rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--muted);margin:6px 0 0!important}
+.prg-qr{background:#FFFFFF;border-radius:16px;padding:12px;margin:20px auto 0;max-width:260px}
+.prg-qr img{display:block;width:100%;height:auto;border-radius:8px}
+.prg-vpa{display:flex;align-items:center;justify-content:center;gap:12px;margin-top:18px;padding:12px 14px;border:1px solid var(--line);border-radius:12px;font-weight:700;color:var(--fg)}
+.prg-vpa button{border:0;background:none;color:var(--gold);cursor:pointer;font-size:.7rem;font-weight:800;letter-spacing:.08em;text-transform:uppercase;padding:4px}
+.prg-st{display:flex;gap:12px;align-items:flex-start;text-align:left;margin-top:14px;color:var(--dim);font-size:.93rem;line-height:1.5}
+.prg-st b{width:24px;height:24px;flex:none;display:grid;place-items:center;border-radius:50%;background:linear-gradient(135deg,#FFD666,#E3A21A);color:#2A1B05;font-size:.74rem}
+.prg-cta{display:grid;gap:10px;margin-top:24px}
+.spb-body .prg .nt{font-size:.8rem;color:var(--muted);margin:16px 0 0!important}
+@media (min-width:760px){.prg-doors{grid-template-columns:1fr 1fr;gap:22px}.prg-door{padding:32px 28px}}
+</style>
+<div class="prg">
+<p class="prg-lede">Two ways to begin. Start with a live webinar, or go all in with six months of guided work. Both are fully online.</p>
+<div class="prg-doors">
+<div class="prg-door">
+<p class="k">Start Here</p>
+<h2>Live Webinar</h2>
+<p class="s">A live session — the easiest way to see if this way of working is for you.</p>
+<p class="amt">₹499 <small>· live session</small></p>
+<ul><li>A real session, not a sales pitch</li><li>Practical tools you can use the same week</li><li>Your questions answered live</li><li>No obligation to continue</li></ul>
+<a class="spb-btn gh" href="/webinar/">Join the Webinar</a>
+</div>
+<div class="prg-door paid">
+<span class="prg-tag">Most chosen</span>
+<p class="k">Go All In</p>
+<h2 class="notranslate">Revive, Rise &amp; Relive</h2>
+<p class="s">A 6-month transformation program for your mindset, confidence, emotional well-being and relationships.</p>
+<p class="amt">₹999 <small>· 6 months</small></p>
+<ul><li>A private WhatsApp community</li><li>Interactive live webinars</li><li>Practical challenges and missions on Mentie Go</li><li>One personal 1:1 session with Shashi</li><li>100% online — for women aged 18 to 55</li></ul>
+<a class="spb-btn" href="#join">Join The Program</a>
+</div>
+</div>
+<div class="prg-pay" id="join">
+<h2>Let’s Get You Started!</h2>
+<p class="amt">₹999</p>
+<p class="for">6-Month Community Membership</p>
+<div class="prg-qr"><img src="https://shashipallava.com/wp-content/uploads/2026/10/upi-qr-999.png" alt="UPI QR code to pay 999 rupees to Shashi Pallava" width="1000" height="1000"></div>
+<div class="prg-vpa"><span class="notranslate" id="prg-id">shashipallav@ybl</span><button type="button" id="prg-copy">Copy</button></div>
+<div class="prg-st"><b>1</b><span>Scan the code with any UPI app, or tap the button below on your phone.</span></div>
+<div class="prg-st"><b>2</b><span>The amount and note are already filled in. Just confirm with your PIN.</span></div>
+<div class="prg-st"><b>3</b><span>Send the screenshot on WhatsApp so Shashi can add you.</span></div>
+<div class="prg-cta">
+<a class="spb-btn" href="upi://pay?pa=shashipallav@ybl&amp;pn=Shashi%20Pallava&amp;am=999&amp;cu=INR&amp;tn=Revive%20Rise%20and%20Relive">Pay ₹999 in your UPI app</a>
+<a class="spb-btn gh" href="https://wa.me/919876732099?text=Hi%20Shashi%2C%20I%20have%20paid%20999%20for%20Revive%2C%20Rise%20and%20Relive.%20Sending%20the%20screenshot%20now.">I have paid, send screenshot</a>
+</div>
+<p class="nt">Card and netbanking coming soon.</p>
+</div>
+</div>
+<script>
+(function(){
+  var b = document.getElementById('prg-copy');
+  if (!b) { return; }
+  b.addEventListener('click', function(){
+    var done = function(){ b.textContent = 'Copied'; setTimeout(function(){ b.textContent = 'Copy'; }, 1800); };
+    if (navigator.clipboard) { navigator.clipboard.writeText(document.getElementById('prg-id').textContent).then(done, function(){}); }
+  });
+})();
+</script>
+<!-- /wp:html -->

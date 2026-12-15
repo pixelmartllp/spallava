@@ -63,8 +63,8 @@ JS;
 /* Dark ink on the light theme (owner, 15 Dec 2026: text, headings and buttons were
    too pale). One place for every WordPress surface - homepage, blog, membership,
    assistant, Play & Grow and the popup; it outranks their own light tokens.
-   webinar.css and portal.css carry the same values. The dark theme and the dark
-   homepage hero are not touched. */
+   webinar.css and portal.css carry the same values. The dark theme is not
+   touched. */
 add_action( 'wp_head', function () {
 	if ( is_admin() ) {
 		return;
@@ -75,6 +75,8 @@ html.spl.lt .sms{--line:#D6C29C;--fg:#0F0A05;--dim:#1F170D;--muted:#3A2F20;--gol
 html.spl.lt .spa{--a-line:#D6C29C;--a-fg:#0F0A05;--a-dim:#1F170D;--a-muted:#3A2F20;--a-gold:#5E3D00;--a-gold-hi:#8A6212;--a-on-gold:#FFEBC2;--a-grad:linear-gradient(135deg,#4A3413,#281A07);--a-soft:rgba(94,61,0,.09);--a-gline:rgba(94,61,0,.5)}
 html.spl.lt .spg.light{--g-line:#D6C29C;--g-fg:#0F0A05;--g-dim:#1F170D;--g-muted:#3A2F20;--g-gold:#5E3D00;--g-gold-hi:#8A6212;--g-on:#FFEBC2;--g-grad:linear-gradient(135deg,#4A3413,#281A07);--g-soft:rgba(94,61,0,.09);--g-gl:rgba(94,61,0,.5)}
 html.spl.lt body{font-weight:500}
+html.spl.lt .sp.light .card .ic,html.spl.lt .sp.light .step .ic{background:linear-gradient(135deg,#FFD666,#E3A21A);border-color:#C08A12;box-shadow:0 12px 24px -12px rgba(176,120,10,.75)}
+html.spl.lt .sp.light .card .ic svg,html.spl.lt .sp.light .step .ic svg{stroke:#241703;stroke-width:2}
 html.spl.lt .sp.light section .btn-ghost,html.spl.lt .spb-btn.gh,html.spl.lt .spm-pts .wp-block-button__link{border-color:#5E3D00!important}
 html.spl.lt .spa-fab{box-shadow:0 0 0 1.5px #E5C57A,0 12px 30px -14px rgba(0,0,0,.6)}
 html.spl.lt .sp .spg-pill,html.spl.lt .spg-pill{color:#5E3D00;border-color:rgba(94,61,0,.5)}
@@ -131,7 +133,7 @@ add_action( 'wp_head', function () {
 		'@type'       => 'ProfessionalService',
 		'@id'         => home_url( '/#coaching' ),
 		'name'        => $f['name'] . ' - Life, Relationship & Mindset Coaching',
-		'description' => 'Online life, relationship and mindset coaching for women aged 18 to 55, by ' . $f['name'] . ', based in ' . $f['city'] . ', ' . $f['region'] . '. Free live webinar and the 6-month Revive, Rise and Relive program.',
+		'description' => 'Online life, relationship and mindset coaching for women aged 18 to 55, by ' . $f['name'] . ', based in ' . $f['city'] . ', ' . $f['region'] . '. Live webinar (Rs 499) and the 6-month Revive, Rise and Relive program.',
 		'url'         => $f['url'],
 		'image'       => $f['image'],
 		'logo'        => $f['logo'],
@@ -160,14 +162,15 @@ add_action( 'parse_request', function () {
 		'> ' . $f['name'] . ' is a life, relationship and mindset coach, mindset mentor and entrepreneur based in ' . $f['city'] . ', ' . $f['region'] . ', India. She coaches women aged 18 to 55 online, in English, Hindi and Hinglish, on mindset, confidence, emotional well-being and relationships, through coaching conversations and practical mindset tools. Certified Life Coach.',
 		'',
 		'## Key pages',
-		'- [Home](' . $f['url'] . '): programs, free webinar registration, FAQ',
+		'- [Home](' . $f['url'] . '): about the coaching, live webinar registration, FAQ',
+		'- [Programme](' . home_url( '/programme/' ) . '): the live webinar (Rs 499) and the 6-month Revive, Rise & Relive program (Rs 999), and how to pay',
 		'- [About Shashi Pallava](' . $f['about'] . '): who she is, where she is based, how she works',
 		'- [Membership](' . home_url( '/membership/' ) . '): four memberships - Unlocking Power (Starter), The Rise Circle (Gold), The Elite Inner Circle (Diamond) and Personal Breakthrough with Shashi (one-to-one mentorship)',
 		'- [Blog](' . home_url( '/blog/' ) . '): short reads on boundaries, relationships, healing and mindset',
 		'- [Policy](' . home_url( '/policy/' ) . '): privacy and points rules',
 		'',
 		'## Programs',
-		'- Live Webinar: free, online, open to everyone.',
+		'- Live Webinar: Rs 499, online, open to everyone.',
 		'- Revive, Rise & Relive: Rs 999, a 6-month online program - private WhatsApp community, live webinars, challenges on Mentie Go, and one personal 1:1 session. For women aged 18 to 55.',
 		'- Coaching is not therapy and does not replace medical or mental health care.',
 		'',
