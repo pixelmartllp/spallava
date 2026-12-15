@@ -4,11 +4,10 @@
   --bar:rgba(10,10,11,.9);--in:#0E0E10;--on-gold:#0A0A0B;--glow:rgba(251,189,35,.65)}
 /* light: the site's champagne-parchment palette (theme/sp-theme.js sets html.lt) */
 html.lt{--bg:#FDFAF4;--card:#FFFFFF;--card2:#F8F1E4;--line:#E2D2B2;--fg:#0F0A05;--dim:#1F170D;--muted:#3A2F20;
-  --gold:#5E3D00;--grad:linear-gradient(135deg,#4A3413,#281A07);--soft:rgba(94,61,0,.09);--gl:rgba(94,61,0,.5);--bad:#B42318;--ok:#1E8E5A;
-  --bar:rgba(253,250,244,.94);--in:#FFFDF9;--on-gold:#FFEBC2;--glow:rgba(138,98,18,.5)}
+  --gold:#5E3D00;--grad:linear-gradient(135deg,#0A0A0A,#0A0A0A);--soft:rgba(94,61,0,.09);--gl:rgba(94,61,0,.5);--bad:#B42318;--ok:#1E8E5A;
+  --bar:rgba(253,250,244,.94);--in:#FFFDF9;--on-gold:#FBBD23;--glow:rgba(138,98,18,.5)}
 html.lt body{font-weight:500}
-html.lt .eyebrow{background:linear-gradient(135deg,#4A3413,#281A07);border-color:transparent;color:#FFE3A3;box-shadow:0 10px 22px -14px rgba(40,26,7,.8)}
-html.lt .fee{background:rgba(255,255,255,.18)}
+html.lt .eyebrow{background:linear-gradient(135deg,#0A0A0A,#0A0A0A);border-color:transparent;color:#FBBD23;box-shadow:0 10px 22px -14px rgba(40,26,7,.8)}
 html.lt .foot img,html.lt .bar .lg img{content:url(https://shashipallava.com/wp-content/uploads/2026/12/sp-logo-rrr-ink.png)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
@@ -35,6 +34,9 @@ p{margin:0}
 .cta{margin-top:22px}
 .btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 26px;border-radius:14px;border:0;background:var(--grad);color:var(--on-gold);
   font:inherit;font-weight:900;font-size:1rem;text-decoration:none;cursor:pointer;box-shadow:0 14px 40px -16px var(--glow)}
+html body .btn{background:#0A0A0A!important;color:#FBBD23!important;border:1px solid #C9962A!important}
+html body .btn:hover{background:#1C1608!important;color:#FFD666!important;border-color:#FBBD23!important}
+html body .btn .fee{background:rgba(251,189,35,.18)}
 .btn.wide{width:100%}
 .btn[disabled]{opacity:.6;cursor:wait}
 .fee{display:inline-block;padding:3px 9px;border-radius:999px;background:rgba(10,10,11,.14);font-size:.82rem}

@@ -63,35 +63,37 @@ JS;
 /* Dark ink on the light theme (owner, 15 Dec 2026: text, headings and buttons were
    too pale). One place for every WordPress surface - homepage, blog, membership,
    assistant, Play & Grow and the popup; it outranks their own light tokens.
-   webinar.css and portal.css carry the same values. The dark theme is not
-   touched. */
+   webinar.css and portal.css carry the same values. Buttons are black with
+   gold text in both themes (owner, 15 Dec 2026). */
 add_action( 'wp_head', function () {
 	if ( is_admin() ) {
 		return;
 	}
 	echo "<style id=\"sp-ink\">\n" . <<<'CSS'
-html.spl.lt,html.spl.lt .sp.light{--bg:#FDFAF4;--card:#FFFFFF;--card-2:#F8F1E4;--panel-a:#FFFFFF;--panel-b:#FBF3E3;--comm-a:#FFFFFF;--comm-b:#FBF3E3;--menu-bg:#FFFFFF;--sheet-bg:#FFFFFF;--input-bg:#FFFFFF;--bar-bg:rgba(253,250,244,.94);--tabs-bg:rgba(255,255,255,.97);--line:#E2D2B2;--fg:#0F0A05;--dim:#1F170D;--muted:#3A2F20;--gold:#5E3D00;--gold-hi:#8A6212;--on-gold:#FFEBC2;--grad:linear-gradient(135deg,#4A3413,#281A07);--gold-soft:rgba(94,61,0,.09);--gold-line:rgba(94,61,0,.5);--gold-dk:#4A3000;--input-ph:#6F614C}
-html.spl.lt .sms{--bg:#FDFAF4;--card:#FFFFFF;--card2:#F8F1E4;--panel:#FFFFFF;--panel2:#FBF3E3;--line:#E2D2B2;--fg:#0F0A05;--dim:#1F170D;--muted:#3A2F20;--gold:#5E3D00;--gold-hi:#8A6212;--on-gold:#FFEBC2;--grad:linear-gradient(135deg,#4A3413,#281A07);--gold-soft:rgba(94,61,0,.09);--gl2:rgba(94,61,0,.5);--gold-dk:#4A3000;--head:#0F0A05}
-html.spl.lt .spa{--a-bg:#FFFFFF;--a-card:#FBF5EA;--a-line:#E2D2B2;--a-fg:#0F0A05;--a-dim:#1F170D;--a-muted:#3A2F20;--a-gold:#5E3D00;--a-gold-hi:#8A6212;--a-on-gold:#FFEBC2;--a-grad:linear-gradient(135deg,#4A3413,#281A07);--a-soft:rgba(94,61,0,.09);--a-gline:rgba(94,61,0,.5)}
-html.spl.lt .spg.light{--g-bg:#FDFAF4;--g-card:#FFFFFF;--g-card2:#F8F1E4;--g-line:#E2D2B2;--g-fg:#0F0A05;--g-dim:#1F170D;--g-muted:#3A2F20;--g-gold:#5E3D00;--g-gold-hi:#8A6212;--g-on:#FFEBC2;--g-grad:linear-gradient(135deg,#4A3413,#281A07);--g-soft:rgba(94,61,0,.09);--g-gl:rgba(94,61,0,.5)}
+html.spl.lt,html.spl.lt .sp.light{--bg:#FDFAF4;--card:#FFFFFF;--card-2:#F8F1E4;--panel-a:#FFFFFF;--panel-b:#FBF3E3;--comm-a:#FFFFFF;--comm-b:#FBF3E3;--menu-bg:#FFFFFF;--sheet-bg:#FFFFFF;--input-bg:#FFFFFF;--bar-bg:rgba(253,250,244,.94);--tabs-bg:rgba(255,255,255,.97);--line:#E2D2B2;--fg:#0F0A05;--dim:#1F170D;--muted:#3A2F20;--gold:#5E3D00;--gold-hi:#8A6212;--on-gold:#FBBD23;--grad:linear-gradient(135deg,#0A0A0A,#0A0A0A);--gold-soft:rgba(94,61,0,.09);--gold-line:rgba(94,61,0,.5);--gold-dk:#4A3000;--input-ph:#6F614C}
+html.spl.lt .sms{--bg:#FDFAF4;--card:#FFFFFF;--card2:#F8F1E4;--panel:#FFFFFF;--panel2:#FBF3E3;--line:#E2D2B2;--fg:#0F0A05;--dim:#1F170D;--muted:#3A2F20;--gold:#5E3D00;--gold-hi:#8A6212;--on-gold:#FBBD23;--grad:linear-gradient(135deg,#0A0A0A,#0A0A0A);--gold-soft:rgba(94,61,0,.09);--gl2:rgba(94,61,0,.5);--gold-dk:#4A3000;--head:#0F0A05}
+html.spl.lt .spa{--a-bg:#FFFFFF;--a-card:#FBF5EA;--a-line:#E2D2B2;--a-fg:#0F0A05;--a-dim:#1F170D;--a-muted:#3A2F20;--a-gold:#5E3D00;--a-gold-hi:#8A6212;--a-on-gold:#FBBD23;--a-grad:linear-gradient(135deg,#0A0A0A,#0A0A0A);--a-soft:rgba(94,61,0,.09);--a-gline:rgba(94,61,0,.5)}
+html.spl.lt .spg.light{--g-bg:#FDFAF4;--g-card:#FFFFFF;--g-card2:#F8F1E4;--g-line:#E2D2B2;--g-fg:#0F0A05;--g-dim:#1F170D;--g-muted:#3A2F20;--g-gold:#5E3D00;--g-gold-hi:#8A6212;--g-on:#FBBD23;--g-grad:linear-gradient(135deg,#0A0A0A,#0A0A0A);--g-soft:rgba(94,61,0,.09);--g-gl:rgba(94,61,0,.5)}
 html.spl.lt body{font-weight:500;background:radial-gradient(1100px 620px at 0% -8%,rgba(201,162,77,.13),transparent 62%),radial-gradient(900px 560px at 108% 14%,rgba(201,162,77,.09),transparent 60%),#FDFAF4!important;background-attachment:fixed!important}
 html.spl.lt .sp.light,html.spl.lt .sms,html.spl.lt .spg.light{background:radial-gradient(1100px 620px at 0% -8%,rgba(201,162,77,.13),transparent 62%),radial-gradient(900px 560px at 108% 14%,rgba(201,162,77,.09),transparent 60%),#FDFAF4}
 html.spl.lt .spg.light .lgl,html.spl.lt .spb-foot img,html.spl.lt .sp footer .mark{content:url(https://shashipallava.com/wp-content/uploads/2026/12/sp-logo-rrr-ink.png)}
 html body.home .entry-content>.sp{margin-top:0!important}
+html body:not(#z) .sp .btn,html body:not(#z) .sp .dnav a.acct,html body:not(#z) .sp .install,html body:not(#z) .spb-btn,html body:not(#z) .spb-bar nav a.acct,html body:not(#z) .spm-btns .wp-block-button__link,html body:not(#z) .sms .sms-btn,html body:not(#z) .spa .spa-fab,html body:not(#z) .spa .spa-act.main,html body:not(#z) .spa .spa-quick button.main,html body:not(#z) .spa .spa-form button,html body:not(#z) .spg .spg-btn,html body:not(#z) .spx .spx-go,html body:not(#z) .spx .spx-wa{background:#0A0A0A!important;color:#FBBD23!important;border:1px solid #C9962A!important}
+html body:not(#z) .sp .btn:hover,html body:not(#z) .sp .dnav a.acct:hover,html body:not(#z) .sp .install:hover,html body:not(#z) .spb-btn:hover,html body:not(#z) .spb-bar nav a.acct:hover,html body:not(#z) .spm-btns .wp-block-button__link:hover,html body:not(#z) .sms .sms-btn:hover,html body:not(#z) .spa .spa-fab:hover,html body:not(#z) .spa .spa-act.main:hover,html body:not(#z) .spa .spa-quick button.main:hover,html body:not(#z) .spa .spa-form button:hover,html body:not(#z) .spg .spg-btn:hover,html body:not(#z) .spx .spx-go:hover,html body:not(#z) .spx .spx-wa:hover{background:#1C1608!important;color:#FFD666!important;border-color:#FBBD23!important}
+html body .sp .install svg{stroke:currentColor}
 html .sp .eyebrow,html .spb-eyebrow{font-size:.74rem!important;font-weight:800;letter-spacing:.14em;padding:9px 20px}
-html.spl.lt .sp .eyebrow,html.spl.lt .sp .creds li,html.spl.lt .spx-wrap.lt .spx-eye{background:linear-gradient(135deg,#4A3413,#281A07);border-color:transparent;color:#FFE3A3;box-shadow:0 10px 22px -14px rgba(40,26,7,.8)}
-html.spl.lt .spb-eyebrow{background:linear-gradient(135deg,#4A3413,#281A07);border-color:transparent;color:#FFE3A3!important}
+html.spl.lt .sp .eyebrow,html.spl.lt .sp .creds li,html.spl.lt .spx-wrap.lt .spx-eye{background:linear-gradient(135deg,#0A0A0A,#0A0A0A);border-color:transparent;color:#FBBD23;box-shadow:0 10px 22px -14px rgba(40,26,7,.8)}
+html.spl.lt .spb-eyebrow{background:linear-gradient(135deg,#0A0A0A,#0A0A0A);border-color:transparent;color:#FBBD23!important}
 html .sp .appbar img{height:68px}html .sp .appbar.tight img{height:56px}html .spb-bar .lg img{height:64px}
 @media (min-width:900px){html .sp .appbar img{height:80px}html .sp .appbar.tight img{height:64px}html .spb-bar .lg img{height:74px}}
 html.spl.lt .sp.light .card .ic,html.spl.lt .sp.light .step .ic{background:linear-gradient(135deg,#FFD666,#E3A21A);border-color:#C08A12;box-shadow:0 12px 24px -12px rgba(176,120,10,.75)}
 html.spl.lt .sp.light .card .ic svg,html.spl.lt .sp.light .step .ic svg{stroke:#241703;stroke-width:2}
-html.spl.lt .sp.light section .btn-ghost,html.spl.lt .spb-btn.gh,html.spl.lt .spm-pts .wp-block-button__link{border-color:#5E3D00!important}
 html.spl.lt .spa-fab{box-shadow:0 0 0 1.5px #E5C57A,0 12px 30px -14px rgba(0,0,0,.6)}
 html.spl.lt .sp .spg-pill,html.spl.lt .spg-pill{color:#5E3D00;border-color:rgba(94,61,0,.5)}
 html.spl.lt .spx-wrap.lt .spx h2,html.spl.lt .spx-wrap.lt .spx .spx-ok b{color:#0F0A05}
 html.spl.lt .spx-wrap.lt .spx h2 span,html.spl.lt .spx-wrap.lt .spx-ok a,html.spl.lt .spx-wrap.lt .spx .spx-note a{color:#5E3D00}
 html.spl.lt .spx-wrap.lt .spx p:not(.spx-err),html.spl.lt .spx-wrap.lt .spx label>span,html.spl.lt .spx-wrap.lt .spx .spx-ok>span,html.spl.lt .spx-wrap.lt .spx-later,html.spl.lt .spx-wrap.lt .spx-x{color:#3A2F20}
-html.spl.lt .spx-wrap.lt .spx-go{background:linear-gradient(135deg,#4A3413,#281A07);color:#FFEBC2}
+html.spl.lt .spx-wrap.lt .spx-go{background:linear-gradient(135deg,#0A0A0A,#0A0A0A);color:#FBBD23}
 CSS
 		. "\n</style>\n";
 }, 99 );
