@@ -266,7 +266,7 @@
       '**1. Live Webinar - ₹499.** Online and open to everyone. The easiest way to see whether this way of working is right for you.',
       '**2. ' + RRR + ' - ₹999 for 6 months.** Work on your mindset, confidence, emotional well-being and relationships: a private WhatsApp community, interactive live webinars, practical challenges and missions on Mentie Go, and **one personal 1:1 session** with Shashi. 100% online, for women aged 18 to 55.',
       'Want to go deeper? There are four memberships: Unlocking Power (Starter), The Rise Circle (Gold), The Elite Inner Circle (Diamond) and Personal Breakthrough with Shashi (one-to-one mentorship).'], [
-      ['Join the program', '/programme/#join', true], ['Live webinar', base + '#register'], ['Memberships', '/member-space/?tab=membership'], ['How do I pay?', function(){ A.price(); }]]);
+      ['Join the program', '/programme/#join', true], ['Live webinar', '/webinar/'], ['Memberships', '/member-space/?tab=membership'], ['How do I pay?', function(){ A.price(); }]]);
   };
   A.price = function(){
     bot(['**' + RRR + ': ₹999** for the full 6 months. The live webinar is **₹499**.',
@@ -279,7 +279,7 @@
   A.webinar = function(){
     var lines = ['**Live webinar (₹499)** - for women who know they are capable of more, but feel stuck, overwhelmed or confused somewhere.',
       'You learn simple, practical ways to shift your mindset, build confidence, handle emotions and build healthier relationships - and you can ask Shashi your questions directly. You leave with a new direction, not just motivation.'];
-    var acts = [['Register', base + '#register', true]];
+    var acts = [['Register', '/webinar/', true]];
     fetch('/wp-json/wp/v2/pages?slug=webinar-details').then(function(r){ return r.json(); }).then(function(list){
       if (list) {
         if (list.length) {
@@ -354,7 +354,7 @@
     bot(['Thank you for sharing that. What you are going through matters.',
       'Shashi coaches women on exactly these things - mindset, confidence, emotions and relationships. The gentlest first step is the **live webinar**; if you want to talk about your situation personally, **book a 1:1 session**.'], [
       ['Book a 1:1 session', function(){ talk('book'); }, true],
-      ['Live webinar', base + '#register'],
+      ['Live webinar', '/webinar/'],
       ['Is this therapy?', function(){ A.therapy(); }]]);
     reads(q, 'These short reads may help:');
   };

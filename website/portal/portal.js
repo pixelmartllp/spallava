@@ -170,7 +170,7 @@
           h('div', { class: 'stat' }, [h('span', { class: 'k', text: 'Brain Game' }), h('b', { text: String(iq.solved) }), h('span', { class: 's', text: 'questions solved' })])]),
         h('div', { class: 'grid g2' }, [
           card('Next live class', null, [empty('video', 'No live class is scheduled yet', 'When Shashi schedules a live class or webinar for your membership, it appears here with a countdown and a Join button.', [
-            h('a', { class: 'btn ghost', href: MAIN + '/#register', target: '_blank', rel: 'noopener', text: 'Free webinar details' })])], 'gold'),
+            h('a', { class: 'btn ghost', href: MAIN + '/webinar/', target: '_blank', rel: 'noopener', text: 'Live webinar details' })])], 'gold'),
           card('Quick access', null, [h('div', { class: 'quick' }, [
             h('a', { href: link('assignments') }, [ic('clip'), 'This month’s missions']),
             h('a', { href: MAIN + '/#play', target: '_blank', rel: 'noopener' }, [ic('brain'), 'Brain Game']),
@@ -198,7 +198,7 @@
 
     live: function () {
       shell('live', 'Live Classes & Webinars', [card(null, null, [empty('video', 'No live classes scheduled yet', 'Live classes and webinars for your membership will be listed here with the date, time, a countdown and the Join buttons - in the Zoom app or right inside this portal.', [
-        h('div', { class: 'row', style: 'justify-content:center' }, [h('a', { class: 'btn', href: MAIN + '/#register', target: '_blank', rel: 'noopener', text: 'Register for the free webinar' })])])])]);
+        h('div', { class: 'row', style: 'justify-content:center' }, [h('a', { class: 'btn', href: MAIN + '/webinar/', target: '_blank', rel: 'noopener', text: 'Register for the live webinar' })])])])]);
     },
     recordings: function () { shell('recordings', 'Recorded Classes', [card(null, null, [empty('play', 'No recordings yet', 'Recordings of live classes and webinars will be added here after each session, for the memberships they belong to.')])]); },
     certificates: function () { shell('certificates', 'My Certificates', [card(null, null, [empty('award', 'No certificates yet', 'When you complete a course and its assessment, your completion certificate appears here to download.')])]); },
