@@ -236,7 +236,7 @@
             h('div', { class: 't' }, [h('b', { text: w.title || w.label }), h('small', { text: w.done ? 'Completed' : (w.locked ? 'For members' : (w.open ? 'Open now' : 'Opens on day ' + w.opens)) + ' · +' + w.points + ' points' })]),
             h('a', { class: 'btn ' + (w.done ? 'ghost' : ''), href: MAIN + '/#missions', target: '_blank', rel: 'noopener', text: w.done ? 'View' : (w.locked ? 'See plans' : 'Open') })]));
         });
-        if (!me.member) body.push(h('p', { class: 'sub', style: 'margin-top:12px', text: 'Missions open with any membership or the Revive, Rise & Relive program.' }));
+        if (!me.member) body.push(h('p', { class: 'sub', style: 'margin-top:12px', text: 'Missions open with any membership or the Revive,\u00a0Rise\u00a0&\u00a0Relive program.' }));
       }
       shell('assignments', 'Assignments & Assessments', [h('div', { class: 'grid g2' }, [
         card('This month’s missions', null, body),

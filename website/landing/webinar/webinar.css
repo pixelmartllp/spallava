@@ -3,12 +3,13 @@
   --gold:#FBBD23;--grad:linear-gradient(135deg,#FFD666,#FBBD23);--soft:rgba(251,189,35,.10);--gl:rgba(251,189,35,.35);--bad:#FF7A7A;--ok:#3DD68C;
   --bar:rgba(10,10,11,.9);--in:#0E0E10;--on-gold:#0A0A0B;--glow:rgba(251,189,35,.65)}
 /* light: the site's champagne-parchment palette (theme/sp-theme.js sets html.lt) */
-html.lt{--bg:#F6EEE0;--card:#FFFBF4;--card2:#F0E6D3;--line:#D6C29C;--fg:#0F0A05;--dim:#1F170D;--muted:#3A2F20;
+html.lt{--bg:#FDFAF4;--card:#FFFFFF;--card2:#F8F1E4;--line:#E2D2B2;--fg:#0F0A05;--dim:#1F170D;--muted:#3A2F20;
   --gold:#5E3D00;--grad:linear-gradient(135deg,#4A3413,#281A07);--soft:rgba(94,61,0,.09);--gl:rgba(94,61,0,.5);--bad:#B42318;--ok:#1E8E5A;
-  --bar:rgba(246,238,224,.93);--in:#FFFDF9;--on-gold:#FFEBC2;--glow:rgba(138,98,18,.5)}
+  --bar:rgba(253,250,244,.94);--in:#FFFDF9;--on-gold:#FFEBC2;--glow:rgba(138,98,18,.5)}
 html.lt body{font-weight:500}
+html.lt .eyebrow{background:linear-gradient(135deg,#4A3413,#281A07);border-color:transparent;color:#FFE3A3;box-shadow:0 10px 22px -14px rgba(40,26,7,.8)}
 html.lt .fee{background:rgba(255,255,255,.18)}
-html.lt .bar .lg img{content:url(https://shashipallava.com/wp-content/uploads/2026/10/sp-logo-rrr-light.png)}
+html.lt .foot img,html.lt .bar .lg img{content:url(https://shashipallava.com/wp-content/uploads/2026/12/sp-logo-rrr-ink.png)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:"Archivo",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-size:16px;line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:84px}
@@ -18,9 +19,9 @@ p{margin:0}
 .wrap{max-width:1080px;margin:0 auto;padding:0 18px}
 .narrow{max-width:640px}
 .bar{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;padding:10px 18px;background:var(--bar);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
-.bar img{width:44px;height:44px;display:block}
+.bar img{width:60px;height:60px;display:block}
 .bar .wa{font-size:.8rem;font-weight:700;text-decoration:none;border:1px solid var(--gl);border-radius:999px;padding:7px 14px}
-.eyebrow{display:inline-block;font-size:.64rem;font-weight:800;letter-spacing:.18em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gl);background:var(--soft);border-radius:999px;padding:5px 12px;margin-bottom:12px}
+.eyebrow{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--gold);border:1px solid var(--gl);background:var(--soft);border-radius:999px;padding:8px 18px;margin-bottom:12px}
 .lede{color:var(--dim);font-size:1.02rem;margin-top:12px}
 .small{color:var(--muted);font-size:.8rem;margin-top:10px}
 .hero{position:relative;padding:34px 0 40px;overflow:hidden}

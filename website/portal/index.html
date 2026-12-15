@@ -21,7 +21,7 @@
 var K='sp-mode',E=d.documentElement,q=w.matchMedia('(prefers-color-scheme: dark)');
 function sys(){return q.matches?'dark':'light';}
 function mode(){var s=null;try{s=w.localStorage.getItem(K);}catch(e){}return s==='light'||s==='dark'?s:sys();}
-function bar(){var m=d.querySelector('meta[name="theme-color"]');if(m){m.setAttribute('content',mode()==='light'?'#F6EEE0':'#0A0A0B');}}
+function bar(){var m=d.querySelector('meta[name="theme-color"]');if(m){m.setAttribute('content',mode()==='light'?'#FDFAF4':'#0A0A0B');}}
 function paint(m){var l=(m||mode())==='light';E.classList.toggle('spl',l);E.classList.toggle('lt',l);bar();w.dispatchEvent(new Event('sp-theme'));}
 w.SPTheme={mode:mode,toggle:function(){var n=mode()==='light'?'dark':'light';try{if(n===sys()){w.localStorage.removeItem(K);}else{w.localStorage.setItem(K,n);}}catch(e){}paint();}};
 if(q.addEventListener){q.addEventListener('change',function(){paint();});}
@@ -33,7 +33,7 @@ paint();
 <link rel="icon" href="https://shashipallava.com/wp-content/uploads/2026/10/sp-logo-rrr-dark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="portal.css?v=4">
+<link rel="stylesheet" href="portal.css?v=5">
 <style id="sp-brand-type">
 html body,html body *:not(:where(code,pre,kbd,samp)){font-family:"Montserrat",-apple-system,"Segoe UI",Arial,sans-serif!important}
 html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,html body .sp .hero .name{font-family:"Playfair Display",Georgia,"Times New Roman",serif!important;font-weight:700!important;letter-spacing:-.005em!important}
@@ -41,6 +41,6 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
 </head>
 <body>
 <div id="app" aria-live="polite"><div class="boot"><img src="https://shashipallava.com/wp-content/uploads/2026/10/sp-logo-rrr-dark.png" alt="" width="72" height="72"><p>Loading your space…</p></div></div>
-<script src="portal.js?v=6"></script>
+<script src="portal.js?v=7"></script>
 </body>
 </html>

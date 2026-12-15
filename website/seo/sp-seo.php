@@ -47,7 +47,7 @@ add_action( 'wp_head', function () {
 var K='sp-mode',E=d.documentElement,q=w.matchMedia('(prefers-color-scheme: dark)');
 function sys(){return q.matches?'dark':'light';}
 function mode(){var s=null;try{s=w.localStorage.getItem(K);}catch(e){}return s==='light'||s==='dark'?s:sys();}
-function bar(){var m=d.querySelector('meta[name="theme-color"]');if(m){m.setAttribute('content',mode()==='light'?'#F6EEE0':'#0A0A0B');}}
+function bar(){var m=d.querySelector('meta[name="theme-color"]');if(m){m.setAttribute('content',mode()==='light'?'#FDFAF4':'#0A0A0B');}}
 function paint(m){var l=(m||mode())==='light';E.classList.toggle('spl',l);E.classList.toggle('lt',l);bar();w.dispatchEvent(new Event('sp-theme'));}
 w.SPTheme={mode:mode,toggle:function(){var n=mode()==='light'?'dark':'light';try{if(n===sys()){w.localStorage.removeItem(K);}else{w.localStorage.setItem(K,n);}}catch(e){}paint();}};
 if(q.addEventListener){q.addEventListener('change',function(){paint();});}
@@ -70,22 +70,51 @@ add_action( 'wp_head', function () {
 		return;
 	}
 	echo "<style id=\"sp-ink\">\n" . <<<'CSS'
-html.spl.lt,html.spl.lt .sp.light{--line:#D6C29C;--fg:#0F0A05;--dim:#1F170D;--muted:#3A2F20;--gold:#5E3D00;--gold-hi:#8A6212;--on-gold:#FFEBC2;--grad:linear-gradient(135deg,#4A3413,#281A07);--gold-soft:rgba(94,61,0,.09);--gold-line:rgba(94,61,0,.5);--gold-dk:#4A3000;--input-ph:#6F614C}
-html.spl.lt .sms{--line:#D6C29C;--fg:#0F0A05;--dim:#1F170D;--muted:#3A2F20;--gold:#5E3D00;--gold-hi:#8A6212;--on-gold:#FFEBC2;--grad:linear-gradient(135deg,#4A3413,#281A07);--gold-soft:rgba(94,61,0,.09);--gl2:rgba(94,61,0,.5);--gold-dk:#4A3000;--head:#0F0A05}
-html.spl.lt .spa{--a-line:#D6C29C;--a-fg:#0F0A05;--a-dim:#1F170D;--a-muted:#3A2F20;--a-gold:#5E3D00;--a-gold-hi:#8A6212;--a-on-gold:#FFEBC2;--a-grad:linear-gradient(135deg,#4A3413,#281A07);--a-soft:rgba(94,61,0,.09);--a-gline:rgba(94,61,0,.5)}
-html.spl.lt .spg.light{--g-line:#D6C29C;--g-fg:#0F0A05;--g-dim:#1F170D;--g-muted:#3A2F20;--g-gold:#5E3D00;--g-gold-hi:#8A6212;--g-on:#FFEBC2;--g-grad:linear-gradient(135deg,#4A3413,#281A07);--g-soft:rgba(94,61,0,.09);--g-gl:rgba(94,61,0,.5)}
-html.spl.lt body{font-weight:500}
+html.spl.lt,html.spl.lt .sp.light{--bg:#FDFAF4;--card:#FFFFFF;--card-2:#F8F1E4;--panel-a:#FFFFFF;--panel-b:#FBF3E3;--comm-a:#FFFFFF;--comm-b:#FBF3E3;--menu-bg:#FFFFFF;--sheet-bg:#FFFFFF;--input-bg:#FFFFFF;--bar-bg:rgba(253,250,244,.94);--tabs-bg:rgba(255,255,255,.97);--line:#E2D2B2;--fg:#0F0A05;--dim:#1F170D;--muted:#3A2F20;--gold:#5E3D00;--gold-hi:#8A6212;--on-gold:#FFEBC2;--grad:linear-gradient(135deg,#4A3413,#281A07);--gold-soft:rgba(94,61,0,.09);--gold-line:rgba(94,61,0,.5);--gold-dk:#4A3000;--input-ph:#6F614C}
+html.spl.lt .sms{--bg:#FDFAF4;--card:#FFFFFF;--card2:#F8F1E4;--panel:#FFFFFF;--panel2:#FBF3E3;--line:#E2D2B2;--fg:#0F0A05;--dim:#1F170D;--muted:#3A2F20;--gold:#5E3D00;--gold-hi:#8A6212;--on-gold:#FFEBC2;--grad:linear-gradient(135deg,#4A3413,#281A07);--gold-soft:rgba(94,61,0,.09);--gl2:rgba(94,61,0,.5);--gold-dk:#4A3000;--head:#0F0A05}
+html.spl.lt .spa{--a-bg:#FFFFFF;--a-card:#FBF5EA;--a-line:#E2D2B2;--a-fg:#0F0A05;--a-dim:#1F170D;--a-muted:#3A2F20;--a-gold:#5E3D00;--a-gold-hi:#8A6212;--a-on-gold:#FFEBC2;--a-grad:linear-gradient(135deg,#4A3413,#281A07);--a-soft:rgba(94,61,0,.09);--a-gline:rgba(94,61,0,.5)}
+html.spl.lt .spg.light{--g-bg:#FDFAF4;--g-card:#FFFFFF;--g-card2:#F8F1E4;--g-line:#E2D2B2;--g-fg:#0F0A05;--g-dim:#1F170D;--g-muted:#3A2F20;--g-gold:#5E3D00;--g-gold-hi:#8A6212;--g-on:#FFEBC2;--g-grad:linear-gradient(135deg,#4A3413,#281A07);--g-soft:rgba(94,61,0,.09);--g-gl:rgba(94,61,0,.5)}
+html.spl.lt body{font-weight:500;background:radial-gradient(1100px 620px at 0% -8%,rgba(201,162,77,.13),transparent 62%),radial-gradient(900px 560px at 108% 14%,rgba(201,162,77,.09),transparent 60%),#FDFAF4!important;background-attachment:fixed!important}
+html.spl.lt .sp.light,html.spl.lt .sms,html.spl.lt .spg.light{background:radial-gradient(1100px 620px at 0% -8%,rgba(201,162,77,.13),transparent 62%),radial-gradient(900px 560px at 108% 14%,rgba(201,162,77,.09),transparent 60%),#FDFAF4}
+html.spl.lt .spg.light .lgl,html.spl.lt .spb-foot img,html.spl.lt .sp footer .mark{content:url(https://shashipallava.com/wp-content/uploads/2026/12/sp-logo-rrr-ink.png)}
+html body.home .entry-content>.sp{margin-top:0!important}
+html .sp .eyebrow,html .spb-eyebrow{font-size:.74rem!important;font-weight:800;letter-spacing:.14em;padding:9px 20px}
+html.spl.lt .sp .eyebrow,html.spl.lt .sp .creds li,html.spl.lt .spx-wrap.lt .spx-eye{background:linear-gradient(135deg,#4A3413,#281A07);border-color:transparent;color:#FFE3A3;box-shadow:0 10px 22px -14px rgba(40,26,7,.8)}
+html.spl.lt .spb-eyebrow{background:linear-gradient(135deg,#4A3413,#281A07);border-color:transparent;color:#FFE3A3!important}
+html .sp .appbar img{height:68px}html .sp .appbar.tight img{height:56px}html .spb-bar .lg img{height:64px}
+@media (min-width:900px){html .sp .appbar img{height:80px}html .sp .appbar.tight img{height:64px}html .spb-bar .lg img{height:74px}}
 html.spl.lt .sp.light .card .ic,html.spl.lt .sp.light .step .ic{background:linear-gradient(135deg,#FFD666,#E3A21A);border-color:#C08A12;box-shadow:0 12px 24px -12px rgba(176,120,10,.75)}
 html.spl.lt .sp.light .card .ic svg,html.spl.lt .sp.light .step .ic svg{stroke:#241703;stroke-width:2}
 html.spl.lt .sp.light section .btn-ghost,html.spl.lt .spb-btn.gh,html.spl.lt .spm-pts .wp-block-button__link{border-color:#5E3D00!important}
 html.spl.lt .spa-fab{box-shadow:0 0 0 1.5px #E5C57A,0 12px 30px -14px rgba(0,0,0,.6)}
 html.spl.lt .sp .spg-pill,html.spl.lt .spg-pill{color:#5E3D00;border-color:rgba(94,61,0,.5)}
 html.spl.lt .spx-wrap.lt .spx h2,html.spl.lt .spx-wrap.lt .spx .spx-ok b{color:#0F0A05}
-html.spl.lt .spx-wrap.lt .spx h2 span,html.spl.lt .spx-wrap.lt .spx-eye,html.spl.lt .spx-wrap.lt .spx-ok a,html.spl.lt .spx-wrap.lt .spx .spx-note a{color:#5E3D00}
+html.spl.lt .spx-wrap.lt .spx h2 span,html.spl.lt .spx-wrap.lt .spx-ok a,html.spl.lt .spx-wrap.lt .spx .spx-note a{color:#5E3D00}
 html.spl.lt .spx-wrap.lt .spx p:not(.spx-err),html.spl.lt .spx-wrap.lt .spx label>span,html.spl.lt .spx-wrap.lt .spx .spx-ok>span,html.spl.lt .spx-wrap.lt .spx-later,html.spl.lt .spx-wrap.lt .spx-x{color:#3A2F20}
 html.spl.lt .spx-wrap.lt .spx-go{background:linear-gradient(135deg,#4A3413,#281A07);color:#FFEBC2}
 CSS
 		. "\n</style>\n";
+}, 99 );
+
+/* "Revive, Rise & Relive" never breaks across two lines (owner, 15 Dec 2026):
+   its spaces become non-breaking in page and post text, outside tags and scripts. */
+add_filter( 'the_content', function ( $html ) {
+	if ( false === stripos( $html, 'Revive,' ) ) {
+		return $html;
+	}
+	$skip = false;
+	$out  = '';
+	foreach ( preg_split( '/(<[^>]*>)/', $html, -1, PREG_SPLIT_DELIM_CAPTURE ) as $bit ) {
+		if ( '' !== $bit && '<' === $bit[0] ) {
+			if ( preg_match( '#^<(/?)(script|style)\b#i', $bit, $m ) ) {
+				$skip = '' === $m[1];
+			}
+		} elseif ( ! $skip ) {
+			$bit = preg_replace( '/Revive,\s+Rise\s+(&amp;|&\#0?38;|&|and)\s+Relive/', 'Revive,&nbsp;Rise&nbsp;$1&nbsp;Relive', $bit );
+		}
+		$out .= $bit;
+	}
+	return $out;
 }, 99 );
 
 /* Brand type, site-wide (owner, 9 Dec 2026): Playfair Display for headings,

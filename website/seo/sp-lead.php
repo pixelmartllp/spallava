@@ -71,7 +71,7 @@ add_action( 'wp_footer', function () {
   border:1px solid #2A2A2E;color:#FAFAFA;text-decoration:none;font-weight:700;font-size:.9rem}
 /* light theme: the site-wide champagne-parchment palette */
 .spx-wrap.lt{background:rgba(30,25,18,.42)}
-.spx-wrap.lt .spx{background:#FFFBF4;color:#1E1912;border-color:rgba(166,122,38,.42);box-shadow:0 30px 80px -24px rgba(30,25,18,.45)}
+.spx-wrap.lt .spx{background:#FFFFFF;color:#1E1912;border-color:rgba(166,122,38,.42);box-shadow:0 30px 80px -24px rgba(30,25,18,.45)}
 .spx-wrap.lt .spx h2{color:#1E1912}.spx-wrap.lt .spx h2 span,.spx-wrap.lt .spx-eye{color:#8A6212}
 .spx-wrap.lt .spx-eye{border-color:rgba(166,122,38,.42)}
 .spx-wrap.lt .spx p{color:#44392D}.spx-wrap.lt .spx .spx-note,.spx-wrap.lt .spx .spx-ok>span,.spx-wrap.lt .spx label>span{color:#776955}
