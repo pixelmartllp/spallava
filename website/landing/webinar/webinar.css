@@ -3,9 +3,11 @@
   --gold:#FBBD23;--grad:linear-gradient(135deg,#FFD666,#FBBD23);--soft:rgba(251,189,35,.10);--gl:rgba(251,189,35,.35);--bad:#FF7A7A;--ok:#3DD68C;
   --bar:rgba(10,10,11,.9);--in:#0E0E10;--on-gold:#0A0A0B;--glow:rgba(251,189,35,.65)}
 /* light: the site's champagne-parchment palette (theme/sp-theme.js sets html.lt) */
-html.lt{--bg:#F6EEE0;--card:#FFFBF4;--card2:#F0E6D3;--line:#E4D4B6;--fg:#1E1912;--dim:#44392D;--muted:#776955;
-  --gold:#8A6212;--grad:linear-gradient(135deg,#F2D898,#C9A24D);--soft:rgba(176,132,46,.10);--gl:rgba(166,122,38,.38);--bad:#B42318;--ok:#1E8E5A;
-  --bar:rgba(246,238,224,.93);--in:#FFFDF9;--on-gold:#1E1912;--glow:rgba(138,98,18,.5)}
+html.lt{--bg:#F6EEE0;--card:#FFFBF4;--card2:#F0E6D3;--line:#D6C29C;--fg:#0F0A05;--dim:#1F170D;--muted:#3A2F20;
+  --gold:#5E3D00;--grad:linear-gradient(135deg,#4A3413,#281A07);--soft:rgba(94,61,0,.09);--gl:rgba(94,61,0,.5);--bad:#B42318;--ok:#1E8E5A;
+  --bar:rgba(246,238,224,.93);--in:#FFFDF9;--on-gold:#FFEBC2;--glow:rgba(138,98,18,.5)}
+html.lt body{font-weight:500}
+html.lt .fee{background:rgba(255,255,255,.18)}
 html.lt .bar .lg img{content:url(https://shashipallava.com/wp-content/uploads/2026/10/sp-logo-rrr-light.png)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}

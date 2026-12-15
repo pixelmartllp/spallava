@@ -60,6 +60,32 @@ JS;
 	echo "\n";
 }, 1 );
 
+/* Dark ink on the light theme (owner, 15 Dec 2026: text, headings and buttons were
+   too pale). One place for every WordPress surface - homepage, blog, membership,
+   assistant, Play & Grow and the popup; it outranks their own light tokens.
+   webinar.css and portal.css carry the same values. The dark theme and the dark
+   homepage hero are not touched. */
+add_action( 'wp_head', function () {
+	if ( is_admin() ) {
+		return;
+	}
+	echo "<style id=\"sp-ink\">\n" . <<<'CSS'
+html.spl.lt,html.spl.lt .sp.light{--line:#D6C29C;--fg:#0F0A05;--dim:#1F170D;--muted:#3A2F20;--gold:#5E3D00;--gold-hi:#8A6212;--on-gold:#FFEBC2;--grad:linear-gradient(135deg,#4A3413,#281A07);--gold-soft:rgba(94,61,0,.09);--gold-line:rgba(94,61,0,.5);--gold-dk:#4A3000;--input-ph:#6F614C}
+html.spl.lt .sms{--line:#D6C29C;--fg:#0F0A05;--dim:#1F170D;--muted:#3A2F20;--gold:#5E3D00;--gold-hi:#8A6212;--on-gold:#FFEBC2;--grad:linear-gradient(135deg,#4A3413,#281A07);--gold-soft:rgba(94,61,0,.09);--gl2:rgba(94,61,0,.5);--gold-dk:#4A3000;--head:#0F0A05}
+html.spl.lt .spa{--a-line:#D6C29C;--a-fg:#0F0A05;--a-dim:#1F170D;--a-muted:#3A2F20;--a-gold:#5E3D00;--a-gold-hi:#8A6212;--a-on-gold:#FFEBC2;--a-grad:linear-gradient(135deg,#4A3413,#281A07);--a-soft:rgba(94,61,0,.09);--a-gline:rgba(94,61,0,.5)}
+html.spl.lt .spg.light{--g-line:#D6C29C;--g-fg:#0F0A05;--g-dim:#1F170D;--g-muted:#3A2F20;--g-gold:#5E3D00;--g-gold-hi:#8A6212;--g-on:#FFEBC2;--g-grad:linear-gradient(135deg,#4A3413,#281A07);--g-soft:rgba(94,61,0,.09);--g-gl:rgba(94,61,0,.5)}
+html.spl.lt body{font-weight:500}
+html.spl.lt .sp.light section .btn-ghost,html.spl.lt .spb-btn.gh,html.spl.lt .spm-pts .wp-block-button__link{border-color:#5E3D00!important}
+html.spl.lt .spa-fab{box-shadow:0 0 0 1.5px #E5C57A,0 12px 30px -14px rgba(0,0,0,.6)}
+html.spl.lt .sp .spg-pill,html.spl.lt .spg-pill{color:#5E3D00;border-color:rgba(94,61,0,.5)}
+html.spl.lt .spx-wrap.lt .spx h2,html.spl.lt .spx-wrap.lt .spx .spx-ok b{color:#0F0A05}
+html.spl.lt .spx-wrap.lt .spx h2 span,html.spl.lt .spx-wrap.lt .spx-eye,html.spl.lt .spx-wrap.lt .spx-ok a,html.spl.lt .spx-wrap.lt .spx .spx-note a{color:#5E3D00}
+html.spl.lt .spx-wrap.lt .spx p:not(.spx-err),html.spl.lt .spx-wrap.lt .spx label>span,html.spl.lt .spx-wrap.lt .spx .spx-ok>span,html.spl.lt .spx-wrap.lt .spx-later,html.spl.lt .spx-wrap.lt .spx-x{color:#3A2F20}
+html.spl.lt .spx-wrap.lt .spx-go{background:linear-gradient(135deg,#4A3413,#281A07);color:#FFEBC2}
+CSS
+		. "\n</style>\n";
+}, 99 );
+
 /* Brand type, site-wide (owner, 9 Dec 2026): Playfair Display for headings,
    Montserrat for everything else. The same rules sit in the static /webinar/
    and /members/ pages - website/brandfont/sp-fonts.css is the source. */

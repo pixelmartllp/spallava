@@ -5,10 +5,11 @@
   --gold:#FBBD23;--gold-hi:#FFD666;--on-gold:#0A0A0B;--grad:linear-gradient(135deg,#FFD666,#FBBD23);
   --soft:rgba(251,189,35,.10);--gl:rgba(251,189,35,.32);--ok:#3DD68C;--bad:#FF7A7A;--shadow:0 20px 50px -30px rgba(0,0,0,.9);
   --paper:none}
-html.lt{--bg:#F6EEE0;--side:#FFFBF4;--card:#FFFBF4;--card2:#F0E6D3;--line:#E4D4B6;--fg:#1E1912;--dim:#44392D;--muted:#776955;
-  --gold:#8A6212;--gold-hi:#C9A24D;--on-gold:#1E1912;--grad:linear-gradient(135deg,#F2D898,#C9A24D);
-  --soft:rgba(176,132,46,.10);--gl:rgba(166,122,38,.38);--ok:#1E8E5A;--bad:#B42318;--shadow:0 18px 40px -28px rgba(30,25,18,.45);
+html.lt{--bg:#F6EEE0;--side:#FFFBF4;--card:#FFFBF4;--card2:#F0E6D3;--line:#D6C29C;--fg:#0F0A05;--dim:#1F170D;--muted:#3A2F20;
+  --gold:#5E3D00;--gold-hi:#8A6212;--on-gold:#FFEBC2;--grad:linear-gradient(135deg,#4A3413,#281A07);
+  --soft:rgba(94,61,0,.09);--gl:rgba(94,61,0,.5);--ok:#1E8E5A;--bad:#B42318;--shadow:0 18px 40px -28px rgba(30,25,18,.45);
   --paper:radial-gradient(1100px 620px at 0% -8%,rgba(201,162,77,.20),transparent 62%),radial-gradient(900px 560px at 108% 14%,rgba(201,162,77,.14),transparent 60%)}
+html.lt body{font-weight:500}
 html.lt .logo,html.lt .brand img,html.lt .boot img{content:url(https://shashipallava.com/wp-content/uploads/2026/10/sp-logo-rrr-light.png)}
 *{box-sizing:border-box}
 html,body{margin:0;min-height:100%;background:var(--paper),var(--bg);background-attachment:fixed;color:var(--fg);
