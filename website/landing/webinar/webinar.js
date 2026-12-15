@@ -118,8 +118,8 @@
     try { localStorage.setItem('sp-webinar-reg', JSON.stringify(Object.assign(REG, { done: true }))); } catch (x) {}
     $('done-h').textContent = afterPay ? 'Thank you, ' + REG.first + '!' : 'You are registered, ' + REG.first + '!';
     $('done-p').textContent = afterPay
-      ? 'Shashi checks your payment, and your seat is confirmed by email. Your personal joining link comes 24 hours, 2 hours and 10 minutes before we start. Your registration: ' + REG.id + '.'
-      : 'Your personal joining link comes by email - 24 hours, 2 hours and 10 minutes before we start. Your registration: ' + REG.id + '.';
+      ? 'Shashi checks your payment, and your seat is confirmed by email. Your personal joining link comes 24 hours, 1 hour and 10 minutes before we start. Your registration: ' + REG.id + '.'
+      : 'Your personal joining link comes by email - 24 hours, 1 hour and 10 minutes before we start. Your registration: ' + REG.id + '.';
     $('done-wa').href = 'https://wa.me/' + W.whatsapp + '?text=' + encodeURIComponent('Hi Shashi, I just registered for the webinar (' + REG.id + ').');
     $('done').hidden = false;
     $('reg-h').textContent = 'See you there';

@@ -34,7 +34,7 @@ function is_wp_error( $x ) { return $x instanceof WP_Error; }
 $GLOBALS['tr'] = array();
 function get_transient( $k ) { return isset( $GLOBALS['tr'][ $k ] ) ? $GLOBALS['tr'][ $k ] : false; }
 function set_transient( $k, $v ) { $GLOBALS['tr'][ $k ] = $v; }
-class WP_Error { public $c; public $m; function __construct( $c, $m ) { $this->c = $c; $this->m = $m; } }
+class WP_Error { public $c; public $m; function __construct( $c, $m ) { $this->c = $c; $this->m = $m; } function get_error_code() { return $this->c; } function get_error_message() { return $this->m; } }
 class Req { public $p; function __construct( $p ) { $this->p = $p; } function get_param( $k ) { return isset( $this->p[ $k ] ) ? $this->p[ $k ] : null; } }
 if ( ! function_exists( 'sanitize_email' ) ) { function sanitize_email( $e ) { return trim( (string) $e ); } }
 if ( ! function_exists( 'is_email' ) ) { function is_email( $e ) { return (bool) filter_var( $e, FILTER_VALIDATE_EMAIL ); } }
@@ -44,6 +44,27 @@ if ( ! function_exists( 'wp_mail' ) ) { function wp_mail( $to, $s, $b, $h = arra
 if ( ! function_exists( 'user_can' ) ) { function user_can() { return false; } }
 if ( ! function_exists( 'get_userdata' ) ) { function get_userdata( $id ) { return (object) array( 'ID' => $id, 'display_name' => 'Asha Rani', 'user_email' => 'asha@example.com' ); } }
 if ( ! function_exists( 'wp_json_encode' ) ) { function wp_json_encode( $v ) { return json_encode( $v ); } }
+if ( ! function_exists( 'wp_remote_post' ) ) {
+	// piXelmart, answering as WaApi does; $GLOBALS['wa_down'] = number of calls that get no answer
+	function wp_remote_post( $u, $a ) {
+		$b = json_decode( $a['body'], true );
+		$GLOBALS['wa'][] = array( $u, $b, $a['headers'] );
+		if ( ! empty( $GLOBALS['wa_down'] ) ) {
+			$GLOBALS['wa_down']--;
+			return new WP_Error( 'http_request_failed', 'timed out' );
+		}
+		if ( ! empty( $GLOBALS['wa_refuse'] ) ) {
+			return array( 'body' => json_encode( array( 'code' => 'pm_wa_tpl', 'message' => 'Choose a template Meta has approved.' ) ) );
+		}
+		if ( false !== strpos( $u, '/status' ) ) {
+			return array( 'body' => json_encode( array( 'ok' => true, 'phone' => '+91 90000 00000', 'left' => 250, 'templates' => array( array( 'name' => 'webinar_24h', 'language' => 'en', 'status' => 'APPROVED', 'sendable' => true ) ) ) ) );
+		}
+		return array( 'body' => json_encode( array( 'ok' => true, 'rows' => array_map( function ( $r ) { return false !== strpos( $r['to'], '0000000' ) ? array( 'ok' => false, 'error' => 'Not on WhatsApp' ) : array( 'ok' => true ); }, $b['rows'] ) ) ) );
+	}
+	function wp_remote_retrieve_body( $r ) { return $r['body']; }
+	function wp_cache_delete() {}
+	function delete_option( $k ) { unset( $GLOBALS['opts'][ $k ] ); }
+}
 $code = file_get_contents( __DIR__ . '/sp-game.php' );
 eval( '?>' . $code );
 
@@ -166,7 +187,8 @@ $GLOBALS['mails'] = array();
 ok( 'two days before: nothing yet', 0 === sp_g_webinar_tick( $st - 2 * 86400 ) );
 ok( '23 hours before: the 24-hour reminder', 1 === sp_g_webinar_tick( $st - 23 * 3600 ) );
 ok( '3 hours before: nothing new', 0 === sp_g_webinar_tick( $st - 3 * 3600 ) );
-ok( '100 minutes before: the 2-hour reminder', 1 === sp_g_webinar_tick( $st - 100 * 60 ) );
+ok( '100 minutes before: nothing new', 0 === sp_g_webinar_tick( $st - 100 * 60 ) );
+ok( '55 minutes before: the 1-hour reminder', 1 === sp_g_webinar_tick( $st - 55 * 60 ) && false !== strpos( end( $GLOBALS['mails'] )[1], '1 hour' ) );
 ok( '30 minutes before: nothing new', 0 === sp_g_webinar_tick( $st - 30 * 60 ) );
 ok( '... and only once', 0 === sp_g_webinar_tick( $st - 22 * 3600 ) );
 ok( '10 minutes before: the 10-minute reminder', 1 === sp_g_webinar_tick( $st - 10 * 60 ) && false !== strpos( end( $GLOBALS['mails'] )[1], '10 minutes' ) );
@@ -178,6 +200,75 @@ ok( 'duration: 90 minutes', 90 === sp_g_webinar_minutes( array( 'duration' => '9
 ok( 'duration: 1 hour 30 minutes', 90 === sp_g_webinar_minutes( array( 'duration' => '1 hour 30 minutes' ) ) );
 ok( 'duration: 1.5 hours', 90 === sp_g_webinar_minutes( array( 'duration' => '1.5 hours' ) ) );
 ok( 'duration: empty means 90', 90 === sp_g_webinar_minutes( array( 'duration' => '' ) ) );
+// WhatsApp through piXelmart
+$keep = array( $GLOBALS['opts'], isset( $GLOBALS['page'] ) ? $GLOBALS['page'] : null );
+$GLOBALS['wa'] = array();
+$at = function ( $secs ) { $d = new DateTime( '@' . ( time() + $secs ) ); $d->setTimezone( new DateTimeZone( 'Asia/Kolkata' ) );
+	$GLOBALS['page'] = (object) array( 'post_status' => 'publish', 'post_content' => "Title: Clarity\nDate: " . $d->format( 'j F Y' ) . "\nTime: " . $d->format( 'g:i A' ) . " IST\nFee: 499" ); };
+$reg = function ( $id, $phone, $status, $sent ) { return array( 'id' => $id, 'webinar' => sp_g_webinar_key(), 'first' => 'P' . $id, 'last' => 'K', 'phone' => $phone, 'email' => strtolower( $id ) . '@example.com', 'fee' => 499, 'status' => $status, 'at' => 0, 'tok' => str_repeat( 'a', 24 ), 'sent' => $sent ); };
+$sends = function () { return array_values( array_filter( $GLOBALS['wa'], function ( $c ) { return false !== strpos( $c[0], '/send' ); } ) ); };
+unset( $GLOBALS['opts']['sp_g_whatsapp_api'] );
+$at( 50 * 60 );
+$GLOBALS['opts']['sp_g_webinar_regs'] = array( $reg( 'W-0', '+91 9800000001', 'paid', array() ) );
+$GLOBALS['mails'] = array();
+sp_g_webinar_tick();
+ok( 'no key: emails go, nothing is asked of piXelmart', 1 === count( $GLOBALS['mails'] ) && array() === $GLOBALS['wa'] );
+
+ok( 'a wrong-looking key is refused', call( '/admin/whatsapp', array( 'key' => 'abc' ) ) instanceof WP_Error && array() === $GLOBALS['wa'] );
+$key = 'pmwa_' . str_repeat( 'k', 40 );
+$r = call( '/admin/whatsapp', array( 'key' => $key ) );
+ok( 'the key is checked, kept, and the missing templates named', is_array( $r ) && sp_g_whatsapp_on() && 5 === count( $r['missing'] ) && ! isset( $r['key'] ) );
+
+$GLOBALS['wa'] = array(); $GLOBALS['mails'] = array();
+$all = array();
+for ( $i = 1; $i <= 23; $i++ ) { $all[] = $reg( 'W-' . $i, '+91 98' . str_pad( (string) $i, 8, '1', STR_PAD_LEFT ), 'paid', array( 'confirmed' => array( 'at' => 1 ) ) ); }
+$all[] = $reg( 'W-BAD', '+91 9000000000', 'paid', array() );
+$all[] = $reg( 'W-NOPAY', '+91 9811111111', 'unpaid', array() );
+$GLOBALS['opts']['sp_g_webinar_regs'] = $all;
+sp_g_webinar_tick();
+$s = $sends();
+ok( '1 hour before: 24 people in batches of 10, 10, 4; the unpaid one is not asked', 3 === count( $s ) && array( 10, 10, 4 ) === array_map( function ( $c ) { return count( $c[1]['rows'] ); }, $s ) );
+ok( '... right template, opt-in, key in the header, four blanks, a ref', 'webinar_1h' === $s[0][1]['template'] && true === $s[0][1]['optin'] && $key === $s[0][2]['X-PM-Key'] && 4 === count( $s[0][1]['rows'][0]['values'] ) && 'webinar-W-1-1h' === $s[0][1]['rows'][0]['ref'] );
+$regs = $GLOBALS['opts']['sp_g_webinar_regs'];
+ok( '... each registration marked: WhatsApp and email', true === $regs[0]['sent']['1h']['wa'] && true === $regs[0]['sent']['1h']['email'] && ! empty( $regs[0]['sent']['confirmed'] ) );
+ok( '... a refused number still got the email, and Admin is told why', false === $regs[23]['sent']['1h']['wa'] && true === $regs[23]['sent']['1h']['email'] && empty( $regs[24]['sent']['1h'] ) && 24 === count( $GLOBALS['mails'] ) && false !== strpos( $GLOBALS['opts']['sp_g_whatsapp_err']['msg'], 'Not on WhatsApp' ) );
+$GLOBALS['wa'] = array(); $GLOBALS['mails'] = array();
+sp_g_webinar_tick();
+ok( '... the next run sends nothing again', array() === $GLOBALS['wa'] && array() === $GLOBALS['mails'] );
+
+$at( 3 * DAY_IN_SECONDS );
+$GLOBALS['opts']['sp_g_webinar_regs'] = array( $reg( 'W-A', '+91 9812345678', 'paid', array( 'confirmed' => array( 'at' => 1 ) ) ), $reg( 'W-B', '+91 9812345678', 'paid', array( 'confirmed' => array( 'at' => 1 ) ) ), $reg( 'W-C', '+91 9812345679', 'unpaid', array( 'unpaid' => array( 'at' => 1 ) ) ) );
+$GLOBALS['wa'] = array(); $GLOBALS['mails'] = array();
+sp_g_webinar_tick();
+$s = $sends();
+ok( 'community: one invitation for a number, confirmed people only, no email', 1 === count( $s ) && 'webinar_community' === $s[0][1]['template'] && 1 === count( $s[0][1]['rows'] ) && 2 === count( $s[0][1]['rows'][0]['values'] ) && array() === $GLOBALS['mails'] );
+sp_g_webinar_tick();
+ok( '... and never again', 1 === count( $sends() ) );
+
+$row = $reg( 'W-D', '+91 9812345670', 'paid', array() );
+$GLOBALS['wa'] = array(); $GLOBALS['wa_down'] = 1;
+sp_g_webinar_send( 'confirmed', $row, sp_g_webinar() );
+ok( 'no answer: tried once more with the same ref', 2 === count( $sends() ) && $sends()[0][1] === $sends()[1][1] && true === $row['sent']['confirmed']['wa'] );
+$row = $reg( 'W-E', '+91 9812345671', 'unpaid', array() );
+$GLOBALS['wa'] = array(); $GLOBALS['wa_refuse'] = 1;
+sp_g_webinar_send( 'unpaid', $row, sp_g_webinar() );
+ok( 'a refusal is not repeated, and the email still goes', 1 === count( $sends() ) && false === $row['sent']['unpaid']['wa'] && true === $row['sent']['unpaid']['email'] && 5 === count( $sends()[0][1]['rows'][0]['values'] ) );
+unset( $GLOBALS['wa_refuse'] );
+$blank = array();
+foreach ( array( 'unpaid' => 5, 'confirmed' => 4, '24h' => 4, '1h' => 4, '10m' => 3, 'community' => 2 ) as $k => $n ) {
+	$v = sp_g_webinar_wa_row( $k, $row, array( 'title' => 'T', 'date' => '', 'time' => '' ) )['values'];
+	if ( $n !== count( $v ) || in_array( '', $v, true ) ) { $blank[] = $k; }
+}
+ok( 'no template gets an empty blank, even with no date on the page', array() === $blank );
+$GLOBALS['opts']['sp_g_webinar_regs'] = array( $row );
+$late = $reg( 'W-F', '+91 9812345672', 'unpaid', array() );
+array_unshift( $GLOBALS['opts']['sp_g_webinar_regs'], $late );
+sp_g_webinar_mark( array( 'W-E' => array( 'sent' => array( 'x' => 1 ), 'tok' => 't' ) ) );
+ok( 'somebody who registered while messages were going out is kept', 2 === count( $GLOBALS['opts']['sp_g_webinar_regs'] ) && 'W-F' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['id'] );
+$r = call( '/admin/whatsapp', array( 'key' => '' ) );
+ok( 'disconnect removes the key', false === $r['on'] && ! sp_g_whatsapp_on() );
+list( $GLOBALS['opts'], $GLOBALS['page'] ) = $keep;
+
 $asha = $GLOBALS['opts']['sp_g_webinar_regs'][0];
 ok( 'registration gets a personal token', strlen( $asha['tok'] ) >= 20 );
 $GLOBALS['mails'] = array();

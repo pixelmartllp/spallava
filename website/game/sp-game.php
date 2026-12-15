@@ -1019,6 +1019,8 @@ add_action( 'rest_api_init', function () {
 			'webinar_n'   => count( get_option( 'sp_g_webinar_regs', array() ) ),
 			'webinar'     => sp_g_webinar(),
 			'webinar_link' => get_option( 'sp_g_webinar_link', '' ),
+			// never the key: only which number, and the last refusal
+			'whatsapp'    => array_intersect_key( (array) get_option( 'sp_g_whatsapp_api', array() ), array_flip( array( 'tail', 'phone' ) ) ) + array( 'err' => get_option( 'sp_g_whatsapp_err', null ) ),
 			'webinar_start' => sp_g_webinar_start(),
 			'webinar_key' => sp_g_webinar_key(),
 			'webinar_zoom' => sp_g_webinar_zoom_public(),
@@ -1424,9 +1426,8 @@ See you inside: " . home_url( '/member-space/' ) );
 					'Fee: ' . ( $row['fee'] > 0 ? 'Rs ' . $row['fee'] . ' - waiting for payment' : 'free' ), 'Came from: ' . ( $row['source'] ? $row['source'] : '-' ),
 					$row['concern'] ? "\nWhat she is going through (confidential):\n" . $row['concern'] : '', '', 'All registrations: ' . home_url( '/#admin' ) ) ),
 				array( 'Content-Type: text/plain; charset=UTF-8' ) );
-			$all = get_option( 'sp_g_webinar_regs', array() );
-			sp_g_webinar_send( $row['fee'] > 0 ? 'unpaid' : 'confirmed', $all[0], $w );
-			update_option( 'sp_g_webinar_regs', $all, false );
+			sp_g_webinar_send( $row['fee'] > 0 ? 'unpaid' : 'confirmed', $row, $w );
+			sp_g_webinar_mark( array( $row['id'] => array( 'sent' => $row['sent'], 'tok' => $row['tok'] ) ) );
 		}
 		return array( 'ok' => true, 'id' => $row['id'], 'fee' => $row['fee'], 'status' => $row['status'] );
 	} ) );
@@ -1471,7 +1472,7 @@ See you inside: " . home_url( '/member-space/' ) );
 				update_option( 'sp_g_webinar_regs', $all, false );
 				if ( 'paid' === $act ) {
 					sp_g_webinar_send( 'confirmed', $r, sp_g_webinar() );
-					update_option( 'sp_g_webinar_regs', $all, false );
+					sp_g_webinar_mark( array( $r['id'] => array( 'sent' => $r['sent'], 'tok' => $r['tok'] ) ) );
 					// paid inside the last day: the reminder that is already due goes now
 					sp_g_webinar_tick();
 				}
@@ -1488,6 +1489,36 @@ See you inside: " . home_url( '/member-space/' ) );
 		}
 		update_option( 'sp_g_webinar_link', $link, false );
 		return array( 'ok' => true, 'link' => $link );
+	} ) );
+
+	/* the piXelmart WhatsApp key: checked with piXelmart before it is kept; an empty one disconnects */
+	register_rest_route( $ns, '/admin/whatsapp', array( 'methods' => 'POST', 'permission_callback' => $admin, 'callback' => function ( $req ) {
+		$key = trim( (string) $req->get_param( 'key' ) );
+		if ( '' === $key ) {
+			delete_option( 'sp_g_whatsapp_api' );
+			delete_option( 'sp_g_whatsapp_err' );
+			return array( 'ok' => true, 'on' => false );
+		}
+		if ( 'check' === $key ) {
+			$key = ''; // the key already held
+		} elseif ( ! preg_match( '/^pmwa_[A-Za-z0-9]{40}$/', $key ) ) {
+			return sp_g_err( 'sp_wa_key', 'That is not a piXelmart WhatsApp key - it starts with pmwa_.' );
+		}
+		$b = sp_g_whatsapp_call( 'status', array(), $key );
+		if ( is_wp_error( $b ) ) {
+			return sp_g_err( 'sp_wa', $b->get_error_message() );
+		}
+		if ( $key ) {
+			update_option( 'sp_g_whatsapp_api', array( 'provider' => 'pixelmart', 'key' => $key, 'tail' => substr( $key, -4 ), 'phone' => (string) $b['phone'], 'at' => time() ), false );
+		}
+		$ready = array();
+		foreach ( (array) $b['templates'] as $t ) {
+			if ( 'en' === $t['language'] && 'APPROVED' === $t['status'] && ! empty( $t['sendable'] ) ) {
+				$ready[] = $t['name'];
+			}
+		}
+		$need = array( 'webinar_unpaid', 'webinar_confirmed', 'webinar_24h', 'webinar_1h', 'webinar_10m', 'webinar_community' );
+		return array( 'ok' => true, 'on' => true, 'phone' => (string) $b['phone'], 'left' => (int) $b['left'], 'missing' => array_values( array_diff( $need, $ready ) ) );
 	} ) );
 
 	/* create the Zoom meeting for the webinar now, or bring it in line with the page */
@@ -1767,10 +1798,9 @@ function sp_g_webinar() {
 }
 
 
-/* ---- webinar messages: registration, payment, 24 hours and 1 hour before ----
-   Email today. WhatsApp goes through sp_g_whatsapp(), which does nothing
-   until a WhatsApp Business API provider is configured (option
-   sp_g_whatsapp_api) - then each message below has a matching template. */
+/* ---- webinar messages: registration, payment, 24 hours, 1 hour and 10 minutes before ----
+   By email, and on WhatsApp once the piXelmart key is in (sp_g_whatsapp():
+   templates webinar_unpaid, _confirmed, _24h, _1h, _10m and _community). */
 
 /** when the webinar starts (Unix time), read as India time, or 0 if unknown */
 function sp_g_webinar_start( $w = null ) {
@@ -1795,13 +1825,103 @@ function sp_g_webinar_key( $w = null ) {
 	return $w['title'] . ( $w['date'] ? ' - ' . $w['date'] : '' );
 }
 
-function sp_g_whatsapp( $phone, $template, $vars ) {
+/* ---- WhatsApp, through piXelmart (15 Dec 2026) ----
+   piXelmart sends an approved template from Shashi's own connected number.
+   The key is made in piXelmart > My Dashboard > WhatsApp and pasted in
+   Admin > Webinar; it is kept in the option sp_g_whatsapp_api, never here. */
+const SP_G_WA_API = 'https://pixelmart.in/wp-json/pixelmart/v1/whatsapp/';
+const SP_G_WA_COMMUNITY = 'https://chat.whatsapp.com/C2tCs8KDwiYCEmvj9CLXNy';
+
+function sp_g_whatsapp_on() {
 	$api = get_option( 'sp_g_whatsapp_api', array() );
-	if ( empty( $api['provider'] ) ) {
-		return false; // not connected yet
+	return is_array( $api ) && ! empty( $api['key'] );
+}
+
+/** one call to piXelmart: the answer as an array, or a WP_Error that says why */
+function sp_g_whatsapp_call( $path, $body, $key = '' ) {
+	$api = get_option( 'sp_g_whatsapp_api', array() );
+	$key = $key ? $key : ( isset( $api['key'] ) ? (string) $api['key'] : '' );
+	$res = wp_remote_post( SP_G_WA_API . $path, array( 'timeout' => 40, 'redirection' => 0,
+		'headers' => array( 'X-PM-Key' => $key, 'Content-Type' => 'application/json' ), 'body' => wp_json_encode( $body ) ) );
+	if ( is_wp_error( $res ) ) {
+		return $res;
 	}
-	/* provider-specific sending is added when the owner picks the provider */
-	return false;
+	$b = json_decode( (string) wp_remote_retrieve_body( $res ), true );
+	// read the body, not the status: an empty 200 is a failure too
+	if ( ! is_array( $b ) || empty( $b['ok'] ) ) {
+		return new WP_Error( 'sp_wa_refused', is_array( $b ) && ! empty( $b['message'] ) ? (string) $b['message'] : 'piXelmart gave no answer.' );
+	}
+	return $b;
+}
+
+/**
+ * One template to many people. $rows: id => array( to, values, ref ).
+ * Returns id => true/false. Ten at a time; a call that got no answer is tried
+ * once more - piXelmart sends the same ref only once, so nobody gets it twice.
+ */
+function sp_g_whatsapp( $template, $rows ) {
+	$out = array_fill_keys( array_keys( $rows ), false );
+	if ( ! $rows || ! sp_g_whatsapp_on() ) {
+		return $out;
+	}
+	$err = '';
+	foreach ( array_chunk( $rows, 10, true ) as $part ) {
+		$body = array( 'template' => $template, 'language' => 'en', 'optin' => true, 'rows' => array_values( $part ) );
+		$b    = sp_g_whatsapp_call( 'send', $body );
+		if ( is_wp_error( $b ) && 'sp_wa_refused' !== $b->get_error_code() ) {
+			$b = sp_g_whatsapp_call( 'send', $body );
+		}
+		if ( is_wp_error( $b ) ) {
+			$err = $b->get_error_message();
+			continue;
+		}
+		foreach ( array_keys( $part ) as $n => $id ) {
+			$out[ $id ] = ! empty( $b['rows'][ $n ]['ok'] );
+			if ( ! $out[ $id ] && ! empty( $b['rows'][ $n ]['error'] ) ) {
+				$err = (string) $b['rows'][ $n ]['error'];
+			}
+		}
+	}
+	if ( '' !== $err ) {
+		update_option( 'sp_g_whatsapp_err', array( 'at' => time(), 'msg' => $template . ': ' . $err ), false );
+	} else {
+		delete_option( 'sp_g_whatsapp_err' );
+	}
+	return $out;
+}
+
+/** the blanks of each template, in order - tools/wa_templates_webinar.php in the piXelmart repo has the words */
+function sp_g_webinar_wa_row( $kind, $r, $w ) {
+	$when = trim( $w['date'] . ( $w['time'] ? ', ' . $w['time'] : '' ) );
+	$when = $when ? $when : 'the date on our website';
+	$link = sp_g_webinar_join_url( $r );
+	$vals = array(
+		'unpaid'    => array( $r['first'], $w['title'], $when, 'Rs ' . $r['fee'], $r['id'] ),
+		'confirmed' => array( $r['first'], $w['title'], $when, $link ),
+		'24h'       => array( $r['first'], $w['title'], $when, $link ),
+		'1h'        => array( $r['first'], $w['title'], $w['time'] ? $w['time'] : $when, $link ),
+		'10m'       => array( $r['first'], $w['title'], $link ),
+		'community' => array( $r['first'], SP_G_WA_COMMUNITY ),
+	);
+	return array( 'to' => $r['phone'], 'values' => $vals[ $kind ], 'ref' => 'webinar-' . $r['id'] . '-' . $kind );
+}
+
+/** write what was sent onto the registration as it is now: sending takes seconds, and
+    somebody may have registered meanwhile - the list read before must not go back over them */
+function sp_g_webinar_mark( $marks ) {
+	if ( ! $marks ) {
+		return;
+	}
+	wp_cache_delete( 'sp_g_webinar_regs', 'options' );
+	$all = get_option( 'sp_g_webinar_regs', array() );
+	foreach ( $all as &$r ) {
+		if ( isset( $marks[ $r['id'] ] ) ) {
+			$r['sent'] = $marks[ $r['id'] ]['sent'] + ( isset( $r['sent'] ) && is_array( $r['sent'] ) ? $r['sent'] : array() );
+			$r['tok']  = $marks[ $r['id'] ]['tok'];
+		}
+	}
+	unset( $r );
+	update_option( 'sp_g_webinar_regs', $all, false );
 }
 
 /** the four messages, as plain text (the email template brands them) */
@@ -1823,8 +1943,8 @@ function sp_g_webinar_message( $kind, $r, $w ) {
 				. ( $link ? 'Your personal joining link: ' . $link . "\n\nIt opens 30 minutes before we start - join right in your browser, or in the Zoom app. It is only for you, so please do not share it." : 'Your joining link comes before we start.' )
 				. ( sp_g_gcal_url( $r, $w ) ? "\n\nNot in your calendar yet? Add it to Google Calendar: " . sp_g_gcal_url( $r, $w ) : '' )
 				. "\n\nFind a quiet corner, keep a notebook nearby, and come with one question you would like answered." . $help );
-		case '2h':
-			return array( 'Starting in 2 hours: ' . $w['title'], $hi . $w['title'] . ' starts in two hours' . ( $w['time'] ? ' (' . $w['time'] . ')' : '' ) . ".\n\n"
+		case '1h':
+			return array( 'Starting in 1 hour: ' . $w['title'], $hi . $w['title'] . ' starts in one hour' . ( $w['time'] ? ' (' . $w['time'] . ')' : '' ) . ".\n\n"
 				. ( $link ? 'Your joining link: ' . $link . "\n\nIt opens 30 minutes before the start. On a laptop you can join right in the browser; on a phone, the Zoom app is smoothest - the page has a button for both." : 'Your joining link comes before we start.' ) . $help );
 		case '10m':
 			return array( 'Starting in 10 minutes: ' . $w['title'], $hi . 'We are about to begin - ' . $w['title'] . " starts in ten minutes.\n\n"
@@ -1833,7 +1953,8 @@ function sp_g_webinar_message( $kind, $r, $w ) {
 	return array( '', '' );
 }
 
-function sp_g_webinar_send( $kind, &$r, $w ) {
+/** $wa: what WhatsApp already answered for this person (the reminders go out in batches), or null to send it here */
+function sp_g_webinar_send( $kind, &$r, $w, $wa = null ) {
 	if ( ! empty( $r['sent'][ $kind ] ) ) {
 		return false;
 	}
@@ -1848,7 +1969,10 @@ function sp_g_webinar_send( $kind, &$r, $w ) {
 		$ok = (bool) sp_g_mail( $r['email'], $subject, $body );
 		$GLOBALS['sp_g_ics'] = '';
 	}
-	$wa = sp_g_whatsapp( $r['phone'], 'webinar_' . $kind, array( $r['first'], $w['title'] ) );
+	if ( null === $wa ) {
+		$got = sp_g_whatsapp( 'webinar_' . $kind, array( $r['id'] => sp_g_webinar_wa_row( $kind, $r, $w ) ) );
+		$wa  = $got[ $r['id'] ];
+	}
 	if ( ! isset( $r['sent'] ) || ! is_array( $r['sent'] ) ) {
 		$r['sent'] = array();
 	}
@@ -1856,7 +1980,8 @@ function sp_g_webinar_send( $kind, &$r, $w ) {
 	return $ok || $wa;
 }
 
-/** every 5 minutes: reminders 24 hours, 2 hours and 10 minutes before the current webinar
+/** every 5 minutes: the community invitation after a seat is confirmed (WhatsApp only, once for a
+    number), and reminders 24 hours, 1 hour and 10 minutes before the current webinar
     (the 10-minute one goes in the run that falls 12 to 7 minutes before the start) */
 function sp_g_webinar_tick( $now = null ) {
 	$real  = ! $now; // tests pass a time and stay off the network
@@ -1872,20 +1997,63 @@ function sp_g_webinar_tick( $now = null ) {
 	$key  = sp_g_webinar_key( $w );
 	$all  = get_option( 'sp_g_webinar_regs', array() );
 	$sent = 0;
-	foreach ( $all as &$r ) {
+	$due  = array();
+	$kind = '';
+	if ( $now >= $start - 12 * MINUTE_IN_SECONDS ) {
+		$kind = '10m';
+	} elseif ( $now >= $start - HOUR_IN_SECONDS ) {
+		$kind = '1h';
+	} elseif ( $now >= $start - DAY_IN_SECONDS ) {
+		$kind = '24h';
+	}
+	$invited = array(); // numbers that already have the community invitation, from any webinar
+	foreach ( $all as $r ) {
+		if ( ! empty( $r['sent']['community'] ) ) {
+			$invited[ $r['phone'] ] = true;
+		}
+	}
+	$invite = array();
+	foreach ( $all as $i => $r ) {
 		if ( $r['webinar'] !== $key || ! in_array( $r['status'], array( 'registered', 'paid' ), true ) ) {
 			continue;
 		}
-		if ( $now >= $start - 12 * MINUTE_IN_SECONDS ) {
-			$sent += sp_g_webinar_send( '10m', $r, $w ) ? 1 : 0;
-		} elseif ( $now >= $start - 2 * HOUR_IN_SECONDS ) {
-			$sent += sp_g_webinar_send( '2h', $r, $w ) ? 1 : 0;
-		} elseif ( $now >= $start - DAY_IN_SECONDS ) {
-			$sent += sp_g_webinar_send( '24h', $r, $w ) ? 1 : 0;
+		if ( empty( $r['tok'] ) ) {
+			$all[ $i ]['tok'] = wp_generate_password( 24, false ); // registrations from before personal links
+		}
+		if ( $kind && empty( $r['sent'][ $kind ] ) ) {
+			$due[ $i ] = $all[ $i ];
+		}
+		// not in the last hour: then only the reminders matter
+		if ( $real && sp_g_whatsapp_on() && ! in_array( $kind, array( '1h', '10m' ), true ) && ! empty( $r['sent']['confirmed'] ) && empty( $invited[ $r['phone'] ] ) ) {
+			$invited[ $r['phone'] ] = true;
+			$invite[ $i ] = $all[ $i ];
 		}
 	}
-	unset( $r );
-	update_option( 'sp_g_webinar_regs', $all, false );
+	// WhatsApp first: ten people a call, so the last person's is not waiting behind everybody's email
+	$wa = array();
+	if ( $due && $real ) {
+		$rows = array();
+		foreach ( $due as $i => $r ) {
+			$rows[ $i ] = sp_g_webinar_wa_row( $kind, $r, $w );
+		}
+		$wa = sp_g_whatsapp( 'webinar_' . $kind, $rows );
+	}
+	foreach ( $due as $i => $r ) {
+		$sent += sp_g_webinar_send( $kind, $r, $w, ! empty( $wa[ $i ] ) ) ? 1 : 0;
+		// marked one by one: if this run is cut short, the next one carries on from here
+		sp_g_webinar_mark( array( $r['id'] => array( 'sent' => array( $kind => $r['sent'][ $kind ] ), 'tok' => $r['tok'] ) ) );
+	}
+	if ( $invite ) {
+		$rows = array();
+		foreach ( $invite as $i => $r ) {
+			$rows[ $i ] = sp_g_webinar_wa_row( 'community', $r, $w );
+		}
+		$marks = array();
+		foreach ( sp_g_whatsapp( 'webinar_community', $rows ) as $i => $ok ) {
+			$marks[ $invite[ $i ]['id'] ] = array( 'sent' => array( 'community' => array( 'at' => time(), 'email' => false, 'wa' => $ok ) ), 'tok' => $invite[ $i ]['tok'] );
+		}
+		sp_g_webinar_mark( $marks );
+	}
 	return $sent;
 }
 add_filter( 'cron_schedules', function ( $s ) {
@@ -1911,7 +2079,7 @@ function sp_g_webinar_confirm_text( $first, $w, $r = null ) {
 		. ( $w['duration'] ? 'It runs for ' . $w['duration'] . ".\n\n" : '' )
 		. ( $join ? 'Your personal joining link: ' . $join . "\nIt opens 30 minutes before we start - in your browser or the Zoom app. It is only for you.\n\n" : '' )
 		. ( $r && sp_g_gcal_url( $r, $w ) ? 'Add it to your Google Calendar: ' . sp_g_gcal_url( $r, $w ) . "\n(The invite attached to this email does the same in Gmail, Apple and Outlook calendars.)\n\n" : '' )
-		. "You will get reminders 24 hours, 2 hours and 10 minutes before, with the joining link. Keep this email - and if you have a question, simply reply to it.\n\n"
+		. "You will get reminders 24 hours, 1 hour and 10 minutes before, with the joining link. Keep this email - and if you have a question, simply reply to it.\n\n"
 		. 'See you there: ' . home_url( '/webinar/' );
 }
 

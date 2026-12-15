@@ -780,7 +780,7 @@
       api('admin/webinar-link', { link: inp.value.trim() }).then(function () { msg.textContent = 'Saved ✓'; save.disabled = false; })
         .catch(function (e) { msg.textContent = e.message; save.disabled = false; });
     } });
-    var when = st ? 'Starts ' + fmt(st) + ' IST. Reminders: ' + fmt(new Date(st - 864e5)) + ', ' + fmt(new Date(st - 72e5)) + ' and ' + fmt(new Date(st - 6e5)) + '.'
+    var when = st ? 'Starts ' + fmt(st) + ' IST. Reminders: ' + fmt(new Date(st - 864e5)) + ', ' + fmt(new Date(st - 36e5)) + ' and ' + fmt(new Date(st - 6e5)) + '.'
       : 'Add Date: and Time: on the page Webinar Details to switch the reminders on.';
     /* Zoom: the meeting is made from the page, and everyone joins from her own link */
     var z = o.webinar_zoom || {}, m = z.meeting;
@@ -794,13 +794,32 @@
       : m ? 'Zoom meeting ' + String(m.id).replace(/(\d{3})(\d{3,4})(\d+)/, '$1 $2 $3') + ' · ' + fmt(new Date(m.start * 1000)) + ' IST · ' + m.minutes + ' min. Start it from your Zoom app - it is in Upcoming.'
       : st ? 'No Zoom meeting yet - it is made automatically within 15 minutes, or press the button.' : 'The Zoom meeting is made once the date is on the page.';
     return h('div', null, [
-      h('p', { class: 'lede', text: 'Emails go out on registration, when you mark a payment as paid, 24 hours, 2 hours and 10 minutes before - to everyone registered or paid for this webinar. Each person gets her own joining link; it opens 30 minutes before the start, in the browser or the Zoom app.' }),
+      h('p', { class: 'lede', text: 'Emails and WhatsApp messages go out on registration, when you mark a payment as paid, 24 hours, 1 hour and 10 minutes before - to everyone registered or paid for this webinar. Each person gets her own joining link; it opens 30 minutes before the start, in the browser or the Zoom app.' }),
       h('p', { class: 'w', style: 'margin:6px 0 10px', text: when }),
       h('p', { class: 'w', style: 'margin:0 0 8px', text: zoomLine + (z.ready && !z.sdk ? ' Joining inside the browser needs the Meeting SDK keys too.' : '') }),
       z.ready ? h('div', { class: 'spg-memf', style: 'margin-bottom:14px' }, [zbtn, zmsg]) : null,
       h('p', { class: 'w', style: 'margin:0 0 6px', text: 'Only if you run the meeting outside this account: paste its link here instead.' }),
       h('div', { class: 'spg-memf' }, [inp, save, msg]),
-      h('p', { class: 'w', style: 'margin-top:8px', text: 'WhatsApp messages start once a WhatsApp Business API is connected.' })]);
+      waBox(o.whatsapp || {})]);
+  }
+  /* WhatsApp through piXelmart: the key is checked before it is saved, and is never shown again */
+  function waBox(wa) {
+    var msg = h('p', { class: 'w', style: 'margin:6px 0 0' });
+    var inp = h('input', { type: 'password', autocomplete: 'off', placeholder: 'pmwa_...', 'aria-label': 'piXelmart WhatsApp key' });
+    var run = function (btn, key) {
+      btn.disabled = true; msg.textContent = 'Checking…';
+      api('admin/whatsapp', { key: key }).then(function (r) {
+        btn.disabled = false; inp.value = '';
+        msg.textContent = !r.on ? 'Disconnected. Only emails go out now.'
+          : 'Connected ✓ ' + (r.phone || '') + ' · ' + r.left + ' messages left today. ' + (r.missing.length ? 'Not approved by Meta yet: ' + r.missing.join(', ') + ' - those messages go by email only.' : 'All six messages are approved.');
+      }).catch(function (e) { btn.disabled = false; msg.textContent = e.message; });
+    };
+    var btn = function (text, key) { var b = h('button', { class: 'spg-btn', type: 'button', style: 'min-height:38px;padding:0 14px', text: text, onclick: function () { run(b, key()); } }); return b; };
+    return h('div', { style: 'margin-top:14px' }, [
+      h('p', { class: 'w', style: 'margin:0 0 6px', text: wa.tail ? 'WhatsApp is connected through piXelmart: ' + (wa.phone || '') + ' (key ending ' + wa.tail + ').' : 'WhatsApp: make a key in piXelmart › My Dashboard › WhatsApp, and paste it here.' }),
+      wa.err ? h('p', { class: 'w', style: 'margin:0 0 6px', text: 'Last WhatsApp problem: ' + wa.err.msg }) : null,
+      h('div', { class: 'spg-memf' }, [inp, btn('Save', function () { return inp.value.trim() || 'empty'; }), wa.tail ? btn('Check', function () { return 'check'; }) : null, wa.tail ? btn('Disconnect', function () { return ''; }) : null]),
+      msg]);
   }
   /* webinar registrations from /webinar/: check UPI payments, mark them paid */
   function webinarBox(list, total) {

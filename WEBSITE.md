@@ -1023,6 +1023,32 @@ approval, start as Free and can upgrade.
   stopped before sending - multipart/mixed > alternative (plain, html,
   text/calendar method=REQUEST) + invite.ics.
 
+## 7r. WhatsApp through piXelmart (15 Dec 2026)
+
+Replaces every "once a WhatsApp Business API is connected" above. Owner's
+word: the 2-hour reminder is now **1 hour** (kind `1h`), and a community
+invitation goes out too.
+- `sp_g_whatsapp( $template, $rows )` posts to piXelmart (`SP_G_WA_API`,
+  header `X-PM-Key`), which sends an approved template from Shashi's own
+  connected number. Ten people a call; a call with no answer is tried once
+  more - the `ref` (`webinar-<reg id>-<kind>`) goes only once.
+- Templates, English: `webinar_unpaid`, `webinar_confirmed`, `webinar_24h`,
+  `webinar_1h`, `webinar_10m`, `webinar_community`. Words:
+  `tools/wa_templates_webinar.php` in the piXelmart repo; the order of the
+  blanks is `sp_g_webinar_wa_row()` - change both together.
+- Key: Admin -> Webinar, checked with piXelmart before it is saved (option
+  `sp_g_whatsapp_api`, never shown again). Last refusal: `sp_g_whatsapp_err`,
+  shown in the same box. No key = emails only, as before.
+- Community invitation: WhatsApp only, from the tick, once for a number, after
+  the confirmation; not in the last hour before the webinar.
+- `sp_g_webinar_mark()` writes `sent` onto a fresh read of the registrations,
+  so somebody who registers while messages go out is not lost.
+- piXelmart's limit is 250 messages a day for a client: the 1-hour and the
+  10-minute reminder fall on one day, so about 120 people.
+- **Still needed: the hPanel cron every 5 minutes.** The tick was 10 minutes
+  late when read on 15 Dec.
+- Backup before this: `~/sp-backups/wa-20261215/`.
+
 ## 8. Sharing
 
 There were **no Open Graph tags at all**, which is why WhatsApp showed no
