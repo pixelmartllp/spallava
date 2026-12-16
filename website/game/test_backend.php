@@ -44,6 +44,10 @@ if ( ! function_exists( 'wp_mail' ) ) { function wp_mail( $to, $s, $b, $h = arra
 if ( ! function_exists( 'user_can' ) ) { function user_can( $u ) { return is_object( $u ) && in_array( $u->ID, isset( $GLOBALS['staff'] ) ? $GLOBALS['staff'] : array(), true ); }
 	function get_users( $a ) { $ids = array(); foreach ( (array) $a['meta_value'] as $v ) { $ids = array_merge( $ids, isset( $GLOBALS['users'][ $v ] ) ? $GLOBALS['users'][ $v ] : array() ); } return array_map( 'get_userdata', $ids ); }
 	function get_user_by() { return false; }
+	function email_exists() { return isset( $GLOBALS['taken'] ) ? $GLOBALS['taken'] : 0; }
+	function username_exists() { return false; }
+	function sanitize_user( $u ) { return $u; }
+	function wp_insert_user( $a ) { $GLOBALS['meta'][600] = array( 'first_name' => $a['first_name'] ); return 600; }
 	function delete_transient( $k ) { unset( $GLOBALS['tr'][ $k ] ); }
 	function wp_salt() { return 's'; }
 	function wp_rand( $a, $b ) { return mt_rand( $a, $b ); }
@@ -89,7 +93,7 @@ ok( 'guest IQ L2 allowed', ! ( call( '/quiz', array( 'level' => 2 ) ) instanceof
 ok( 'answers never in quiz payload', ! isset( $q['questions'][0]['a'] ) );
 
 // member
-$GLOBALS['uid'] = 7;
+$GLOBALS['uid'] = 7; $GLOBALS['meta'][7]['sp_plan'] = 'starter';
 $mindL1 = array_keys( array_filter( $bank, function ( $x ) { return isset( $x['tr'] ) && 'mind' === $x['tr'] && 1 === $x['l']; } ) );
 $r = call( '/answer', array( 'id' => $mindL1[0], 'choice' => $bank[ $mindL1[0] ]['a'] ) );
 ok( 'mindset right answer pays mind_points (2)', 2 === $r['awarded'] && 2 === $r['points'] );
@@ -129,6 +133,7 @@ ok( 'UK number accepted, trunk zero dropped', '+44 7911123456' === sp_g_phone( '
 ok( 'India number with a leading 0', '+91 9876543210' === sp_g_phone( '91', '09876543210' ) );
 ok( 'too short refused', sp_g_phone( '1', '123' ) instanceof WP_Error );
 
+delete_user_meta( 7, 'sp_plan' );
 // missions: buttons for everyone, the inside only for paid members
 $GLOBALS['page'] = (object) array( 'post_status' => 'publish', 'post_content' => '<p>' . str_replace( "\n", '</p><p>', trim( file_get_contents( __DIR__ . '/missions.txt' ) ) ) . '</p>' );
 $m = call( '/missions' );
@@ -277,9 +282,13 @@ ok( 'somebody who registered while messages were going out is kept', 2 === count
 $m = isset( $GLOBALS['meta'][77] ) ? $GLOBALS['meta'][77] : null;
 $GLOBALS['meta'][77] = array( 'sp_phone' => '+91 9812345688', 'first_name' => 'Asha' );
 $GLOBALS['wa'] = array(); $GLOBALS['mails'] = array();
-sp_g_new_account( 77 );
+$row77 = array( 'id' => 'U-1', 'label' => 'Unlocking Power (Starter)', 'amount' => 9999, 'mode' => 'upi', 'name' => 'Asha Rani', 'email' => 'asha@example.com', 'phone' => '+91 9812345688', 'utr' => '412345678901' );
+sp_g_new_account( 77, $row77 );
+ok( 'a new account: both are emailed, nothing on WhatsApp before she pays', 2 === count( $GLOBALS['mails'] ) && array() === $sends() && 'pending' === sp_g_status( 77 ) );
+$GLOBALS['mails'] = array();
+sp_g_payment_sent( 77, $row77 ); sp_g_payment_sent( 77, $row77 );
 $s = $sends();
-ok( 'a new account: both emails, and one WhatsApp message', 2 === count( $GLOBALS['mails'] ) && 1 === count( $s ) && 'account_created' === $s[0][1]['trigger'] && array( 'Asha' ) === $s[0][1]['rows'][0]['values'] && '+91 9812345688' === $s[0][1]['rows'][0]['to'] );
+ok( 'payment sent: she is told once by email and WhatsApp, Shashi each time', 3 === count( $GLOBALS['mails'] ) && 1 === count( $s ) && 'account_created' === $s[0][1]['trigger'] && array( 'Asha' ) === $s[0][1]['rows'][0]['values'] && '+91 9812345688' === $s[0][1]['rows'][0]['to'] );
 unset( $GLOBALS['meta'][77] ); if ( $m ) { $GLOBALS['meta'][77] = $m; }
 $r = call( '/admin/whatsapp', array( 'key' => '' ) );
 ok( 'disconnect removes the key', false === $r['on'] && ! sp_g_whatsapp_on() );
@@ -308,40 +317,47 @@ $pl  = json_decode( base64_decode( strtr( $pp[1], '-_', '+/' ) ), true );
 ok( 'SDK signature is a valid HS256 token for this meeting', 3 === count( $pp ) && '987654321' === $pl['mn'] && 0 === $pl['role'] && 'KEY123' === $pl['appKey']
 	&& rtrim( strtr( base64_encode( hash_hmac( 'sha256', $pp[0] . '.' . $pp[1], 'SECRET456', true ) ), '+/', '-_' ), '=' ) === $pp[2] && $pl['exp'] > time() );
 unset( $GLOBALS['opts']['sp_g_webinar_link'] );
-// approval, Free membership, upgrade (owner, 3 Dec 2026)
+// join, pay, confirm (owner, 16 Dec 2026): no free membership
 $GLOBALS['uid'] = 7;
 $GLOBALS['meta'][7]['first_name'] = 'Asha';
 $GLOBALS['meta'][7]['sp_phone'] = '+91 9814012345';
 ok( 'an account from before approval existed counts as approved', 'approved' === sp_g_status( 7 ) );
+delete_user_meta( 7, 'sp_plan' );
+ok( '... but without a membership it opens nothing', 0 === sp_g_uid() && false === sp_g_me()['member'] );
 $GLOBALS['meta'][7]['sp_status'] = 'pending';
 $before = (int) sp_g_meta( 7, 'sp_points', 0 );
-$GLOBALS['mails'] = array();
-sp_g_new_account( 7 );
-ok( 'a new account waits, and both Shashi and the member are told', 'pending' === sp_g_status( 7 ) && 2 === count( $GLOBALS['mails'] ) );
-ok( 'a waiting account plays as a guest - no points', 0 === sp_g_uid() );
-$me = sp_g_me();
-ok( 'the portal is told the account is waiting', 'pending' === $me['status'] && empty( $me['ledger'] ) );
-$GLOBALS['mails'] = array();
-$r = call( '/admin/approve', array( 'uid' => 7, 'action' => 'approve' ) );
-ok( 'approve: Free member, welcome email', is_array( $r ) && 'approved' === sp_g_status( 7 ) && 1 === count( $GLOBALS['mails'] ) && 7 === sp_g_uid() );
-ok( 'approve: the welcome bonus arrives with approval', (int) sp_g_meta( 7, 'sp_points', 0 ) === $before + sp_g_conf()['signup_bonus'] );
-ok( 'approving twice is refused', call( '/admin/approve', array( 'uid' => 7, 'action' => 'approve' ) ) instanceof WP_Error );
 $GLOBALS['opts']['sp_g_upgrades'] = array();
+ok( 'confirming somebody who chose nothing is refused', call( '/admin/approve', array( 'uid' => 7, 'action' => 'approve' ) ) instanceof WP_Error && 'pending' === sp_g_status( 7 ) );
 $g = call( '/upgrade', array( 'plan' => 'gold' ) );
-ok( 'upgrade above Rs 1 lakh goes by bank transfer', is_array( $g ) && 'bank' === $g['mode'] && 'unpaid' === $g['status'] );
+ok( 'above Rs 1 lakh goes by bank transfer', is_array( $g ) && 'bank' === $g['mode'] && 'unpaid' === $g['status'] );
 $st = call( '/upgrade', array( 'plan' => 'starter' ) );
-ok( 'upgrade to Starter is paid by UPI', is_array( $st ) && 'upi' === $st['mode'] && 9999 === $st['amount'] );
+ok( 'Starter is paid by UPI', is_array( $st ) && 'upi' === $st['mode'] && 9999 === $st['amount'] );
+ok( 'changing her mind while joining closes the first request', 'rejected' === $GLOBALS['opts']['sp_g_upgrades'][1]['status'] && call( '/upgrade/paid', array( 'id' => $g['id'], 'utr' => '412345678901' ) ) instanceof WP_Error );
 $again = call( '/upgrade', array( 'plan' => 'starter' ) );
 ok( 'asking again returns the same open request', $again['id'] === $st['id'] && 2 === count( $GLOBALS['opts']['sp_g_upgrades'] ) );
-ok( 'an unknown plan is refused', call( '/upgrade', array( 'plan' => 'rrr' ) ) instanceof WP_Error );
+ok( 'the Rs 999 program can be chosen', 999 === call( '/upgrade', array( 'plan' => 'rrr' ) )['amount'] );
+$st = call( '/upgrade', array( 'plan' => 'starter' ) );
+ok( 'an unknown plan is refused', call( '/upgrade', array( 'plan' => 'free' ) ) instanceof WP_Error );
 ok( 'a short UPI reference is refused', call( '/upgrade/paid', array( 'id' => $st['id'], 'utr' => '12' ) ) instanceof WP_Error );
 $p = call( '/upgrade/paid', array( 'id' => $st['id'], 'utr' => '412345678901' ) );
 ok( 'UPI reference saved for Shashi to check', is_array( $p ) && 'payment_sent' === $p['status'] );
-$p = call( '/admin/upgrade', array( 'id' => $st['id'], 'action' => 'paid', 'until' => '2027-12-31' ) );
-ok( 'marked paid: the plan is on with its end date', is_array( $p ) && 'starter' === get_user_meta( 7, 'sp_plan', true ) && '2027-12-31' === get_user_meta( 7, 'sp_plan_until', true ) );
-ok( 'a bad end date is refused', call( '/admin/upgrade', array( 'id' => $g['id'], 'action' => 'paid', 'until' => '31/12/2027' ) ) instanceof WP_Error );
+$me = sp_g_me();
+ok( 'paid but not confirmed: the portal stays shut, and she sees her request', 0 === sp_g_uid() && 'pending' === $me['status'] && empty( $me['ledger'] ) && 'payment_sent' === $me['upgrades'][0]['status'] && ! isset( $me['upgrades'][0]['utr'] ) );
+ok( 'a bad end date is refused', call( '/admin/approve', array( 'uid' => 7, 'action' => 'approve', 'until' => '31/12/2027' ) ) instanceof WP_Error );
+$GLOBALS['mails'] = array();
+$r = call( '/admin/approve', array( 'uid' => 7, 'action' => 'approve', 'until' => '2027-12-31' ) );
+ok( 'one confirm: payment, membership and account, one email', is_array( $r ) && 'approved' === sp_g_status( 7 ) && 7 === sp_g_uid() && 'starter' === get_user_meta( 7, 'sp_plan', true ) && '2027-12-31' === get_user_meta( 7, 'sp_plan_until', true ) && 'paid' === sp_g_my_requests( 7 )[0]['status'] && 1 === count( $GLOBALS['mails'] ) );
+ok( '... with the welcome bonus, once', (int) sp_g_meta( 7, 'sp_points', 0 ) === $before + sp_g_conf()['signup_bonus'] );
+ok( 'confirming twice is refused', call( '/admin/approve', array( 'uid' => 7, 'action' => 'approve' ) ) instanceof WP_Error );
+$GLOBALS['meta'][7]['sp_plan_until'] = '2020-01-01';
+ok( 'an ended membership closes the portal', 0 === sp_g_uid() );
+$m = call( '/upgrade', array( 'plan' => 'mentor' ) );
+$GLOBALS['mails'] = array();
+$p = call( '/admin/upgrade', array( 'id' => $m['id'], 'action' => 'paid', 'until' => '' ) );
+ok( 'a renewal marked paid opens it again, no second bonus', is_array( $p ) && 7 === sp_g_uid() && 1 === count( $GLOBALS['mails'] ) && (int) sp_g_meta( 7, 'sp_points', 0 ) === $before + sp_g_conf()['signup_bonus'] );
 $GLOBALS['meta'][7]['sp_status'] = 'rejected';
 ok( 'a declined account is not a member', 0 === sp_g_uid() && 'rejected' === sp_g_me()['status'] );
+ok( 'the password sign-up is gone', ! isset( $GLOBALS['routes']['/register'] ) );
 $GLOBALS['meta'][7]['sp_status'] = 'approved';
 delete_user_meta( 7, 'sp_plan' );
 // calendar invite and Google Calendar link (owner, 3 Dec 2026)
@@ -374,8 +390,23 @@ ok( '... still off while Meta has not approved it', ! sp_g_otp_wa_ready() );
 sp_g_otp_wa_note( array( 'triggers' => array( 'login_otp' => '' ) ) );
 ok( '... on by itself after that', sp_g_otp_wa_ready() );
 $again();
-$unknown = call( '/otp/send', $mob );
-ok( 'a number nobody has: same answer, nothing sent', array( 'ok' => true, 'sent' => true ) === $unknown && array() === $GLOBALS['wa'] && array() === $GLOBALS['mails'] );
+$unknown = call( '/otp/send', $mob ); $c0 = $lastcode();
+ok( 'a new number: gets a code on WhatsApp, no email', array( 'ok' => true, 'sent' => true ) === $unknown && 1 === count( $sends() ) && array() === $GLOBALS['mails'] );
+ok( '... a wrong code opens nothing', call( '/otp/verify', $mob + array( 'code' => '000000' ) ) instanceof WP_Error );
+$r = call( '/otp/verify', $mob + array( 'code' => $c0 ) );
+ok( '... the right one leads to the details form, signed in as nobody', ! empty( $r['need_profile'] ) && strlen( $r['ticket'] ) >= 20 && 0 === $GLOBALS['uid'] );
+$form = array( 'ticket' => $r['ticket'], 'first_name' => 'Neha', 'last_name' => 'K', 'email' => 'neha@example.com', 'plan' => 'starter', 'consent' => 1 );
+ok( 'details: a made-up ticket is refused', call( '/otp/profile', array( 'ticket' => 'x' ) + $form ) instanceof WP_Error );
+ok( 'details: no ticket is refused', call( '/otp/profile', array( 'ticket' => '' ) + $form ) instanceof WP_Error );
+ok( 'details: a membership must be chosen', 'sp_plan' === call( '/otp/profile', array( 'plan' => '' ) + $form )->get_error_code() );
+$GLOBALS['taken'] = 900;
+ok( 'details: an email with an account never signs her in to it', 'sp_exists' === call( '/otp/profile', $form )->get_error_code() && 0 === $GLOBALS['uid'] );
+$GLOBALS['taken'] = 0; $GLOBALS['mails'] = array(); $GLOBALS['opts']['sp_g_upgrades'] = array();
+$r = call( '/otp/profile', $form );
+ok( 'details: the account is made, closed, with her request to pay', is_array( $r ) && 'pending' === $r['status'] && 'unpaid' === $r['upgrades'][0]['status'] && 9999 === $r['upgrades'][0]['amount'] && '+91 9812345600' === get_user_meta( 600, 'sp_phone', true ) && 0 === sp_g_uid() && ! empty( $r['pay']['upi'] ) );
+ok( 'details: the ticket works once', call( '/otp/profile', $form ) instanceof WP_Error );
+$again(); $GLOBALS['tr'][ 'sp_g_otp_wa_' . wp_date( 'Ymd' ) ] = 60; call( '/otp/send', $mob );
+ok( 'after 60 codes a day a new number has to wait - members do not', array() === $GLOBALS['wa'] );
 $GLOBALS['users'] = array( '+91 9812345600' => array( 501 ) );
 $GLOBALS['meta'][501] = array( 'sp_status' => 'approved', 'sp_points' => 0 );
 $again();

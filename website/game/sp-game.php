@@ -52,6 +52,7 @@ function sp_g_conf() {
 		),
 		// rupees; Gold follows the price of 10g of 24K gold, so it is an option the Admin tab can change
 		'prices'       => array(
+			'rrr'     => 999,
 			'starter' => 9999,
 			'gold'    => (int) get_option( 'sp_g_gold_price', 126150 ),
 			'diamond' => 499999,
@@ -157,9 +158,10 @@ function sp_g_plan( $uid ) {
 	return array( 'key' => $key, 'label' => isset( $plans[ $key ] ) ? $plans[ $key ] : '', 'until' => $until, 'active' => $live );
 }
 
-/** account approval (owner, 3 Dec 2026): a new account waits for Shashi
-    ("pending"), then is a Free member ("approved") who can upgrade, or is
-    declined ("rejected"). Accounts from before carry no flag: approved. */
+/** account approval (owner, 16 Dec 2026): a new account is "pending" - she pays,
+    Shashi checks the payment - then "approved", or declined ("rejected").
+    There is no free membership: approved without a live plan opens nothing.
+    Accounts from before carry no flag: approved. */
 function sp_g_status( $uid ) {
 	if ( ! $uid ) {
 		return '';
@@ -171,29 +173,136 @@ function sp_g_status( $uid ) {
 	return '' === $s ? 'approved' : $s;
 }
 
-/** the signed-in member, or 0 while the account waits for approval */
+/** the signed-in member, or 0: not confirmed by Shashi yet, or no live membership */
 function sp_g_uid() {
 	$uid = get_current_user_id();
-	return $uid && 'approved' === sp_g_status( $uid ) ? $uid : 0;
+	return $uid && 'approved' === sp_g_status( $uid ) && sp_g_is_member( $uid ) ? $uid : 0;
 }
 
-/** a new account: waits for Shashi, who is told; the person is told what happens next */
-function sp_g_new_account( $uid ) {
+/** a new account: details saved, payment next. $row is the membership she chose. */
+function sp_g_new_account( $uid, $row ) {
 	update_user_meta( $uid, 'sp_status', 'pending' );
 	update_user_meta( $uid, 'sp_applied', time() );
 	$u    = get_userdata( $uid );
 	$conc = sp_g_meta( $uid, 'sp_concern', array( 'text' => '' ) );
-	wp_mail( sp_g_conf()['notify'], 'New member waiting for approval: ' . $u->display_name,
-		implode( "\n", array( $u->display_name . ' signed up for the Member Portal and is waiting for your approval.', '',
+	wp_mail( sp_g_conf()['notify'], 'New membership application: ' . $u->display_name . ' - ' . $row['label'] . ' (not paid yet)',
+		implode( "\n", array( $u->display_name . ' wants to join: ' . $row['label'] . ' (Rs ' . number_format( $row['amount'] ) . ').', '',
 			'Email: ' . $u->user_email, 'WhatsApp: ' . sp_g_meta( $uid, 'sp_phone', '' ),
 			'Occupation: ' . ( sp_g_meta( $uid, 'sp_occupation', '' ) ? sp_g_meta( $uid, 'sp_occupation', '' ) : '-' ),
 			! empty( $conc['text'] ) ? "\nWhat she is going through (confidential):\n" . $conc['text'] : '', '',
-			'Approve or decline: ' . home_url( '/#admin' ) ) ),
+			'bank' === $row['mode'] ? 'This is above the UPI limit: please send her the bank transfer details on WhatsApp.'
+				: 'She has been shown the UPI payment step. You get another email when she sends the transaction ID.', '',
+			'See it in Admin: ' . home_url( '/#admin' ) ) ),
 		array( 'Content-Type: text/plain; charset=UTF-8' ) );
-	sp_g_mail( $u->user_email, 'Your membership request is with Shashi',
-		'Hi ' . get_user_meta( $uid, 'first_name', true ) . ",\n\nThank you for joining. Shashi welcomes every new member personally, so she looks at each request herself. You will get an email as soon as your Free membership is active.\n\n"
-		. "If you would like to say hello in the meantime, message her on WhatsApp: https://wa.me/919876732099" );
-	sp_g_whatsapp( 'account_created', array( $uid => array( 'to' => sp_g_meta( $uid, 'sp_phone', '' ), 'values' => array( get_user_meta( $uid, 'first_name', true ) ), 'ref' => 'account-' . $uid ) ) );
+	sp_g_mail( $u->user_email, 'One step left: your payment for ' . $row['label'],
+		'Hi ' . get_user_meta( $uid, 'first_name', true ) . ",\n\nThank you for choosing " . $row['label'] . '. Your details are saved (request ' . $row['id'] . ").\n\n"
+		. 'To complete it, pay Rs ' . number_format( $row['amount'] ) . ( 'bank' === $row['mode'] ? ' by bank transfer - Shashi sends you the details on WhatsApp' : ' by UPI' )
+		. " and enter the transaction ID here: https://members.shashipallava.com/\n\n"
+		. 'Shashi checks every payment herself. Your Member Portal opens once she has confirmed yours.' );
+}
+
+/** she has sent her payment reference: Shashi checks it, and she hears what happens next */
+function sp_g_payment_sent( $uid, $r ) {
+	$new = 'pending' === sp_g_status( $uid );
+	wp_mail( sp_g_conf()['notify'], ( $new ? 'New member paid - please confirm: ' : 'Membership payment to check ' . $r['id'] . ': ' ) . $r['name'] . ' - ' . $r['label'],
+		implode( "\n", array( $r['name'] . ' says they paid Rs ' . number_format( $r['amount'] ) . ' for ' . $r['label'] . '.', '',
+			'Transaction ID: ' . $r['utr'], 'WhatsApp: ' . $r['phone'], 'Email: ' . $r['email'], '',
+			( $new ? 'Check the money has arrived, then confirm the account: ' : 'Check it, then mark it paid: ' ) . home_url( '/#admin' ) ) ),
+		array( 'Content-Type: text/plain; charset=UTF-8' ) );
+	if ( ! $new || sp_g_meta( $uid, 'sp_told', 0 ) ) {
+		return;
+	}
+	update_user_meta( $uid, 'sp_told', 1 );
+	$first = get_user_meta( $uid, 'first_name', true );
+	sp_g_mail( $r['email'], 'We have your payment details - Shashi confirms your account next',
+		'Hi ' . $first . ",\n\nThank you. We have your transaction ID " . $r['utr'] . ' for ' . $r['label'] . ".\n\n"
+		. "Shashi checks the payment herself and then opens your account. You will get an email as soon as you can sign in to the Member Portal.\n\n"
+		. 'If you would like to say hello in the meantime, message her on WhatsApp: https://wa.me/919876732099' );
+	sp_g_whatsapp( 'account_created', array( $uid => array( 'to' => $r['phone'], 'values' => array( $first ), 'ref' => 'account-' . $uid ) ) );
+}
+
+/** one membership request, from sign-up or from inside the portal: U-XXXXX */
+function sp_g_upgrade_open( $uid, $plan ) {
+	$conf = sp_g_conf();
+	$all  = get_option( 'sp_g_upgrades', array() );
+	$live = sp_g_is_member( $uid );
+	$hit  = null;
+	foreach ( $all as &$r ) {
+		if ( (int) $r['uid'] !== $uid || ! in_array( $r['status'], array( 'unpaid', 'payment_sent' ), true ) ) {
+			continue;
+		}
+		if ( $r['plan'] === $plan ) {
+			$hit = $hit ? $hit : $r; // the open one, again
+		} elseif ( ! $live && 'unpaid' === $r['status'] ) {
+			$r['status'] = 'rejected'; // somebody still joining changed her mind: one open request at a time
+			$r['closed'] = time();
+		}
+	}
+	unset( $r );
+	if ( ! $hit ) {
+		$u      = get_userdata( $uid );
+		$amount = (int) $conf['prices'][ $plan ];
+		$hit    = array( 'id' => 'U-' . strtoupper( wp_generate_password( 5, false ) ), 'uid' => $uid, 'name' => $u->display_name, 'email' => $u->user_email,
+			'phone' => sp_g_meta( $uid, 'sp_phone', '' ), 'plan' => $plan, 'label' => $conf['plans'][ $plan ], 'amount' => $amount,
+			'mode' => $amount > SP_G_UPI_MAX ? 'bank' : 'upi', 'status' => 'unpaid', 'utr' => '', 'at' => time(), 'fresh' => true );
+		array_unshift( $all, array_diff_key( $hit, array( 'fresh' => 1 ) ) );
+	}
+	update_option( 'sp_g_upgrades', array_slice( $all, 0, 2000 ), false );
+	return $hit;
+}
+
+/** her open request, newest first: the one Shashi confirms */
+function sp_g_open_request( $uid ) {
+	$hit = null;
+	foreach ( get_option( 'sp_g_upgrades', array() ) as $r ) {
+		if ( (int) $r['uid'] !== (int) $uid ) {
+			continue;
+		}
+		if ( 'payment_sent' === $r['status'] ) {
+			return $r;
+		}
+		if ( 'unpaid' === $r['status'] && ! $hit ) {
+			$hit = $r;
+		}
+	}
+	return $hit;
+}
+
+/** what she may see of her own requests */
+function sp_g_my_requests( $uid ) {
+	$ups = array();
+	foreach ( get_option( 'sp_g_upgrades', array() ) as $r ) {
+		if ( (int) $r['uid'] === (int) $uid ) {
+			$ups[] = array_intersect_key( $r, array_flip( array( 'id', 'plan', 'label', 'amount', 'mode', 'status', 'at' ) ) );
+		}
+	}
+	return array_slice( $ups, 0, 10 );
+}
+
+/** switch a membership on; a waiting account is confirmed with it. True when this opened the account. */
+function sp_g_activate( $uid, $plan, $until ) {
+	update_user_meta( $uid, 'sp_plan', $plan );
+	update_user_meta( $uid, 'sp_plan_until', $until );
+	$new = 'approved' !== sp_g_status( $uid );
+	if ( $new ) {
+		update_user_meta( $uid, 'sp_status', 'approved' );
+		update_user_meta( $uid, 'sp_approved', time() );
+	}
+	$bonus = sp_g_conf()['signup_bonus'];
+	if ( $new && $bonus && ! sp_g_meta( $uid, 'sp_bonus_given', 0 ) ) {
+		sp_g_award( $uid, $bonus, 'Welcome bonus' );
+		update_user_meta( $uid, 'sp_bonus_given', 1 );
+	}
+	$u     = get_userdata( $uid );
+	$label = sp_g_conf()['plans'][ $plan ];
+	$till  = $until ? ' until ' . $until : '';
+	if ( $new ) {
+		sp_g_mail( $u->user_email, 'Welcome - your account is confirmed',
+			'Hi ' . get_user_meta( $uid, 'first_name', true ) . ",\n\nShashi has confirmed your payment and your account. Your " . $label . ' membership is active' . $till . ".\n\n"
+			. "Sign in to your Member Portal: https://members.shashipallava.com/\n\n"
+			. 'Use your WhatsApp number (' . sp_g_meta( $uid, 'sp_phone', '' ) . ') or this email address. We send you a one-time code, so there is no password to remember.' );
+	}
+	return $new;
 }
 
 /** missions are for paid members; staff can always see them */
@@ -300,8 +409,8 @@ function sp_g_otp_key( $email ) {
 	return 'sp_otp_' . md5( strtolower( trim( $email ) ) );
 }
 
-/* ---- the same code on WhatsApp, for members who already have an account ----
-   A new member still starts with her email: we need it for her approval. */
+/* ---- the same code on WhatsApp: how members sign in, and how a new member
+   starts (owner, 16 Dec 2026) - her number is proved before she fills anything in ---- */
 
 /** on once piXelmart holds a Meta-approved template for login_otp; the answer is kept for an hour */
 function sp_g_otp_wa_ready() {
@@ -327,12 +436,17 @@ function sp_g_otp_wa_note( $b ) {
 	update_option( 'sp_g_wa_otp', array( 'ok' => isset( $b['triggers']['login_otp'] ) && '' === (string) $b['triggers']['login_otp'], 'at' => time() ), true );
 }
 
+/** every account with this number */
+function sp_g_phone_owners( $phone ) {
+	// the first accounts (October 2026) kept an Indian number as ten bare digits
+	$as = 0 === strpos( $phone, '+91 ' ) ? array( $phone, substr( $phone, 4 ) ) : array( $phone );
+	return get_users( array( 'meta_key' => 'sp_phone', 'meta_value' => $as, 'meta_compare' => 'IN', 'number' => 10 ) );
+}
+
 /** the one member who owns this number, or null: approved first, never staff, never a guess between two */
 function sp_g_user_by_phone( $phone ) {
 	$ok = $all = array();
-	// the first accounts (October 2026) kept an Indian number as ten bare digits
-	$as = 0 === strpos( $phone, '+91 ' ) ? array( $phone, substr( $phone, 4 ) ) : array( $phone );
-	foreach ( get_users( array( 'meta_key' => 'sp_phone', 'meta_value' => $as, 'meta_compare' => 'IN', 'number' => 10 ) ) as $u ) {
+	foreach ( sp_g_phone_owners( $phone ) as $u ) {
 		if ( user_can( $u, 'edit_posts' ) ) {
 			continue;
 		}
@@ -347,7 +461,7 @@ function sp_g_user_by_phone( $phone ) {
 /**
  * Send a sign-in code to a WhatsApp number. The answer is the same whether or not
  * the number is a member's, so nobody can use the form to find out who is one.
- * If WhatsApp does not take it, the same code goes to her email.
+ * If WhatsApp does not take it, a member gets the same code by email.
  */
 function sp_g_otp_send_phone( $phone ) {
 	$key = sp_g_otp_key( 'tel:' . $phone );
@@ -362,15 +476,17 @@ function sp_g_otp_send_phone( $phone ) {
 	set_transient( $key . '_n', $n + 1, HOUR_IN_SECONDS );
 	set_transient( $key . '_cd', 1, 50 );
 	$user = sp_g_user_by_phone( $phone );
-	if ( $user ) {
+	// a number nobody has is a new member starting; two owners or a staff number get nothing
+	if ( $user || ! sp_g_phone_owners( $phone ) ) {
 		$conf = sp_g_conf();
 		$code = (string) random_int( 100000, 999999 );
-		set_transient( $key, array( 'h' => hash_hmac( 'sha256', $code, wp_salt( 'auth' ) ), 'n' => 0, 'uid' => $user->ID ), $conf['otp_ttl'] );
-		// codes may use 100 of the day's 250 messages; the rest stay free for webinar reminders
+		set_transient( $key, array( 'h' => hash_hmac( 'sha256', $code, wp_salt( 'auth' ) ), 'n' => 0, 'uid' => $user ? $user->ID : 0 ), $conf['otp_ttl'] );
+		// codes may use 100 of the day's 250 messages; the rest stay free for webinar reminders.
+		// The last 40 are for members, so strangers' numbers can never lock members out.
 		$day  = 'sp_g_otp_wa_' . wp_date( 'Ymd' );
 		$used = (int) get_transient( $day );
 		$sent = false;
-		if ( $used < 100 ) {
+		if ( $used < ( $user ? 100 : 60 ) ) {
 			set_transient( $day, $used + 1, DAY_IN_SECONDS );
 			$b    = sp_g_whatsapp_call( 'send', array( 'trigger' => 'login_otp', 'optin' => true, 'rows' => array( array( 'to' => $phone, 'values' => array( $code ), 'ref' => 'otp-' . wp_generate_password( 16, false ) ) ) ), '', 12 );
 			$sent = ! is_wp_error( $b ) && ! empty( $b['rows'][0]['ok'] );
@@ -379,7 +495,7 @@ function sp_g_otp_send_phone( $phone ) {
 				update_option( 'sp_g_whatsapp_err', array( 'at' => time(), 'msg' => 'login_otp: ' . $why ), false );
 			}
 		}
-		if ( ! $sent ) {
+		if ( ! $sent && $user ) {
 			sp_g_otp_mail( $user->user_email, $code );
 		}
 	}
@@ -397,7 +513,7 @@ function sp_g_otp_verify_phone( $phone, $code ) {
 	$conf = sp_g_conf();
 	$rec  = get_transient( $key );
 	$no   = sp_g_err( 'sp_otp_bad', 'That code is not right, or it has expired. Try again, ask for a new one, or use your email.', 403 );
-	if ( ! is_array( $rec ) || empty( $rec['uid'] ) ) {
+	if ( ! is_array( $rec ) || ! isset( $rec['uid'] ) ) {
 		return $no;
 	}
 	if ( ! hash_equals( $rec['h'], hash_hmac( 'sha256', $code, wp_salt( 'auth' ) ) ) ) {
@@ -410,6 +526,12 @@ function sp_g_otp_verify_phone( $phone, $code ) {
 		return $no;
 	}
 	delete_transient( $key );
+	if ( ! $rec['uid'] ) {
+		// her number is proved and she has no account: this ticket lets her fill in her details once
+		$ticket = wp_generate_password( 40, false );
+		set_transient( 'sp_join_' . md5( $ticket ), $phone, HOUR_IN_SECONDS );
+		return array( 'need_profile' => true, 'ticket' => $ticket );
+	}
 	$user = get_userdata( $rec['uid'] );
 	if ( ! $user || user_can( $user, 'edit_posts' ) ) {
 		return $no;
@@ -429,7 +551,8 @@ function sp_g_me() {
 	$status = sp_g_status( $uid );
 	if ( $uid && 'approved' !== $status ) {
 		$u = wp_get_current_user();
-		return array( 'logged_in' => true, 'status' => $status, 'is_admin' => false, 'otp' => sp_g_otp_ready(),
+		return array( 'logged_in' => true, 'status' => $status, 'is_admin' => false, 'otp' => sp_g_otp_ready(), 'otp_wa' => sp_g_otp_wa_ready(),
+			'upgrades' => sp_g_my_requests( $uid ), 'pay' => array( 'upi' => sp_g_webinar()['upi'], 'payee' => sp_g_webinar()['payee'], 'upi_max' => SP_G_UPI_MAX ),
 			'name' => $u->display_name, 'email' => $u->user_email, 'phone' => sp_g_meta( $uid, 'sp_phone', '' ),
 			'applied' => (int) sp_g_meta( $uid, 'sp_applied', 0 ), 'member' => false, 'points' => 0, 'plan' => '',
 			'conf' => array_intersect_key( sp_g_conf(), array_flip( array( 'per_level', 'daily_cap', 'unlock', 'guest_levels', 'min_redeem', 'items', 'prices', 'mind_points', 'mind_unlock', 'mind_levels' ) ) ),
@@ -467,13 +590,7 @@ function sp_g_me() {
 			}
 		}
 		$out['requests'] = array_slice( $mine, 0, 20 );
-		$ups             = array();
-		foreach ( get_option( 'sp_g_upgrades', array() ) as $r ) {
-			if ( (int) $r['uid'] === $uid ) {
-				$ups[] = array_intersect_key( $r, array_flip( array( 'id', 'plan', 'label', 'amount', 'mode', 'status', 'at' ) ) );
-			}
-		}
-		$out['upgrades'] = array_slice( $ups, 0, 10 );
+		$out['upgrades'] = sp_g_my_requests( $uid );
 		$out['pay']      = array( 'upi' => sp_g_webinar()['upi'], 'payee' => sp_g_webinar()['payee'], 'upi_max' => SP_G_UPI_MAX );
 	}
 	return $out;
@@ -610,7 +727,7 @@ add_action( 'clear_auth_cookie', function () {
    and under which version of the privacy notice (Section 6(10)). Bump
    SP_G_NOTICE whenever the policy page changes what we collect or why. */
 if ( ! defined( 'SP_G_NOTICE' ) ) {
-	define( 'SP_G_NOTICE', '2026-12-03' );
+	define( 'SP_G_NOTICE', '2026-12-16' );
 }
 /* above this a membership is paid by bank transfer: most UPI apps stop at Rs 1 lakh a day */
 if ( ! defined( 'SP_G_UPI_MAX' ) ) {
@@ -762,34 +879,63 @@ add_action( 'rest_api_init', function () {
 			}
 			return sp_g_sign_in( $user->ID );
 		}
-		// a verified email with no account yet: hold it while they add their name
+		if ( sp_g_otp_wa_ready() ) {
+			return sp_g_err( 'sp_start_wa', 'There is no account with this email yet. New here? Go back and start with your WhatsApp number.', 404 );
+		}
+		// WhatsApp codes are off: a verified email with no account yet - hold it while they add their name
 		set_transient( $key . '_ok', 1, 20 * MINUTE_IN_SECONDS );
 		return array( 'need_profile' => true );
 	} ) );
 
+	/* her details and the membership she chooses: the account is made, unpaid and
+	   closed, and the answer carries the payment step. With WhatsApp codes on, the
+	   number is the proved one (ticket); without them, the email is. */
 	register_rest_route( $ns, '/otp/profile', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
-		$email = sanitize_email( (string) $req->get_param( 'email' ) );
-		$key   = sp_g_otp_key( $email );
-		if ( ! get_transient( $key . '_ok' ) ) {
-			return sp_g_err( 'sp_otp_gone', 'Please verify your email again.', 403 );
+		$email  = sanitize_email( (string) $req->get_param( 'email' ) );
+		$ticket = (string) $req->get_param( 'ticket' );
+		$tkey   = 'sp_join_' . md5( $ticket );
+		$ekey   = sp_g_otp_key( $email ) . '_ok';
+		if ( '' !== $ticket ) {
+			$phone = get_transient( $tkey );
+			if ( ! $phone ) {
+				return sp_g_err( 'sp_otp_gone', 'That took a little long. Please verify your WhatsApp number again.', 403 );
+			}
+		} elseif ( sp_g_otp_wa_ready() || ! get_transient( $ekey ) ) {
+			return sp_g_err( 'sp_otp_gone', 'Please start again with your WhatsApp number.', 403 );
 		}
-		$prof  = sp_g_profile_fields( $req );
+		$prof = sp_g_profile_fields( $req );
 		if ( is_wp_error( $prof ) ) {
 			return $prof;
 		}
-		$name  = $prof['first'] . ' ' . $prof['last'];
-		$phone = sp_g_phone( $req->get_param( 'cc' ), $req->get_param( 'phone' ) );
-		if ( is_wp_error( $phone ) ) {
-			return $phone;
+		if ( '' === $ticket ) {
+			$phone = sp_g_phone( $req->get_param( 'cc' ), $req->get_param( 'phone' ) );
+			if ( is_wp_error( $phone ) ) {
+				return $phone;
+			}
+		}
+		if ( ! is_email( $email ) ) {
+			return sp_g_err( 'sp_email', 'Please enter a valid email address.' );
+		}
+		$conf = sp_g_conf();
+		$plan = (string) $req->get_param( 'plan' );
+		if ( ! isset( $conf['plans'][ $plan ] ) || empty( $conf['prices'][ $plan ] ) ) {
+			return sp_g_err( 'sp_plan', 'Please choose a program or membership.' );
+		}
+		if ( ! sp_g_throttle( 'reg', 10, HOUR_IN_SECONDS ) ) {
+			return sp_g_err( 'sp_slow', 'Too many tries from here. Please try again in an hour.', 429 );
 		}
 		if ( email_exists( $email ) ) {
-			delete_transient( $key . '_ok' );
-			return sp_g_sign_in( email_exists( $email ) );
+			// with a ticket only the number is proved, so this never signs her in to that account
+			return sp_g_err( 'sp_exists', 'This email already has an account. Go back and choose "Log in with email".' );
+		}
+		if ( sp_g_phone_owners( $phone ) ) {
+			return sp_g_err( 'sp_exists', 'This WhatsApp number already has an account. Please go back and log in.' );
 		}
 		$consent = sp_g_consent( $req, 'account' );
 		if ( is_wp_error( $consent ) ) {
 			return $consent;
 		}
+		delete_transient( '' !== $ticket ? $tkey : $ekey ); // once
 		$login = sanitize_user( strstr( $email, '@', true ), true );
 		$base  = $login ? $login : 'member';
 		$login = $base;
@@ -800,7 +946,7 @@ add_action( 'rest_api_init', function () {
 			'user_login'   => $login,
 			'user_email'   => $email,
 			'user_pass'    => wp_generate_password( 32, true, true ), // never used: sign-in is by code
-			'display_name' => $name,
+			'display_name' => $prof['first'] . ' ' . $prof['last'],
 			'first_name'   => $prof['first'],
 			'last_name'    => $prof['last'],
 			'role'         => 'subscriber',
@@ -808,76 +954,17 @@ add_action( 'rest_api_init', function () {
 		if ( is_wp_error( $uid ) ) {
 			return sp_g_err( 'sp_fail', $uid->get_error_message() );
 		}
-		delete_transient( $key . '_ok' );
+		update_user_meta( $uid, 'sp_status', 'pending' );
 		update_user_meta( $uid, 'sp_phone', $phone );
 		update_user_meta( $uid, 'sp_consent', $consent );
 		sp_g_save_profile( $uid, $prof );
 		update_user_meta( $uid, 'sp_points', 0 );
-		sp_g_new_account( $uid ); // waits for Shashi; the welcome bonus comes with approval
+		sp_g_new_account( $uid, sp_g_upgrade_open( $uid, $plan ) );
 		return sp_g_sign_in( $uid );
 	} ) );
 
-	/* email + password: the way in while the site cannot send email
-	   (sp_g_otp_ready() false); the OTP routes above take over once it can */
-	register_rest_route( $ns, '/register', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
-		if ( '' !== (string) $req->get_param( 'website' ) ) {
-			return sp_g_err( 'sp_spam', 'Please try again.' );
-		}
-		if ( ! sp_g_throttle( 'reg', 5, HOUR_IN_SECONDS ) ) {
-			return sp_g_err( 'sp_slow', 'Too many sign-ups from here. Please try later.', 429 );
-		}
-		$prof  = sp_g_profile_fields( $req );
-		if ( is_wp_error( $prof ) ) {
-			return $prof;
-		}
-		$name  = $prof['first'] . ' ' . $prof['last'];
-		$email = sanitize_email( (string) $req->get_param( 'email' ) );
-		$phone = sp_g_phone( $req->get_param( 'cc' ), $req->get_param( 'phone' ) );
-		$pass  = (string) $req->get_param( 'password' );
-		if ( ! is_email( $email ) ) {
-			return sp_g_err( 'sp_email', 'Please enter a valid email.' );
-		}
-		if ( is_wp_error( $phone ) ) {
-			return $phone;
-		}
-		if ( strlen( $pass ) < 8 ) {
-			return sp_g_err( 'sp_pass', 'Password needs at least 8 characters.' );
-		}
-		if ( email_exists( $email ) ) {
-			return sp_g_err( 'sp_exists', 'This email already has an account - please log in.' );
-		}
-		$consent = sp_g_consent( $req, 'account' );
-		if ( is_wp_error( $consent ) ) {
-			return $consent;
-		}
-		$login = sanitize_user( strstr( $email, '@', true ), true );
-		$base  = $login ? $login : 'member';
-		$login = $base;
-		while ( username_exists( $login ) ) {
-			$login = $base . wp_rand( 100, 9999 );
-		}
-		$uid = wp_insert_user( array(
-			'user_login'   => $login,
-			'user_email'   => $email,
-			'user_pass'    => $pass,
-			'display_name' => $name,
-			'first_name'   => $prof['first'],
-			'last_name'    => $prof['last'],
-			'role'         => 'subscriber',
-		) );
-		if ( is_wp_error( $uid ) ) {
-			return sp_g_err( 'sp_fail', $uid->get_error_message() );
-		}
-		update_user_meta( $uid, 'sp_phone', $phone );
-		update_user_meta( $uid, 'sp_consent', $consent );
-		sp_g_save_profile( $uid, $prof );
-		update_user_meta( $uid, 'sp_points', 0 );
-		sp_g_new_account( $uid );
-		wp_set_current_user( $uid );
-		wp_set_auth_cookie( $uid, true, is_ssl() );
-		return sp_g_me();
-	} ) );
-
+	/* email + password, for accounts that have one, while the site cannot send
+	   codes. Signing up this way ended on 16 Dec 2026: no account without a payment. */
 	register_rest_route( $ns, '/login', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
 		if ( ! sp_g_throttle( 'login', 12, 15 * MINUTE_IN_SECONDS ) ) {
 			return sp_g_err( 'sp_slow', 'Too many attempts. Please wait 15 minutes.', 429 );
@@ -907,7 +994,7 @@ add_action( 'rest_api_init', function () {
 		$uid   = sp_g_uid();
 		$prog  = sp_g_progress( $uid, $track );
 		if ( $level > $prog['open'] ) {
-			return sp_g_err( 'sp_locked', $uid ? 'This level is still locked.' : 'Create a free account to play this level.', 403 );
+			return sp_g_err( 'sp_locked', $uid ? 'This level is still locked.' : 'This level is for members.', 403 );
 		}
 		$tried = $uid ? sp_g_meta( $uid, 'sp_tried', array() ) : array();
 		$fresh = array();
@@ -1163,7 +1250,8 @@ add_action( 'rest_api_init', function () {
 			'bank'        => count( sp_g_bank() ),
 			'pending'     => array_map( function ( $u ) {
 				$c = sp_g_meta( $u->ID, 'sp_concern', array( 'text' => '' ) );
-				return array( 'uid' => $u->ID, 'name' => $u->display_name, 'email' => $u->user_email, 'phone' => sp_g_meta( $u->ID, 'sp_phone', '' ),
+				$q = sp_g_open_request( $u->ID );
+				return array( 'request' => $q ? array_intersect_key( $q, array_flip( array( 'id', 'label', 'amount', 'mode', 'status', 'utr' ) ) ) : null, 'uid' => $u->ID, 'name' => $u->display_name, 'email' => $u->user_email, 'phone' => sp_g_meta( $u->ID, 'sp_phone', '' ),
 					'occupation' => sp_g_meta( $u->ID, 'sp_occupation', '' ), 'concern' => $c['text'], 'status' => sp_g_status( $u->ID ),
 					'at' => (int) sp_g_meta( $u->ID, 'sp_applied', strtotime( $u->user_registered ) ) );
 			}, get_users( array( 'meta_key' => 'sp_status', 'meta_value' => 'pending', 'number' => 100, 'orderby' => 'registered', 'order' => 'DESC' ) ) ),
@@ -1280,80 +1368,85 @@ add_action( 'rest_api_init', function () {
 		if ( '' !== $until && ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $until ) ) {
 			return sp_g_err( 'sp_until', 'End date must look like 2027-04-30, or be empty.' );
 		}
-		update_user_meta( $uid, 'sp_plan', $plan );
-		update_user_meta( $uid, 'sp_plan_until', $until );
+		sp_g_activate( $uid, $plan, $until ); // a waiting account is confirmed with it, and told
 		return array( 'ok' => true, 'plan' => $plan, 'until' => $until );
 	} ) );
 
 	/* a sample of what members receive, to check the look and the spam score */
-	/* approve a new account (Free member, welcome bonus, email) or decline it */
+	/* confirm a new account - her payment is marked paid, her membership and the
+	   portal open, she gets the welcome bonus and an email - or decline it */
 	register_rest_route( $ns, '/admin/approve', array( 'methods' => 'POST', 'permission_callback' => $admin, 'callback' => function ( $req ) {
-		$uid = (int) $req->get_param( 'uid' );
-		$act = (string) $req->get_param( 'action' );
-		$u   = $uid ? get_userdata( $uid ) : null;
+		$uid   = (int) $req->get_param( 'uid' );
+		$act   = (string) $req->get_param( 'action' );
+		$until = (string) $req->get_param( 'until' );
+		$u     = $uid ? get_userdata( $uid ) : null;
 		if ( ! $u || 'pending' !== sp_g_status( $uid ) && 'rejected' !== sp_g_status( $uid ) ) {
-			return sp_g_err( 'sp_none', 'This account is not waiting for approval.', 404 );
+			return sp_g_err( 'sp_none', 'This account is not waiting for you.', 404 );
+		}
+		if ( '' !== $until && ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $until ) ) {
+			return sp_g_err( 'sp_until', 'End date must look like 2027-12-31, or be empty.' );
 		}
 		$first = get_user_meta( $uid, 'first_name', true );
-		if ( 'approve' === $act ) {
-			update_user_meta( $uid, 'sp_status', 'approved' );
-			update_user_meta( $uid, 'sp_approved', time() );
-			$bonus = sp_g_conf()['signup_bonus'];
-			if ( $bonus && ! sp_g_meta( $uid, 'sp_bonus_given', 0 ) ) {
-				sp_g_award( $uid, $bonus, 'Welcome bonus' );
-				update_user_meta( $uid, 'sp_bonus_given', 1 );
+		$q     = sp_g_open_request( $uid );
+		$close = function ( $to ) use ( $uid ) {
+			$all = get_option( 'sp_g_upgrades', array() );
+			foreach ( $all as &$r ) {
+				if ( (int) $r['uid'] === $uid && in_array( $r['status'], array( 'unpaid', 'payment_sent' ), true ) ) {
+					$r['status'] = $to === $r['id'] ? 'paid' : 'rejected';
+					$r['closed'] = time();
+				}
 			}
-			sp_g_mail( $u->user_email, 'Welcome - your Free membership is active',
-				'Hi ' . $first . ",\n\nShashi has approved your account. You are now a Free member of the Shashi Pallava community.\n\n"
-				. "Sign in to your Member Portal: https://members.shashipallava.com/\n\n"
-				. "As a Free member you have the Brain Game, points and the portal. Whenever you are ready for more - the missions, live classes and member circles - you can upgrade from My Membership." );
+			unset( $r );
+			update_option( 'sp_g_upgrades', $all, false );
+		};
+		if ( 'approve' === $act ) {
+			if ( ! $q ) {
+				return sp_g_err( 'sp_noplan', 'She has not chosen a membership. Find her under Paid members and set one - that confirms the account.' );
+			}
+			$close( $q['id'] );
+			sp_g_activate( $uid, $q['plan'], $until );
 			return array( 'ok' => true, 'status' => 'approved' );
 		}
 		if ( 'reject' === $act ) {
 			update_user_meta( $uid, 'sp_status', 'rejected' );
+			$close( '' );
 			sp_g_mail( $u->user_email, 'About your membership request',
 				'Hi ' . $first . ",\n\nThank you for your interest. Shashi was not able to approve this request for now.\n\n"
-				. "If you think this is a mistake, or you would like to talk, simply reply to this email or message her on WhatsApp: https://wa.me/919876732099" );
+				. "If you have already paid, think this is a mistake, or would like to talk, simply reply to this email or message her on WhatsApp: https://wa.me/919876732099" );
 			return array( 'ok' => true, 'status' => 'rejected' );
 		}
 		return sp_g_err( 'sp_action', 'Unknown action.' );
 	} ) );
 
-	/* upgrade: a Free member picks a membership and pays - UPI up to Rs 1 lakh,
-	   bank transfer above (Shashi shares the details); Shashi marks it paid */
-	register_rest_route( $ns, '/upgrade', array( 'methods' => 'POST', 'permission_callback' => $member, 'callback' => function ( $req ) {
-		$plan  = (string) $req->get_param( 'plan' );
-		$conf  = sp_g_conf();
-		if ( ! in_array( $plan, array( 'starter', 'gold', 'diamond', 'mentor' ), true ) || empty( $conf['prices'][ $plan ] ) ) {
-			return sp_g_err( 'sp_plan', 'Please choose a membership.' );
+	/* choose a membership and pay - while joining, after one has ended, or to
+	   change it: UPI up to Rs 1 lakh, bank transfer above (Shashi shares the
+	   details); Shashi confirms it */
+	$joining = function () {
+		return is_user_logged_in() && 'rejected' !== sp_g_status( get_current_user_id() );
+	};
+	register_rest_route( $ns, '/upgrade', array( 'methods' => 'POST', 'permission_callback' => $joining, 'callback' => function ( $req ) {
+		$plan = (string) $req->get_param( 'plan' );
+		$conf = sp_g_conf();
+		if ( ! isset( $conf['plans'][ $plan ] ) || empty( $conf['prices'][ $plan ] ) ) {
+			return sp_g_err( 'sp_plan', 'Please choose a program or membership.' );
 		}
 		if ( ! sp_g_throttle( 'upgrade', 10, HOUR_IN_SECONDS ) ) {
 			return sp_g_err( 'sp_slow', 'Too many requests. Please try again later.', 429 );
 		}
-		$uid = get_current_user_id();
-		$all = get_option( 'sp_g_upgrades', array() );
-		foreach ( $all as $r ) {
-			if ( (int) $r['uid'] === $uid && $r['plan'] === $plan && in_array( $r['status'], array( 'unpaid', 'payment_sent' ), true ) ) {
-				return $r + array( 'upi' => sp_g_webinar()['upi'], 'payee' => sp_g_webinar()['payee'] ); // the open one, again
-			}
+		$row = sp_g_upgrade_open( get_current_user_id(), $plan );
+		if ( ! empty( $row['fresh'] ) ) {
+			wp_mail( $conf['notify'], 'Membership request ' . $row['id'] . ': ' . $row['name'] . ' - ' . $row['label'],
+				implode( "\n", array( $row['name'] . ' wants ' . $row['label'] . ' (Rs ' . number_format( $row['amount'] ) . ').', '',
+					'WhatsApp: ' . $row['phone'] . ' - https://wa.me/' . preg_replace( '/\D/', '', $row['phone'] ), 'Email: ' . $row['email'], '',
+					'bank' === $row['mode'] ? 'This is above the UPI limit: please send her the bank transfer details on WhatsApp.' : 'She has been shown the UPI payment step. You will get another email when she sends the transaction ID.',
+					'', 'See it in Admin: ' . home_url( '/#admin' ) ) ),
+				array( 'Content-Type: text/plain; charset=UTF-8' ) );
 		}
-		$u      = wp_get_current_user();
-		$amount = (int) $conf['prices'][ $plan ];
-		$row    = array( 'id' => 'U-' . strtoupper( wp_generate_password( 5, false ) ), 'uid' => $uid, 'name' => $u->display_name, 'email' => $u->user_email,
-			'phone' => sp_g_meta( $uid, 'sp_phone', '' ), 'plan' => $plan, 'label' => $conf['plans'][ $plan ], 'amount' => $amount,
-			'mode' => $amount > SP_G_UPI_MAX ? 'bank' : 'upi', 'status' => 'unpaid', 'utr' => '', 'at' => time() );
-		array_unshift( $all, $row );
-		update_option( 'sp_g_upgrades', array_slice( $all, 0, 2000 ), false );
-		wp_mail( $conf['notify'], 'Upgrade request ' . $row['id'] . ': ' . $row['name'] . ' - ' . $row['label'],
-			implode( "\n", array( $row['name'] . ' wants ' . $row['label'] . ' (Rs ' . number_format( $amount ) . ').', '',
-				'WhatsApp: ' . $row['phone'] . ' - https://wa.me/' . preg_replace( '/\D/', '', $row['phone'] ), 'Email: ' . $row['email'], '',
-				'bank' === $row['mode'] ? 'This is above the UPI limit: please send her the bank transfer details on WhatsApp.' : 'She has been shown the UPI QR. You will get another email when she sends the transaction ID.',
-				'', 'Mark it paid in Admin: ' . home_url( '/#admin' ) ) ),
-			array( 'Content-Type: text/plain; charset=UTF-8' ) );
+		unset( $row['fresh'] );
 		return $row + array( 'upi' => sp_g_webinar()['upi'], 'payee' => sp_g_webinar()['payee'] );
 	} ) );
 
-	register_rest_route( $ns, '/upgrade/paid', array( 'methods' => 'POST', 'permission_callback' => $member, 'callback' => function ( $req ) {
+	register_rest_route( $ns, '/upgrade/paid', array( 'methods' => 'POST', 'permission_callback' => $joining, 'callback' => function ( $req ) {
 		$id  = strtoupper( sanitize_text_field( (string) $req->get_param( 'id' ) ) );
 		$utr = preg_replace( '/[^A-Za-z0-9]/', '', (string) $req->get_param( 'utr' ) );
 		if ( strlen( $utr ) < 6 || strlen( $utr ) > 30 ) {
@@ -1362,6 +1455,9 @@ add_action( 'rest_api_init', function () {
 		$all = get_option( 'sp_g_upgrades', array() );
 		foreach ( $all as &$r ) {
 			if ( $r['id'] === $id && (int) $r['uid'] === get_current_user_id() ) {
+				if ( 'rejected' === $r['status'] ) {
+					return sp_g_err( 'sp_closed', 'This request was closed. Please choose your membership again.', 409 );
+				}
 				if ( 'paid' === $r['status'] ) {
 					return array( 'ok' => true, 'status' => 'paid' );
 				}
@@ -1369,10 +1465,7 @@ add_action( 'rest_api_init', function () {
 				$r['status']  = 'payment_sent';
 				$r['paid_at'] = time();
 				update_option( 'sp_g_upgrades', $all, false );
-				wp_mail( sp_g_conf()['notify'], 'Upgrade payment to check ' . $id . ': ' . $r['name'] . ' - ' . $r['label'],
-					implode( "\n", array( $r['name'] . ' says they paid Rs ' . number_format( $r['amount'] ) . ' for ' . $r['label'] . '.', '',
-						'Transaction ID: ' . $utr, 'WhatsApp: ' . $r['phone'], '', 'Check it, then mark it paid: ' . home_url( '/#admin' ) ) ),
-					array( 'Content-Type: text/plain; charset=UTF-8' ) );
+				sp_g_payment_sent( (int) $r['uid'], $r );
 				return array( 'ok' => true, 'status' => 'payment_sent' );
 			}
 		}
@@ -1395,12 +1488,12 @@ add_action( 'rest_api_init', function () {
 			if ( 'paid' === $act ) {
 				$r['status'] = 'paid';
 				$r['closed'] = time();
-				update_user_meta( (int) $r['uid'], 'sp_plan', $r['plan'] );
-				update_user_meta( (int) $r['uid'], 'sp_plan_until', $until );
 				update_option( 'sp_g_upgrades', $all, false );
-				sp_g_mail( $r['email'], 'Your ' . $r['label'] . ' membership is active',
-					'Hi ' . strtok( $r['name'], ' ' ) . ",\n\nThank you - your payment is confirmed and your " . $r['label'] . ' membership is now active' . ( $until ? ' until ' . $until : '' ) . ".\n\n"
-					. 'Open your Member Portal: https://members.shashipallava.com/' );
+				if ( ! sp_g_activate( (int) $r['uid'], $r['plan'], $until ) ) {
+					sp_g_mail( $r['email'], 'Your ' . $r['label'] . ' membership is active',
+						'Hi ' . strtok( $r['name'], ' ' ) . ",\n\nThank you - your payment is confirmed and your " . $r['label'] . ' membership is now active' . ( $until ? ' until ' . $until : '' ) . ".\n\n"
+						. 'Open your Member Portal: https://members.shashipallava.com/' );
+				}
 				return array( 'ok' => true, 'status' => 'paid' );
 			}
 			if ( 'reject' === $act ) {
@@ -1932,7 +2025,7 @@ function sp_g_webinar() {
 /* ---- webinar messages: registration, payment, 24 hours, 1 hour and 10 minutes before ----
    By email, and on WhatsApp once the piXelmart key is in (sp_g_whatsapp():
    triggers webinar_unpaid, _confirmed, _24h, _1h, _10m and _community).
-   A new account gets account_created, from sp_g_new_account(). */
+   A new member gets account_created when she sends her payment reference. */
 
 /** when the webinar starts (Unix time), read as India time, or 0 if unknown */
 function sp_g_webinar_start( $w = null ) {

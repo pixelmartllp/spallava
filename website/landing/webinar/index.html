@@ -33,7 +33,7 @@ paint();
 <link rel="icon" href="https://shashipallava.com/wp-content/uploads/2026/10/sp-logo-rrr-dark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="webinar.css?v=6">
+<link rel="stylesheet" href="webinar.css?v=7">
 <style id="sp-brand-type">
 html body,html body *:not(:where(code,pre,kbd,samp)){font-family:"Montserrat",-apple-system,"Segoe UI",Arial,sans-serif!important}
 html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,html body .sp .hero .name{font-family:"Playfair Display",Georgia,"Times New Roman",serif!important;font-weight:700!important;letter-spacing:-.005em!important}
@@ -47,25 +47,26 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
 
 <main>
   <section class="hero">
-    <div class="wrap hero-in">
+    <div class="hero-in">
+      <figure class="ph">
+        <img src="https://shashipallava.com/wp-content/uploads/2026/09/shashi-pallava-hero.jpg" srcset="https://shashipallava.com/wp-content/uploads/2026/09/shashi-pallava-hero-768x1020.jpg 768w, https://shashipallava.com/wp-content/uploads/2026/09/shashi-pallava-hero.jpg 1088w" sizes="(min-width:760px) 420px, 100vw" alt="Shashi Pallava, Life, Relationship and Mindset Coach" width="1088" height="1445" fetchpriority="high">
+        <figcaption><b>Shashi Pallava</b><span>Life, Relationship &amp; Mindset Coach</span></figcaption>
+      </figure>
       <div class="intro">
         <p class="eyebrow">Live online webinar</p>
-        <h1 id="w-title">Live webinar with <span>Shashi Pallava</span></h1>
+        <!-- what the first paint shows; webinar.js replaces it with what is set in Admin - Webinar -->
+        <h1 id="w-title">From Overwhelm to Clarity</h1>
         <p class="lede">For women who know they are capable of more, but somewhere feel stuck, overwhelmed, confused or held back.</p>
-        <ul class="facts" id="w-facts" aria-label="When"></ul>
+        <ul class="facts" id="w-facts" aria-label="When"><li><b>Date</b>Thursday, 24 December 2026</li><li><b>Time</b>11:00 AM IST</li><li><b>Duration</b>2 hours</li><li class="where"><b>Where</b>Online on Zoom - your personal Joining Link comes by email / whatsapp</li></ul>
         <div class="cta">
-          <a class="btn" href="#register" data-go>Reserve my seat <span class="fee" id="w-fee-btn"></span></a>
+          <a class="btn" href="#register" data-go>Reserve my seat <span class="fee" id="w-fee-btn">₹499</span></a>
         </div>
         <p class="small">Online · English, Hindi or Hinglish · Ask your questions live</p>
       </div>
-      <figure class="ph">
-        <img src="https://shashipallava.com/wp-content/uploads/2026/09/shashi-pallava-hero.jpg" alt="Shashi Pallava, Life, Relationship and Mindset Coach" width="800" height="1000" fetchpriority="high">
-        <figcaption><b>Shashi Pallava</b><span>Life, Relationship &amp; Mindset Coach · Certified Life Coach</span></figcaption>
-      </figure>
     </div>
   </section>
 
-  <section class="sec">
+  <section class="sec" id="session">
     <div class="wrap">
       <p class="eyebrow">In this live session</p>
       <h2>You will learn simple, practical ways to</h2>
@@ -101,9 +102,10 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
       <p class="eyebrow">Register</p>
       <h2 id="reg-h">Reserve your seat</h2>
       <p class="lede" id="reg-sub">Fill this in - it takes a minute.</p>
+      <ol class="steps" id="steps" aria-label="Steps"><li class="on"><i>1</i>Your details</li><li id="st-pay"><i>2</i>Payment</li><li><i>3</i>Confirmation</li></ol>
 
       <form id="reg" class="form" novalidate>
-        <div class="two-f">
+        <div class="two-f pair">
           <label>First name *<input name="first_name" type="text" autocomplete="given-name" required></label>
           <label>Last name *<input name="last_name" type="text" autocomplete="family-name" required></label>
         </div>
@@ -111,11 +113,11 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
           <span class="ph-row"><select name="cc" aria-label="Country code"><option value="91" selected>+91 IN</option><option value="1">+1 US/CA</option><option value="44">+44 UK</option><option value="61">+61 AU</option><option value="971">+971 AE</option><option value="65">+65 SG</option><option value="974">+974 QA</option><option value="966">+966 SA</option><option value="64">+64 NZ</option></select>
           <input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="98765 43210" required></span>
         </label>
-        <div class="two-f">
-          <label>Email *<input name="email" type="email" inputmode="email" autocomplete="email" placeholder="Your joining link comes here" required></label>
-          <label>City (optional)<input name="city" type="text" autocomplete="address-level2"></label>
+        <label>Email *<input name="email" type="email" inputmode="email" autocomplete="email" placeholder="Your joining link comes here" required></label>
+        <div class="two-f pair">
+          <label>City<input name="city" type="text" autocomplete="address-level2" placeholder="Optional"></label>
+          <label>Occupation<input name="occupation" type="text" autocomplete="organization-title" placeholder="Optional"></label>
         </div>
-        <label>Occupation (optional)<input name="occupation" type="text" autocomplete="organization-title" placeholder="For example teacher, homemaker, business"></label>
         <label>What challenge are you facing right now? (optional)
           <textarea name="concern" placeholder="Confidential – Only Shashi can read this. Your response helps us make this webinar/community more meaningful and supportive for you."></textarea></label>
         <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
@@ -125,7 +127,6 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
       </form>
 
       <div id="pay" class="step" hidden>
-        <p class="eyebrow">Step 2 of 2 · Payment</p>
         <h3>Pay <span id="pay-amt"></span> to confirm your seat</h3>
         <p class="lede">Your registration <b id="pay-id"></b> is saved. Pay by UPI with any app - GPay, PhonePe, Paytm or your bank.</p>
         <div class="paygrid">
@@ -171,9 +172,9 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
   <p class="small">Chandigarh, Punjab, India · &copy; 2026 Shashi Pallava</p>
 </footer>
 
-<div class="sticky" id="sticky"><a class="btn wide" href="#register" data-go>Reserve my seat <span class="fee" id="w-fee-sticky"></span></a></div>
+<div class="sticky" id="sticky"><a class="btn wide" href="#register" data-go>Reserve my seat <span class="fee" id="w-fee-sticky">₹499</span></a></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="webinar.js?v=5"></script>
+<script src="webinar.js?v=7"></script>
 </body>
 </html>

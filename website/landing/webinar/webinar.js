@@ -41,17 +41,27 @@
   api('webinar').then(function (w) {
     W = Object.assign(W, w);
     if (w.title) { $('w-title').textContent = w.title; document.title = w.title + ' - Live webinar with Shashi Pallava'; }
-    var facts = $('w-facts');
+    var facts = $('w-facts'); facts.textContent = '';
     [['Date', w.date], ['Time', w.time], ['Duration', w.duration], ['Where', w.where]].forEach(function (f) {
       if (!f[1]) return;
       var li = document.createElement('li'), b = document.createElement('b');
+      if (f[0] === 'Where') li.className = 'where';
       b.textContent = f[0]; li.appendChild(b); li.appendChild(document.createTextNode(f[1])); facts.appendChild(li);
     });
     var fee = W.fee > 0 ? inr(W.fee) : 'Free';
+    $('st-pay').hidden = !(W.fee > 0); $('steps').classList.toggle('two', !(W.fee > 0));
     $('w-fee-btn').textContent = fee; $('w-fee-sticky').textContent = fee;
     $('reg-sub').textContent = W.fee > 0 ? 'Fill this in, then pay ' + inr(W.fee) + ' by UPI to confirm your seat.' : 'Fill this in - it takes a minute.';
     $('reg-btn').textContent = W.fee > 0 ? 'Proceed to Secure Your Spot' : 'Register now';
   }).catch(function () {});
+
+  /* 1 details, 2 payment, 3 confirmed; on 3 the last one waits for Shashi when there is a fee */
+  function step(n) {
+    Array.prototype.forEach.call($('steps').children, function (li, i) {
+      li.className = i + 1 < n ? 'done' : (i + 1 === n ? 'on' : '');
+      li.firstChild.textContent = i + 1 < n ? '\u2713' : String(i + 1);
+    });
+  }
 
   /* ---- step 1: register ---- */
   var form = $('reg'), msg = form.querySelector('.msg'), btn = $('reg-btn');
@@ -89,10 +99,10 @@
     $('qr').textContent = '';
     if (window.QRCode) { new window.QRCode($('qr'), { text: upi, width: 200, height: 200, correctLevel: window.QRCode.CorrectLevel.M }); }
     else { $('qr').textContent = 'Use the button or the UPI ID'; }
-    $('pay').hidden = false;
+    $('pay').hidden = false; step(2);
     $('reg-h').textContent = 'Almost there, ' + REG.first;
     $('reg-sub').textContent = 'One more step.';
-    $('pay').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('register').scrollIntoView({ behavior: 'smooth', block: 'start' });
     track('InitiateCheckout', { content_name: W.title, value: REG.fee, currency: 'INR' });
   }
   var paid = $('paid'), pmsg = paid.querySelector('.msg');
@@ -118,13 +128,13 @@
     try { localStorage.setItem('sp-webinar-reg', JSON.stringify(Object.assign(REG, { done: true }))); } catch (x) {}
     $('done-h').textContent = afterPay ? 'Thank you, ' + REG.first + '!' : 'You are registered, ' + REG.first + '!';
     $('done-p').textContent = afterPay
-      ? 'Shashi checks your payment, and your seat is confirmed by email. Your personal joining link comes 24 hours, 1 hour and 10 minutes before we start. Your registration: ' + REG.id + '.'
+      ? 'Shashi checks your payment, and confirms your seat by email and WhatsApp. Your personal joining link comes 24 hours, 1 hour and 10 minutes before we start. Your registration: ' + REG.id + '.'
       : 'Your personal joining link comes by email - 24 hours, 1 hour and 10 minutes before we start. Your registration: ' + REG.id + '.';
     $('done-wa').href = 'https://wa.me/' + W.whatsapp + '?text=' + encodeURIComponent('Hi Shashi, I just registered for the webinar (' + REG.id + ').');
-    $('done').hidden = false;
+    $('done').hidden = false; step(3);
     $('reg-h').textContent = 'See you there';
     $('reg-sub').textContent = '';
-    $('done').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('register').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
   /* someone who registered but closed the page before paying gets the payment step back */

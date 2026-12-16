@@ -220,3 +220,5 @@
 @media (min-width:1000px){.spg-stats{grid-template-columns:repeat(7,minmax(0,1fr))}.spg-agrid{grid-template-columns:1fr 1fr}.spg-atabs{top:-28px}}
 .spg-li>.spg-chip,.spg-li>.spg-btn,.spg-li>a.spg-btn{align-self:flex-start;flex:none;height:auto}
 .spg textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--g-line);background:var(--g-card);color:var(--g-fg);font:inherit;min-height:80px}
+/* the member area is not offered to visitors: these links show once game.js has seen a confirmed member */
+html:not(.spg-in) :is(a[href="#missions"],a[href="#wallet"],a[href="#dashboard"],a[href="/#missions"],a[href="/#wallet"],a[href="/#dashboard"],.spm-pts){display:none!important}

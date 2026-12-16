@@ -134,6 +134,22 @@ html.lt .bar i{background:linear-gradient(90deg,#E3A21A,#FFD666)}
 .gate .tag{text-align:center;color:var(--gold);font-size:.66rem;font-weight:800;letter-spacing:.2em;margin:6px 0 16px}
 .gate p.lede{text-align:center;color:var(--muted);font-size:.9rem}
 
+.form label.ok{display:flex}
+.form ::placeholder{font-weight:500;opacity:.8}
+.gate p.lede{margin-top:8px}
+/* joining: the four steps and the membership list */
+.steps{list-style:none;display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:14px 0;padding:0}
+.steps li{display:flex;flex-direction:column;align-items:center;gap:5px;font-size:.66rem;font-weight:700;color:var(--muted)}
+.steps i{display:grid;place-items:center;width:26px;height:26px;border-radius:50%;border:1px solid var(--line);font-style:normal;font-weight:800;font-size:.76rem}
+.steps .on{color:var(--fg)}.steps .on i{background:#0A0A0A;color:#FBBD23;border-color:#C9962A}
+.steps .done i{border-color:var(--ok);color:var(--ok)}
+.form .lbl{font-size:.72rem;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.pick{display:grid;gap:8px}
+.form .pick label{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg);color:var(--fg);text-transform:none;letter-spacing:0;font-size:.9rem;cursor:pointer}
+.form .pick label:has(input:checked){border-color:var(--gold);box-shadow:0 0 0 2px var(--soft)}
+.form .pick input{width:18px;height:18px;min-height:0;margin:0;flex:none;accent-color:#C9962A}
+.pick .t{flex:1;min-width:0;line-height:1.3}.pick b{display:block}.pick small{color:var(--muted);font-weight:600;font-size:.74rem}
+.pick .pr{font-weight:900;white-space:nowrap}
 @media (min-width:640px){.stats{grid-template-columns:repeat(4,minmax(0,1fr))}.quick{grid-template-columns:repeat(3,minmax(0,1fr))}.two{grid-template-columns:1fr 1fr}.plans{grid-template-columns:1fr 1fr}}
 @media (min-width:960px){
   .shell{grid-template-columns:268px 1fr}

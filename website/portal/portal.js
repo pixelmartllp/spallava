@@ -79,7 +79,7 @@
   function load() {
     return getNonce().then(function () { return api('me'); }).then(function (me) {
       S.me = me;
-      if (!me.logged_in) return null;
+      if (!me.member) return null;
       return api('missions').then(function (m) { S.missions = m; }).catch(function () { S.missions = null; });
     });
   }
@@ -164,7 +164,7 @@
         h('div', { class: 'hello' }, [h('div', null, [h('span', { class: 'eyebrow', text: 'Welcome back' }),
           h('h2', null, ['Hello, ', h('span', { text: first(me.name) }), '!']), h('p', { text: 'Your transformation journey continues here.' })])]),
         h('div', { class: 'stats' }, [
-          h('div', { class: 'stat' }, [h('span', { class: 'k', text: 'Membership' }), h('b', { text: active ? me.plan.replace(/ \(.*\)$/, '') : 'Free' }), h('span', { class: 's', text: active ? (me.plan_until ? 'until ' + me.plan_until : 'active') : 'no paid plan yet' })]),
+          h('div', { class: 'stat' }, [h('span', { class: 'k', text: 'Membership' }), h('b', { text: active ? me.plan.replace(/ \(.*\)$/, '') : 'Staff' }), h('span', { class: 's', text: active ? (me.plan_until ? 'until ' + me.plan_until : 'active') : 'no membership needed' })]),
           h('div', { class: 'stat' }, [h('span', { class: 'k', text: 'Reward points' }), h('b', { text: String(me.points || 0) }), h('span', { class: 's', text: '1 point = ₹1' })]),
           h('div', { class: 'stat' }, [h('span', { class: 'k', text: 'Missions done' }), h('b', { text: String(me.missions_done || 0) }), h('span', { class: 's', text: ms.total ? ms.done + ' of ' + ms.total + ' this month' : 'this month' })]),
           h('div', { class: 'stat' }, [h('span', { class: 'k', text: 'Brain Game' }), h('b', { text: String(iq.solved) }), h('span', { class: 's', text: 'questions solved' })])]),
@@ -276,10 +276,10 @@
           return h('div', { class: 'plan' + (mine ? ' me' : '') }, [h('span', { class: 'k', text: p[1] }), h('b', { text: p[2] }), h('span', { class: 'pr', text: inr(pr[p[0]]) }),
             p[0] === 'gold' ? h('span', { class: 'sub', text: 'Benchmarked to 10g of 24K gold' }) : null,
             h('ul', null, p[3].map(function (t) { return h('li', { text: t }); })),
-            mine ? h('span', { class: 'chip ok', text: 'Your plan' }) : h('button', { class: 'btn', type: 'button', text: me.plan ? 'Switch to this' : 'Upgrade', onclick: function () { upgrade(p[0]); } }),
+            mine ? h('span', { class: 'chip ok', text: 'Your plan' }) : h('button', { class: 'btn', type: 'button', text: me.plan ? 'Switch to this' : 'Choose', onclick: function () { upgrade(p[0]); } }),
             mine ? null : h('a', { class: 'sub', style: 'display:block;text-align:center;margin-top:8px', href: WA + '?text=' + encodeURIComponent('Hi Shashi, I have a question about ' + p[2] + '.'), target: '_blank', rel: 'noopener', text: 'Questions? WhatsApp' })]);
         })),
-        (me.upgrades || []).length ? card('Your upgrade requests', null, [upgradesList()]) : null]);
+        (me.upgrades || []).length ? card('Your membership requests', null, [upgradesList()]) : null]);
       if (S.pay) { var pay = S.pay; S.pay = null; upgradeStep(pay); }
     },
 
@@ -321,9 +321,8 @@
     var me = S.me;
     if (me.plan) return h('div', null, [h('p', { style: 'font-size:1.3rem;font-weight:900;margin:4px 0', text: me.plan }),
       h('p', { class: 'sub', text: me.plan_until ? 'Active until ' + me.plan_until : 'Active, no end date' }), h('span', { class: 'chip ok', style: 'margin-top:8px', text: 'Active' })]);
-    return h('div', null, [h('p', { style: 'font-size:1.3rem;font-weight:900;margin:4px 0', text: 'Free member' }),
-      h('p', { class: 'sub', text: 'Your Free membership gives you the Brain Game, points and this portal. Upgrade to open the missions, live classes and member circles.' }),
-      h('div', { class: 'row' }, [h('a', { class: 'btn', href: link('membership'), text: 'See memberships' })])]);
+    return h('div', null, [h('p', { style: 'font-size:1.3rem;font-weight:900;margin:4px 0', text: 'Staff account' }),
+      h('p', { class: 'sub', text: 'You see the portal as members do, without a membership of your own.' })]);
   }
   /* ---------- upgrade: pick a membership, pay, send the transaction ID ---------- */
   var NAMES = { unpaid: 'Waiting for payment', payment_sent: 'Payment being checked', paid: 'Active', rejected: 'Closed' };
@@ -345,9 +344,8 @@
       s.onload = ok; s.onerror = bad; document.head.appendChild(s);
     });
   }
-  function upgradeStep(r) {
-    var page = app.querySelector('.page');
-    if (!page) return;
+  /* the payment itself, used while joining and from My Membership */
+  function payKids(r, sent) {
     var msg = h('p', { class: 'msg', role: 'status' });
     var kids = [h('p', { style: 'font-size:1.6rem;font-weight:900;margin:2px 0', text: inr(r.amount) }),
       h('p', { class: 'sub', text: r.label + ' · request ' + r.id })];
@@ -357,13 +355,13 @@
     } else {
       var upi = 'upi://pay?pa=' + r.upi + '&pn=' + encodeURIComponent(r.payee) + '&am=' + r.amount + '&cu=INR&tn=' + encodeURIComponent(r.id);
       var qr = h('div', { style: 'background:#fff;padding:10px;border-radius:12px;display:inline-block;margin:10px 0' });
-      kids.push(h('p', { class: 'lede', text: 'Scan with any UPI app (GPay, PhonePe, Paytm), or tap the button on your phone. Put ' + r.id + ' in the note.' }));
+      kids.push(h('p', { class: 'lede', text: 'On your phone, tap the button. On a computer, scan the code with GPay, PhonePe, Paytm or your bank app.' }));
+      kids.push(h('div', { class: 'row', style: 'justify-content:center' }, [h('a', { class: 'btn', href: upi, text: 'Pay ' + inr(r.amount) + ' in my UPI app' })]));
       kids.push(h('div', { style: 'text-align:center' }, [qr]));
-      kids.push(h('p', { class: 'sub', style: 'text-align:center', text: 'UPI ID: ' + r.upi + ' (' + r.payee + ')' }));
-      kids.push(h('div', { class: 'row', style: 'justify-content:center' }, [h('a', { class: 'btn ghost', href: upi, text: 'Pay with a UPI app' })]));
+      kids.push(h('p', { class: 'sub', style: 'text-align:center', text: 'UPI ID: ' + r.upi + ' (' + r.payee + ') · note: ' + r.id }));
       qrLib().then(function () { new window.QRCode(qr, { text: upi, width: 180, height: 180, correctLevel: window.QRCode.CorrectLevel.M }); }).catch(function () { qr.textContent = 'Use the UPI ID below'; });
     }
-    var utr = h('input', { type: 'text', inputmode: 'numeric', placeholder: 'UPI transaction ID / UTR (12 digits)', maxlength: '30' });
+    var utr = h('input', { type: 'text', inputmode: 'numeric', placeholder: r.mode === 'bank' ? 'Bank reference number' : 'UPI transaction ID / UTR (12 digits)', maxlength: '30' });
     var send = h('button', { class: 'btn', type: 'submit', text: 'I have paid' });
     var f = h('form', { class: 'form', style: 'margin-top:14px' }, [h('label', null, [r.mode === 'bank' ? 'After the transfer: its reference number' : 'After paying: the transaction ID', utr]), send, msg]);
     f.addEventListener('submit', function (e) {
@@ -371,9 +369,15 @@
       api('upgrade/paid', { id: r.id, utr: utr.value }).then(function () {
         msg.className = 'msg good'; msg.textContent = 'Thank you! Shashi checks the payment and switches your membership on - you will get an email.';
         return load();
-      }).then(function () { setTimeout(function () { VIEWS.membership(); }, 2200); }).catch(function (x) { msg.textContent = x.message; send.disabled = false; });
+      }).then(sent).catch(function (x) { msg.textContent = x.message; send.disabled = false; });
     });
     kids.push(f);
+    return kids;
+  }
+  function upgradeStep(r) {
+    var page = app.querySelector('.page');
+    if (!page) return;
+    var kids = payKids(r, function () { setTimeout(function () { VIEWS.membership(); }, 2200); });
     var c = card('Pay for ' + r.label, null, kids, 'gold');
     c.id = 'pay';
     page.insertBefore(c, page.firstChild);
@@ -423,7 +427,50 @@
     return f;
   }
 
-  /* ---------- sign-in: one-time code by email, or on WhatsApp for members once it is on (me.otp_wa) ---------- */
+  /* ---------- joining and signing in (owner, 16 Dec 2026) ----------
+     WhatsApp number -> code -> (new here: details and membership -> payment ->
+     Shashi confirms) -> portal. Members can also get the code by email. */
+  var JOIN = [['rrr', 'Revive,\u00a0Rise\u00a0&\u00a0Relive', 'Online program'], ['starter', 'Unlocking Power', 'Starter Membership'], ['gold', 'The Rise Circle', 'Gold Membership'],
+    ['diamond', 'The Elite Inner Circle', 'Diamond Membership'], ['mentor', 'Personal Breakthrough with Shashi', 'One-to-One Mentorship']];
+  function planPick(cur) {
+    var pr = (S.me.conf && S.me.conf.prices) || {};
+    var box = h('div', { class: 'pick', role: 'radiogroup', 'aria-label': 'Program or membership' }, JOIN.map(function (p) {
+      return h('label', null, [h('input', { type: 'radio', name: 'plan', value: p[0], checked: cur === p[0] }),
+        h('span', { class: 't' }, [h('b', { text: p[1] }), h('small', { text: p[2] })]), h('span', { class: 'pr', text: inr(pr[p[0]]) })]);
+    }));
+    return { el: box, value: function () { var c = box.querySelector('input:checked'); return c ? c.value : ''; } };
+  }
+  function steps(n) {
+    return h('ol', { class: 'steps' }, ['Number', 'Details', 'Payment', 'Confirmation'].map(function (t, i) {
+      return h('li', { class: i + 1 < n ? 'done' : (i + 1 === n ? 'on' : null), 'aria-current': i + 1 === n ? 'step' : null }, [h('i', { text: i + 1 < n ? '\u2713' : String(i + 1) }), t]);
+    }));
+  }
+  function gateShow(title, kids) {
+    app.textContent = '';
+    app.appendChild(h('div', { class: 'gate' }, [h('div', { class: 'card' }, [h('img', { class: 'logo', src: LOGO, alt: 'Shashi Pallava' }), h('h2', { text: title })].concat(kids, [
+      h('div', { class: 'row', style: 'justify-content:center' }, [h('button', { class: 'btn ghost', type: 'button', onclick: logout }, [ic('out'), 'Log out'])]),
+      h('p', { class: 'sub', style: 'text-align:center;margin-top:16px' }, [h('a', { href: MAIN, text: '\u2190 Back to shashipallava.com' })])]))]));
+    document.title = 'Member Portal - Shashi Pallava';
+    window.scrollTo(0, 0);
+  }
+  /* step 3: pay. The request is saved, so she can close the page and come back by signing in */
+  function payGate(r) {
+    gateShow('Complete your payment', [steps(3)].concat(payKids(Object.assign({}, S.me.pay, r), render), [
+      h('p', { class: 'sub', style: 'text-align:center;margin-top:14px' }, [h('a', { href: '#', text: 'Choose a different membership', onclick: function (e) { e.preventDefault(); chooseGate(r.plan); } })])]));
+  }
+  /* she is joining and changed her mind, or her membership has ended */
+  function chooseGate(cur) {
+    var pick = planPick(cur), msg = h('p', { class: 'msg', role: 'status' }), btn = h('button', { class: 'btn', type: 'submit', text: 'Continue to payment' });
+    var f = h('form', { class: 'form' }, [pick.el, btn, msg]);
+    f.addEventListener('submit', function (e) {
+      e.preventDefault();
+      if (!pick.value()) { msg.textContent = 'Please choose one.'; return; }
+      btn.disabled = true; msg.textContent = '';
+      api('upgrade', { plan: pick.value() }).then(load).then(render).catch(function (x) { msg.textContent = x.message; btn.disabled = false; });
+    });
+    gateShow('Choose your membership', [h('p', { class: 'lede', text: 'Hi ' + first(S.me.name) + ', your Member Portal opens with an active program or membership.' }), f]);
+  }
+
   function otpTo() { var o = S.otp; return o.via === 'wa' ? { cc: o.cc, phone: o.phone } : { email: o.email }; }
   function ccList() { return [['91', '+91 IN'], ['1', '+1 US/CA'], ['44', '+44 UK'], ['61', '+61 AU'], ['971', '+971 AE'], ['65', '+65 SG']].map(function (c) { return h('option', { value: c[0], text: c[1] }); }); }
   function gate(step, err) {
@@ -434,14 +481,14 @@
       box.appendChild(h('div', { class: 'row', style: 'justify-content:center' }, [h('a', { class: 'btn', href: MAIN + '/#account', text: 'Log in on shashipallava.com' })]));
     } else if (step === 'code') {
       var code = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6', placeholder: '6-digit code' });
-      box.appendChild(h('p', { class: 'lede', html: S.otp.via === 'wa' ? 'If <b></b> is a member\u2019s number, a code is on its way on WhatsApp. If WhatsApp cannot deliver it, it comes to your email. It works for 10 minutes.' : 'We sent a code to <b></b>. It works for 10 minutes.' }));
+      box.appendChild(h('p', { class: 'lede', html: S.otp.via === 'wa' ? 'A code is on its way to <b></b> on WhatsApp. It works for 10 minutes. Already a member and nothing on WhatsApp? Check your email too.' : 'We sent a code to <b></b>. It works for 10 minutes.' }));
       box.lastChild.querySelector('b').textContent = S.otp.via === 'wa' ? '+' + S.otp.cc + ' ' + S.otp.phone : S.otp.email;
       [h('label', null, ['Code', code]), h('button', { class: 'btn', type: 'submit', text: 'Verify and continue' }), msg,
-        h('button', { class: 'btn ghost', type: 'button', text: S.otp.via === 'wa' ? 'Change number, or use email' : 'Use a different email', onclick: function () { gate('email'); } })].forEach(function (k) { f.appendChild(k); });
+        h('button', { class: 'btn ghost', type: 'button', text: S.otp.via === 'wa' ? 'Change number, or use email' : 'Go back', onclick: function () { gate('email'); } })].forEach(function (k) { f.appendChild(k); });
       f.addEventListener('submit', function (e) {
         e.preventDefault(); msg.textContent = 'Checking…';
         api('otp/verify', Object.assign(otpTo(), { code: code.value.trim() })).then(function (r) {
-          if (r.need_profile) return gate('profile');
+          if (r.need_profile) { S.otp.ticket = r.ticket || ''; return gate('profile'); }
           return getNonce().then(load).then(render);
         }).catch(function (x) { msg.textContent = x.message; });
       });
@@ -452,26 +499,32 @@
       var ln = h('input', { type: 'text', autocomplete: 'family-name' });
       var occ = h('input', { type: 'text', autocomplete: 'organization-title', placeholder: 'For example teacher, homemaker, business' });
       var con = h('textarea', { placeholder: 'Confidential – Only Shashi can read this. Your response helps us make this webinar/community more meaningful and supportive for you.' });
+      var byWa = !!S.otp.ticket, pick = planPick('');
+      var mail = h('input', { type: 'email', autocomplete: 'email', inputmode: 'email', placeholder: 'you@example.com' });
       var cc = h('select', null, ccList());
       var num = h('input', { type: 'tel', inputmode: 'tel', autocomplete: 'tel-national', placeholder: '98765 43210' });
       var ok = h('input', { type: 'checkbox' });
-      box.appendChild(h('p', { class: 'lede', text: 'Email verified. One last step to create your account.' }));
+      box.appendChild(steps(2));
+      box.appendChild(h('p', { class: 'lede', text: (byWa ? '+' + S.otp.cc + ' ' + S.otp.phone : S.otp.email) + ' is verified. Welcome! Tell us about you and choose how you want to begin.' }));
       [h('div', { class: 'two' }, [h('label', null, ['First name *', fn]), h('label', null, ['Last name *', ln])]),
-        h('label', null, ['Mobile (WhatsApp) number *', h('span', { class: 'ph' }, [cc, num])]),
+        byWa ? h('label', null, ['Email *', mail]) : h('label', null, ['Mobile (WhatsApp) number *', h('span', { class: 'ph' }, [cc, num])]),
         h('label', null, ['Occupation (optional)', occ]),
         h('label', null, ['What emotional difficulty are you going through? (optional - confidential to Shashi)', con]),
+        h('p', { class: 'lbl', text: 'Program or membership *' }), pick.el,
         h('label', { class: 'ok' }, [ok, h('span', { html: 'I am 18 or older and agree that Shashi Pallava may use my name, email and WhatsApp number to run my account and contact me about it, as set out in the <a href="' + MAIN + '/policy/" target="_blank" rel="noopener">privacy notice</a>.' })]),
-        h('button', { class: 'btn', type: 'submit', text: 'Create my account' }), msg].forEach(function (k) { f.appendChild(k); });
+        h('button', { class: 'btn', type: 'submit', text: 'Continue to payment' }), msg].forEach(function (k) { f.appendChild(k); });
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         if (!ok.checked) { msg.textContent = 'Please tick the box to agree.'; return; }
-        msg.textContent = 'Creating…';
         if (fn.value.trim().length < 2) { msg.textContent = 'Please enter your first name.'; return; }
         if (!ln.value.trim()) { msg.textContent = 'Please enter your last name.'; return; }
-        if (num.value.replace(/\D/g, '').length < 6) { msg.textContent = 'Please enter your mobile number.'; return; }
-        api('otp/profile', { email: S.otp.email, first_name: fn.value.trim(), last_name: ln.value.trim(), cc: cc.value, phone: num.value.trim(),
+        if (byWa && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail.value.trim())) { msg.textContent = 'Please enter your email address.'; return; }
+        if (!byWa && num.value.replace(/\D/g, '').length < 6) { msg.textContent = 'Please enter your mobile number.'; return; }
+        if (!pick.value()) { msg.textContent = 'Please choose a program or membership.'; return; }
+        var go = f.querySelector('button[type=submit]'); go.disabled = true; msg.textContent = 'Saving\u2026';
+        api('otp/profile', { ticket: S.otp.ticket || '', plan: pick.value(), email: byWa ? mail.value.trim() : S.otp.email, first_name: fn.value.trim(), last_name: ln.value.trim(), cc: cc.value, phone: num.value.trim(),
           occupation: occ.value.trim(), concern: con.value.trim(), consent: 1 })
-          .then(function () { return getNonce().then(load).then(render); }).catch(function (x) { msg.textContent = x.message; });
+          .then(function () { S.otp.ticket = ''; return getNonce().then(load).then(render); }).catch(function (x) { go.disabled = false; msg.textContent = x.message; });
       });
       box.appendChild(f);
     } else if (S.me.otp_wa && S.otp.via !== 'email') {
@@ -480,11 +533,11 @@
       var wnum = h('input', { type: 'tel', inputmode: 'tel', autocomplete: 'tel-national', placeholder: '98765 43210', value: S.otp.phone || null });
       var whp = h('input', { class: 'hp', type: 'text', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });
       var wok = h('input', { type: 'checkbox' });
-      box.appendChild(h('p', { class: 'lede', text: 'Already a member? Enter your WhatsApp number and we will send you a one-time code there.' }));
+      box.appendChild(h('p', { class: 'lede', text: 'Enter your WhatsApp number and we will send you a one-time code there. Members go straight in. New here? The same code starts your membership.' }));
       [h('label', null, ['WhatsApp number', h('span', { class: 'ph' }, [wcc, wnum])]), whp,
         h('label', { class: 'ok' }, [wok, h('span', { html: 'I am 18 or older and agree that Shashi Pallava may send me a sign-in code on WhatsApp and run my member account, as set out in the <a href="' + MAIN + '/policy/" target="_blank" rel="noopener">privacy notice</a>.' })]),
         h('button', { class: 'btn', type: 'submit', text: 'Send code on WhatsApp' }), msg,
-        h('button', { class: 'btn ghost', type: 'button', text: 'New member? Use email', onclick: function () { S.otp.via = 'email'; gate('email'); } })].forEach(function (k) { f.appendChild(k); });
+        h('button', { class: 'btn ghost', type: 'button', text: 'Member? Log in with email', onclick: function () { S.otp.via = 'email'; gate('email'); } })].forEach(function (k) { f.appendChild(k); });
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         if (wnum.value.replace(/\D/g, '').length < 6) { msg.textContent = 'Please enter your WhatsApp number.'; return; }
@@ -497,12 +550,12 @@
       S.otp.via = 'email';
       var email = h('input', { type: 'email', autocomplete: 'email', inputmode: 'email', placeholder: 'you@example.com', value: S.otp.email || null });
       var hp = h('input', { class: 'hp', type: 'text', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });
-      box.appendChild(h('p', { class: 'lede', text: 'Your courses, live classes, mentorship and rewards in one place. Enter your email and we will send you a one-time code. New here? The same code starts your membership request - Shashi approves every new member personally.' }));
+      box.appendChild(h('p', { class: 'lede', text: S.me.otp_wa ? 'For members: enter the email of your account and we will send you a one-time code.' : 'Enter your email and we will send you a one-time code. New here? The same code starts your membership.' }));
       var agree = h('input', { type: 'checkbox' });
       [h('label', null, ['Email', email]), hp,
         h('label', { class: 'ok' }, [agree, h('span', { html: 'I am 18 or older and agree that Shashi Pallava may use my email to send me a sign-in code and run my member account, as set out in the <a href="' + MAIN + '/policy/" target="_blank" rel="noopener">privacy notice</a>.' })]),
         h('button', { class: 'btn', type: 'submit', text: 'Send my code' }), msg,
-        S.me.otp_wa ? h('button', { class: 'btn ghost', type: 'button', text: 'Get code on WhatsApp', onclick: function () { S.otp.via = 'wa'; gate('email'); } }) : null].filter(Boolean).forEach(function (k) { f.appendChild(k); });
+        S.me.otp_wa ? h('button', { class: 'btn ghost', type: 'button', text: 'Use my WhatsApp number', onclick: function () { S.otp.via = 'wa'; gate('email'); } }) : null].filter(Boolean).forEach(function (k) { f.appendChild(k); });
       f.addEventListener('submit', function (e) {
         e.preventDefault();
         if (!agree.checked) { msg.textContent = 'Please tick the box to agree before we email you a code.'; return; }
@@ -523,28 +576,31 @@
   function render() {
     if (!S.me) return;
     if (!S.me.logged_in) return gate('email');
-    if (S.me.status && S.me.status !== 'approved') return waiting();
+    if (S.me.status === 'rejected') return waiting();
+    if (!S.me.member) {
+      /* no free membership: the portal opens once Shashi has confirmed a payment */
+      var ups = S.me.upgrades || [];
+      if (ups.some(function (u) { return u.status === 'payment_sent'; })) return waiting();
+      var open = ups.filter(function (u) { return u.status === 'unpaid'; })[0];
+      return open ? payGate(open) : chooseGate('');
+    }
     VIEWS[route()]();
   }
-  /* a new account waits for Shashi's approval (owner, 3 Dec 2026) */
+  /* she has paid: Shashi checks it and confirms the account - or could not */
   function waiting() {
-    var me = S.me, no = me.status === 'rejected';
-    var box = h('div', { class: 'card' }, [h('img', { class: 'logo', src: LOGO, alt: 'Shashi Pallava' }),
-      h('h2', { text: no ? 'We could not approve this request' : 'Thank you, ' + first(me.name) + '!' }),
+    var me = S.me, no = me.status === 'rejected', paid = (me.upgrades || []).filter(function (u) { return u.status === 'payment_sent'; })[0];
+    gateShow(no ? 'We could not approve this request' : 'Thank you, ' + first(me.name) + '!', [
+      no ? null : steps(4),
       h('p', { class: 'lede', text: no
-        ? 'Shashi was not able to approve this membership request for now. If you think this is a mistake, or would like to talk, message her on WhatsApp.'
-        : 'Your membership request is with Shashi. She welcomes every new member personally, and you will get an email at ' + me.email + ' as soon as your Free membership is active.' }),
-      no ? null : h('div', { class: 'list', style: 'margin:14px 0;text-align:left' }, [
-        h('div', { class: 'li' }, [h('span', { class: 'w', text: 'Status' }), h('span', { class: 'chip', text: 'Waiting for approval' })]),
-        me.applied ? h('div', { class: 'li' }, [h('span', { class: 'w', text: 'Requested' }), h('b', { text: day(me.applied) })]) : null]),
-      h('div', { class: 'row', style: 'justify-content:center;flex-wrap:wrap;gap:10px' }, [
-        h('a', { class: 'btn', href: WA + '?text=' + encodeURIComponent('Hi Shashi, I just signed up for the Member Portal (' + me.email + ').'), target: '_blank', rel: 'noopener' }, [ic('wa'), 'Message Shashi']),
-        no ? null : h('button', { class: 'btn ghost', type: 'button', text: 'Check again', onclick: function () { load().then(render); } }),
-        h('button', { class: 'btn ghost', type: 'button', onclick: logout }, [ic('out'), 'Log out'])]),
-      h('p', { class: 'sub', style: 'text-align:center;margin-top:16px' }, [h('a', { href: MAIN, text: '\u2190 Back to shashipallava.com' })])]);
-    app.textContent = '';
-    app.appendChild(h('div', { class: 'gate' }, [box]));
-    document.title = 'Member Portal - Shashi Pallava';
+        ? 'Shashi was not able to approve this membership request for now. If you have already paid, think this is a mistake, or would like to talk, message her on WhatsApp.'
+        : 'We have your payment details. Shashi checks the payment herself and then opens your account. You will get an email at ' + me.email + ' as soon as you can come in.' }),
+      no || !paid ? null : h('div', { class: 'list', style: 'margin:14px 0;text-align:left' }, [
+        h('div', { class: 'li' }, [h('span', { class: 'w', text: 'Membership' }), h('b', { text: paid.label })]),
+        h('div', { class: 'li' }, [h('span', { class: 'w', text: 'Amount' }), h('b', { text: inr(paid.amount) + ' \u00B7 ' + paid.id })]),
+        h('div', { class: 'li' }, [h('span', { class: 'w', text: 'Status' }), h('span', { class: 'chip', text: 'Waiting for confirmation' })])]),
+      h('div', { class: 'row', style: 'justify-content:center' }, [
+        h('a', { class: 'btn', href: WA + '?text=' + encodeURIComponent('Hi Shashi, I have a question about my membership request' + (paid ? ' ' + paid.id : '') + '.'), target: '_blank', rel: 'noopener' }, [ic('wa'), 'Message Shashi']),
+        no ? null : h('button', { class: 'btn ghost', type: 'button', text: 'Check again', onclick: function () { load().then(render); } })])]);
   }
   window.addEventListener('hashchange', render);
   load().then(render).catch(function (e) {

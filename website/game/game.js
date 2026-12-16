@@ -24,16 +24,6 @@
     return n;
   }
   function wa(text) { return 'https://wa.me/' + WA + '?text=' + encodeURIComponent(text); }
-  /* country code picker + number, used by sign-up; India first */
-  var CC = [['91', 'India'], ['1', 'USA / Canada'], ['44', 'UK'], ['971', 'UAE'], ['61', 'Australia'], ['65', 'Singapore'],
-    ['966', 'Saudi Arabia'], ['974', 'Qatar'], ['965', 'Kuwait'], ['968', 'Oman'], ['973', 'Bahrain'], ['64', 'New Zealand'],
-    ['977', 'Nepal'], ['880', 'Bangladesh'], ['94', 'Sri Lanka'], ['60', 'Malaysia'], ['852', 'Hong Kong'], ['49', 'Germany'],
-    ['33', 'France'], ['31', 'Netherlands'], ['353', 'Ireland'], ['39', 'Italy'], ['27', 'South Africa'], ['92', 'Pakistan']];
-  function phoneField() {
-    var cc = h('select', { class: 'cc', 'aria-label': 'Country code' }, CC.map(function (c) { return h('option', { value: c[0], text: '+' + c[0] + ' ' + c[1] }); }));
-    var num = h('input', { type: 'tel', inputmode: 'numeric', autocomplete: 'tel-national', placeholder: 'Mobile number' });
-    return { cc: cc, num: num, row: h('div', { class: 'spg-cc' }, [cc, num]) };
-  }
   /* the congratulations card: missions, and a level opening */
   function congrats(title, line, points) {
     var bits = h('div', { class: 'spg-cf', 'aria-hidden': 'true' });
@@ -73,9 +63,11 @@
   }
   function loadMe() {
     return api('me').then(function (me) {
-      /* a new account waiting for Shashi's approval plays as a guest */
-      if (me.status && me.status !== 'approved') { me.waiting = me.status; me.logged_in = false; }
-      state.me = me; state.loggedIn = me.logged_in; paintPoints(); return me; });
+      /* no free membership: without a confirmed, live one she sees what a visitor sees */
+      if (me.logged_in && !me.member) { me.waiting = me.status === 'rejected' ? 'rejected' : 'open'; me.logged_in = false; }
+      state.me = me; state.loggedIn = me.logged_in;
+      document.documentElement.classList.toggle('spg-in', me.logged_in);
+      paintPoints(); return me; });
   }
 
   /* ---------------- shell ---------------- */
@@ -101,7 +93,7 @@
     var inn = state.me && state.me.logged_in;
     var list = inn
       ? [['home', '🏠', 'Dashboard'], ['game', '🧠', 'Game'], ['missions', '🎯', 'Missions'], ['wallet', '★', 'Wallet'], ['account', '👤', 'Account']]
-      : [['game', '🧠', 'Game'], ['missions', '🎯', 'Missions'], ['wallet', '★', 'Wallet'], ['account', '👤', 'Login']];
+      : [['game', '🧠', 'Game'], ['account', '👤', 'Members']];
     if (state.me && state.me.is_admin) list.push(['admin', '⚙', 'Admin']);
     list.forEach(function (t) {
       tabsBox.appendChild(h('button', { type: 'button', class: state.tab === t[0] ? 'on' : null, onclick: function () { show(t[0]); } },
@@ -128,18 +120,15 @@
     state.tab = tab;
     state.round = null;
     paintTabs();
-    if (tab === 'home' || tab === 'game' || tab === 'wallet' || tab === 'account') {
+    if (tab !== 'admin') {
       loading();
       return loadMe().then(function () {
-        if (tab === 'home' && !state.me.logged_in) tab = state.tab = 'account';
+        if (tab !== 'game' && !state.me.logged_in) tab = state.tab = 'account'; // missions, wallet and dashboard are for members
         paintTabs();
-        if (tab === 'home') viewHome(); else if (tab === 'game') viewLevels(); else if (tab === 'wallet') viewWallet(); else viewAccount();
+        if (tab === 'home') viewHome(); else if (tab === 'game') viewLevels(); else if (tab === 'wallet') viewWallet(); else if (tab === 'missions') viewMissions(); else viewAccount();
       }).catch(failed);
     }
-    if (tab === 'missions') return viewMissions();
-    if (tab === 'wallet') return viewWallet();
-    if (tab === 'account') return viewAccount();
-    if (tab === 'admin') return viewAdmin();
+    return viewAdmin();
   }
   function isLight() {
     return !!(document.querySelector('.sp.light') || document.documentElement.classList.contains('spl'));
@@ -163,7 +152,7 @@
   function needAccount(msg) {
     return h('div', { class: 'spg-note' }, [
       h('p', { html: '<b>' + msg + '</b>' }),
-      h('div', { class: 'spg-row' }, [h('button', { class: 'spg-btn', type: 'button', text: 'Create free account', onclick: function () { show('account'); } })])
+      h('div', { class: 'spg-row' }, [h('button', { class: 'spg-btn', type: 'button', text: 'Become a member', onclick: function () { show('account'); } })])
     ]);
   }
 
@@ -178,7 +167,7 @@
       var c = prog.correct[l] || 0, size = prog.size[l] || 0;
       var pct = size ? Math.round(c * 100 / size) : 0;
       var hint = locked
-        ? (me.logged_in ? prog.unlock + ' right in Level ' + (l - 1) + ' to open' : 'Free account to play')
+        ? (me.logged_in ? prog.unlock + ' right in Level ' + (l - 1) + ' to open' : 'For members')
         : (me.logged_in ? c + '/' + size + ' solved · +' + pointsFor(track, l) + ' each' : 'Practice · no points');
       grid.appendChild(h('button', { type: 'button', class: 'spg-lv' + (locked ? ' lock' : ''), onclick: function () {
         if (locked) { if (!me.logged_in) show('account'); return; }
@@ -200,7 +189,7 @@
     if (me.logged_in) {
       top.push(h('div', { class: 'spg-note', html: 'Each <b>first</b> right answer earns points. Today you can still win <b>' + me.day_left + ' of ' + conf.daily_cap + '</b> points. <b>1 point = ₹1</b> towards a 1:1 session or a membership.' }));
     } else {
-      top.push(needAccount((track === 'mind' ? 'Level 1 is' : 'Levels 1 and 2 are') + ' free to practise. Create a free account to unlock every level and win points - 1 point = ₹1.'));
+      top.push(needAccount((track === 'mind' ? 'Level 1 is' : 'Levels 1 and 2 are') + ' open for practice. Members unlock every level and win points - 1 point = ₹1.'));
     }
     top.push(grid);
     wrap(top);
@@ -274,7 +263,7 @@
       h('p', { class: 'big', text: R.right + '/' + n }),
       h('p', { class: 'spg-stars', text: '★★★'.slice(0, stars) + '☆☆☆'.slice(0, 3 - stars) }),
       R.best >= 3 ? h('p', { class: 'lede', text: 'Best streak: 🔥 ' + R.best + ' in a row' }) : null,
-      h('p', { class: 'lede', text: state.me.logged_in ? (R.won ? 'You won ' + R.won + ' points this round.' : 'No new points this round.') : 'Create a free account to keep score and win points.' }),
+      h('p', { class: 'lede', text: state.me.logged_in ? (R.won ? 'You won ' + R.won + ' points this round.' : 'No new points this round.') : 'Members keep their score and win points.' }),
       state.me.logged_in && !last ? h('p', { class: 'lede', text: nextOpen ? 'Level ' + (R.level + 1) + ' is open!' : (prog.correct[R.level] || 0) + ' of ' + prog.unlock + ' right answers needed to open Level ' + (R.level + 1) + '.' }) : null,
       h('div', { class: 'spg-row', style: 'justify-content:center' }, [
         h('button', { class: 'spg-btn', type: 'button', text: 'Play again', onclick: function () { startRound(R.level, R.track); } }),
@@ -425,7 +414,7 @@
   function viewWallet() {
     var me = state.me;
     if (!me.logged_in) return wrap([h('p', { class: 'eyebrow', text: 'Wallet' }), h('h2', { text: 'Your points, your growth' }),
-      needAccount('Create a free account to collect points. 1 point = ₹1 towards a 1:1 session with Shashi or a membership.')]);
+      needAccount('Members collect points. 1 point = ₹1 towards a 1:1 session with Shashi or a membership.')]);
     var item = h('select', null, me.conf.items.map(function (i) { return h('option', { value: i, text: i }); }));
     var amt = h('input', { type: 'number', min: me.conf.min_redeem, max: me.points, step: '1', value: Math.max(me.conf.min_redeem, Math.min(me.points, me.points)) });
     var err = h('p', { class: 'err' });
@@ -465,24 +454,18 @@
   }
 
   /* ---------------- Account ----------------
-     Passwordless: email -> 6-digit code -> (first time only) name and number. */
-  function signedIn(isNew) {
-    state.loggedIn = true; document.body.classList.add('logged-in');
-    return getNonce().then(loadMe).then(function () {
-      if (state.me.waiting) { state.loggedIn = false; document.body.classList.remove('logged-in'); paintTabs(); show('account'); return; }
-      paintTabs(); show(isNew ? 'game' : 'home');
-      if (isNew) pop('Welcome! +' + state.me.conf.signup_bonus + ' ★');
-    });
-  }
-  function viewAccount(step) {
+     Joining and signing in happen in one place, the Member Portal: WhatsApp
+     code, details, payment, then Shashi confirms. One sign-in covers both. */
+  var PORTAL = 'https://members.shashipallava.com/';
+  function viewAccount() {
     var me = state.me;
     if (me.waiting) {
       var no = me.waiting === 'rejected';
-      return wrap([h('p', { class: 'eyebrow', text: 'Account' }), h('h2', { text: no ? 'We could not approve this request' : 'Thank you, ' + String(me.name || '').split(' ')[0] + '!' }),
+      return wrap([h('p', { class: 'eyebrow', text: 'Account' }), h('h2', { text: no ? 'We could not approve this request' : 'Hi, ' + String(me.name || '').split(' ')[0] }),
         h('p', { class: 'lede', text: no ? 'Shashi was not able to approve this membership request for now. If you would like to talk, message her on WhatsApp.'
-          : 'Your membership request is with Shashi - she welcomes every new member personally. You will get an email at ' + me.email + ' as soon as your Free membership is active. Until then you can keep playing as a guest.' }),
+          : 'Your member area opens once your payment is made and Shashi has confirmed it. See where your request is in the Member Portal.' }),
         h('div', { class: 'spg-row spg-sec' }, [
-          h('a', { class: 'spg-btn', href: 'https://wa.me/919876732099', target: '_blank', rel: 'noopener', text: 'Message Shashi' }),
+          no ? h('a', { class: 'spg-btn', href: 'https://wa.me/919876732099', target: '_blank', rel: 'noopener', text: 'Message Shashi' }) : h('a', { class: 'spg-btn', href: PORTAL, text: 'Open my request' }),
           h('button', { class: 'spg-btn ghost', type: 'button', text: 'Log out', onclick: function () {
             api('logout', {}).then(function () { state.nonce = ''; return loadMe(); }).then(function () { show('account'); }).catch(failed);
           } })])]);
@@ -499,122 +482,27 @@
             api('logout', {}).then(function () { state.nonce = ''; state.loggedIn = false; document.body.classList.remove('logged-in'); return loadMe(); }).then(function () { show('account'); }).catch(failed);
           } })])]);
     }
-    if (!me.conf.otp) return viewAccountPassword();
-    var otp = state.otp = state.otp || { email: '' };
-    step = step || 'email';
-    var err = h('p', { class: 'err' });
-    var kids = [], btn, form;
-    function busy(on, label) { btn.disabled = on; if (label) btn.textContent = label; }
-    if (step === 'email') {
-      var email = h('input', { type: 'email', inputmode: 'email', autocomplete: 'email', placeholder: 'you@example.com', value: otp.email });
-      var hp = h('input', { class: 'hp', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });
-      btn = h('button', { class: 'spg-btn', type: 'submit', text: 'Send me a code' });
-      kids = [h('label', { text: 'Your email' }), email, hp, err, h('div', { class: 'spg-row' }, [btn])];
-      form = h('form', { onsubmit: function (e) {
-        e.preventDefault(); err.textContent = ''; busy(true, 'Sending…');
-        otp.email = email.value.trim();
-        api('otp/send', { email: otp.email, website: hp.value }).then(function () { otp.sentAt = Date.now(); viewAccount('code'); })
-          .catch(function (e2) { busy(false, 'Send me a code'); err.textContent = e2.message; });
-      } }, kids);
-    } else if (step === 'code') {
-      var code = h('input', { type: 'text', inputmode: 'numeric', autocomplete: 'one-time-code', maxlength: '6', placeholder: '6-digit code', class: 'spg-otp' });
-      btn = h('button', { class: 'spg-btn', type: 'submit', text: 'Verify and continue' });
-      var again = h('button', { class: 'spg-btn ghost', type: 'button', text: 'Send a new code', onclick: function () {
-        again.disabled = true; err.textContent = '';
-        api('otp/send', { email: otp.email, website: '' }).then(function () { otp.sentAt = Date.now(); pop('New code sent'); tick(); })
-          .catch(function (e2) { again.disabled = false; err.textContent = e2.message; });
-      } });
-      var tick = function () {
-        var left = 60 - Math.floor((Date.now() - (otp.sentAt || 0)) / 1000);
-        if (!again.isConnected && left !== 60) return;
-        again.disabled = left > 0;
-        again.textContent = left > 0 ? 'Send a new code (' + left + 's)' : 'Send a new code';
-        if (left > 0) setTimeout(tick, 1000);
-      };
-      kids = [h('p', { class: 'lede' }, ['We sent a 6-digit code to ', h('b', { text: otp.email }), '. It may take a minute - check Spam or Promotions too.']),
-        h('label', { text: 'Code' }), code, err, h('div', { class: 'spg-row' }, [btn, again]),
-        h('p', { class: 'lede', style: 'margin-top:12px' }, [h('a', { href: '#', style: 'color:inherit', text: 'Use a different email', onclick: function (e) { e.preventDefault(); viewAccount('email'); } })])];
-      form = h('form', { onsubmit: function (e) {
-        e.preventDefault(); err.textContent = ''; busy(true, 'Checking…');
-        api('otp/verify', { email: otp.email, code: code.value.trim() }).then(function (r) {
-          if (r.need_profile) return viewAccount('profile');
-          return signedIn(false);
-        }).catch(function (e2) { busy(false, 'Verify and continue'); err.textContent = e2.message; });
-      } }, kids);
-      setTimeout(function () { code.focus(); tick(); }, 50);
-    } else {
-      var pf = profileFields();
-      var ph = phoneField();
-      var ok = consentBox();
-      btn = h('button', { class: 'spg-btn', type: 'submit', text: 'Request my account' });
-      kids = [h('p', { class: 'lede' }, ['Email verified: ', h('b', { text: otp.email }), '. One last step.']),
-        pf.top, h('label', { text: 'Mobile (WhatsApp) number' }), ph.row, pf.more, ok.el, err, h('div', { class: 'spg-row' }, [btn])];
-      form = h('form', { onsubmit: function (e) {
-        e.preventDefault(); err.textContent = ''; busy(true, 'Creating…');
-        if (!ok.box.checked) { busy(false, 'Create account'); err.textContent = 'Please tick the box to agree - we need your consent to create the account.'; return; }
-        api('otp/profile', Object.assign({ email: otp.email, cc: ph.cc.value, phone: ph.num.value.trim(), consent: 1 }, pf.values())).then(function () { return signedIn(true); })
-          .catch(function (e2) { busy(false, 'Create account'); err.textContent = e2.message; });
-      } }, kids);
-    }
-    wrap([h('p', { class: 'eyebrow', text: 'Account' }),
-      h('h2', { text: step === 'profile' ? 'Welcome! Create your account' : 'Log in or sign up' }),
-      h('p', { class: 'lede', text: step === 'email' ? 'No password needed. Enter your email and we will send you a one-time code. New here? The same code creates your free account.' : 'Your points and progress are saved to your account, so they are safe on any phone.' }),
-      form,
-      h('p', { class: 'lede', style: 'margin-top:14px;font-size:.78rem', text: 'We use your number only to reach you about your points and the community.' })]);
+    if (!me.otp) return viewAccountPassword();
+    wrap([h('p', { class: 'eyebrow', text: 'Members' }), h('h2', { text: 'The member area' }),
+      h('p', { class: 'lede', text: 'Missions, points, the wallet and live classes open for members, once Shashi has confirmed the account.' }),
+      h('div', { class: 'spg-card spg-sec' }, [h('h3', { text: 'Already a member?' }), h('p', { class: 'lede', text: 'Log in with a one-time code on WhatsApp or email.' }),
+        h('div', { class: 'spg-row' }, [h('a', { class: 'spg-btn', href: PORTAL, text: 'Log in' })])]),
+      h('div', { class: 'spg-card spg-sec' }, [h('h3', { text: 'New here?' }), h('p', { class: 'lede', text: 'Verify your WhatsApp number, fill in your details, choose a membership and pay. Shashi confirms every new member herself.' }),
+        h('div', { class: 'spg-row' }, [h('a', { class: 'spg-btn', href: PORTAL, text: 'Become a member' }), h('a', { class: 'spg-btn ghost', href: '/membership/', text: 'See memberships' })])])]);
   }
 
-  /* until the site can send email: email + password */
-  function viewAccountPassword(mode) {
-    var me = state.me;
-    if (false) {
-      return wrap([h('p', { class: 'eyebrow', text: 'Account' }), h('h2', { text: 'Namaste, ' + me.name }), h('p', { class: 'lede', text: me.email }),
-        h('div', { class: 'spg-row' }, [
-          h('button', { class: 'spg-btn', type: 'button', text: 'Play Brain Game', onclick: function () { show('game'); } }),
-          h('button', { class: 'spg-btn ghost', type: 'button', text: 'Log out', onclick: function () {
-            api('logout', {}).then(function () { state.nonce = ''; state.loggedIn = false; document.body.classList.remove('logged-in'); return loadMe(); }).then(function () { show('account'); }).catch(failed);
-          } })])]);
-    }
-    mode = mode || 'signup';
-    var sw = h('div', { class: 'spg-switch' }, [
-      h('button', { type: 'button', class: mode === 'signup' ? 'on' : null, text: 'Create account', onclick: function () { viewAccountPassword('signup'); } }),
-      h('button', { type: 'button', class: mode === 'login' ? 'on' : null, text: 'Log in', onclick: function () { viewAccountPassword('login'); } })]);
-    var f = {}, err = h('p', { class: 'err' });
-    var fields = mode === 'signup'
-      ? [['first_name', 'First name', 'text', 'given-name'], ['last_name', 'Last name', 'text', 'family-name'], ['email', 'Email', 'email', 'email'], ['phone', 'Mobile (WhatsApp) number', 'tel', 'tel'], ['password', 'Password (8+ characters)', 'password', 'new-password'], ['occupation', 'Occupation (optional)', 'text', 'organization-title']]
-      : [['email', 'Email', 'email', 'username'], ['password', 'Password', 'password', 'current-password']];
-    var kids = [];
-    var ph = phoneField();
-    fields.forEach(function (x) {
-      if (x[0] === 'phone') { f.phone = ph.num; kids.push(h('label', { text: x[1] }), ph.row); return; }
-      f[x[0]] = h('input', { type: x[2], autocomplete: x[3] });
-      kids.push(h('label', { text: x[1] }), f[x[0]]);
-    });
-    var hp = h('input', { class: 'hp', tabindex: '-1', autocomplete: 'off', 'aria-hidden': 'true' });
-    var ok = consentBox();
-    if (mode === 'signup') kids.push(ok.el);
-    var btn = h('button', { class: 'spg-btn', type: 'submit', text: mode === 'signup' ? 'Request my account' : 'Log in' });
-    var form = h('form', { onsubmit: function (e) {
-      e.preventDefault(); err.textContent = ''; btn.disabled = true;
-      var body = { website: hp.value };
-      Object.keys(f).forEach(function (k) { body[k] = f[k].value.trim(); });
-      if (mode === 'signup') body.cc = ph.cc.value;
-      if (mode === 'signup' && !ok.box.checked) { btn.disabled = false; err.textContent = 'Please tick the box to agree - we need your consent to create the account.'; return; }
-      if (mode === 'signup') body.consent = 1;
-      if (mode === 'login') body.password = f.password.value;
-      if (mode === 'signup') body.password = f.password.value;
-      api(mode === 'signup' ? 'register' : 'login', body).then(function () {
-        state.loggedIn = true; document.body.classList.add('logged-in');
-        return getNonce();
-      }).then(loadMe).then(function () {
-        if (state.me.waiting) { state.loggedIn = false; document.body.classList.remove('logged-in'); paintTabs(); show('account'); return; }
-        paintTabs(); show(mode === 'signup' ? 'game' : 'wallet'); if (mode === 'signup') pop('Welcome! +' + state.me.conf.signup_bonus + ' ★'); })
-        .catch(function (e2) { btn.disabled = false; err.textContent = e2.message; });
-    } }, kids.concat([hp, err, h('div', { class: 'spg-row' }, [btn])]));
-    wrap([h('p', { class: 'eyebrow', text: 'Account' }), h('h2', { text: mode === 'signup' ? 'Become a member - play, grow, earn' : 'Welcome back' }),
-      h('p', { class: 'lede', text: 'Your points and progress are saved to your account, so they are safe on any phone.' }),
-      sw, form,
-      mode === 'login' ? h('p', { class: 'lede', style: 'margin-top:12px' }, [h('a', { href: '/wp-login.php?action=lostpassword', text: 'Forgot password?', style: 'color:inherit' })]) : null,
-      h('p', { class: 'lede', style: 'margin-top:14px;font-size:.78rem', text: 'We use your number only to reach you about your points and the community.' })]);
+  /* while the site cannot send codes: accounts that have a password */
+  function viewAccountPassword() {
+    var email = h('input', { type: 'email', autocomplete: 'username' }), pass = h('input', { type: 'password', autocomplete: 'current-password' });
+    var err = h('p', { class: 'err' }), btn = h('button', { class: 'spg-btn', type: 'submit', text: 'Log in' });
+    wrap([h('p', { class: 'eyebrow', text: 'Members' }), h('h2', { text: 'Welcome back' }),
+      h('form', { onsubmit: function (e) {
+        e.preventDefault(); err.textContent = ''; btn.disabled = true;
+        api('login', { email: email.value.trim(), password: pass.value }).then(function () { return getNonce(); }).then(loadMe).then(function () {
+          document.body.classList.toggle('logged-in', state.me.logged_in); show(state.me.logged_in ? 'home' : 'account');
+        }).catch(function (e2) { btn.disabled = false; err.textContent = e2.message; });
+      } }, [h('label', { text: 'Email' }), email, h('label', { text: 'Password' }), pass, err, h('div', { class: 'spg-row' }, [btn])]),
+      h('p', { class: 'lede', style: 'margin-top:12px' }, [h('a', { href: '/wp-login.php?action=lostpassword', text: 'Forgot password?', style: 'color:inherit' })])]);
   }
 
   /* ---------------- Admin ---------------- */
@@ -665,10 +553,13 @@
       var mailOk = !!(o.smtp && o.smtp.ok);
       var toCheck = (o.webinar_regs || []).filter(function (r) { return r.status === 'payment_sent'; }).length;
       var waitN = (o.pending || []).length;
+      var waitPaid = (o.pending || []).filter(function (u) { return u.request && u.request.status === 'payment_sent'; }).length;
+      var joining = {}; (o.pending || []).forEach(function (u) { joining[u.uid] = 1; });
+      o.upgrades = (o.upgrades || []).filter(function (r) { return !joining[r.uid]; }); // new members have their own list
       var upOpen = (o.upgrades || []).filter(function (r) { return r.status === 'unpaid' || r.status === 'payment_sent'; }).length;
       var cards = [
-        ['members', 'New members', waitN ? waitN + ' waiting' : '0', waitN ? 'approve or decline' : 'none waiting', waitN > 0],
-        ['members', 'Upgrades', upOpen ? upOpen + ' open' : '0', 'payments to check', upOpen > 0],
+        ['members', 'New members', waitPaid ? waitPaid + ' to confirm' : '0', waitN - waitPaid ? (waitN - waitPaid) + ' not paid yet' : 'none waiting', waitPaid > 0],
+        ['members', 'Renewals', upOpen ? upOpen + ' open' : '0', 'payments to check', upOpen > 0],
         ['webinar', 'Webinar', String(o.webinar_n || 0), toCheck ? toCheck + (toCheck === 1 ? ' payment' : ' payments') + ' to check' : 'registrations', toCheck > 0],
         ['leads', 'Website leads', String(o.visitors_n || 0), week + ' this week', false],
         ['members', 'Members', String(o.members), (o.paid || 0) + ' paid', false],
@@ -688,7 +579,7 @@
         body.textContent = '';
         if (t === 'overview') {
           var vis = visitorsBox((o.visitors || []).slice(0, 5), o.visitors_n || 0);
-          if (waitN) body.appendChild(sec('New members waiting for you', approvalsBox(o.pending), waitN + ' waiting'));
+          if (waitN) body.appendChild(sec('New members', approvalsBox(o.pending), waitPaid + ' paid, ' + (waitN - waitPaid) + ' not paid yet'));
           body.appendChild(h('div', { class: 'spg-agrid' }, [
             sec('Newest website leads', vis, 'last 5'),
             sec('Call-backs & 1:1 requests', mkLeads(4), newLeads ? newLeads + ' new' : 'all handled'),
@@ -705,8 +596,8 @@
           body.appendChild(sec('Call-back & 1:1 requests', mkLeads()));
           body.appendChild(sec('Redeem requests', mkReqs(), 'points stay on hold until you decide'));
         } else if (t === 'members') {
-          body.appendChild(sec('New members waiting for approval', approvalsBox(o.pending || []), waitN ? waitN + ' waiting' : 'none waiting'));
-          body.appendChild(sec('Upgrade requests', upgradesBox(o.upgrades || []), upOpen ? upOpen + ' open' : 'none open'));
+          body.appendChild(sec('New members', approvalsBox(o.pending || []), waitN ? waitPaid + ' paid, ' + (waitN - waitPaid) + ' not paid yet' : 'none waiting'));
+          body.appendChild(sec('Renewals and plan changes', upgradesBox(o.upgrades || []), upOpen ? upOpen + ' open' : 'none open'));
           body.appendChild(sec('Paid members', membersBox(o.plans || {}), 'search, then set the plan'));
           body.appendChild(sec('Mission reflections', refl));
         } else if (t === 'privacy') {
@@ -748,26 +639,6 @@
     });
     if (!list.length) box.appendChild(h('p', { class: 'lede', style: 'padding:10px 0', text: 'No data requests. They come from the form on the privacy page.' }));
     return box;
-  }
-  /* sign-up (owner, 2 Dec 2026): first and last name required, occupation and
-     what she is going through optional - the second only Shashi reads */
-  function profileFields() {
-    var first = h('input', { type: 'text', autocomplete: 'given-name', placeholder: 'First name' });
-    var last = h('input', { type: 'text', autocomplete: 'family-name', placeholder: 'Last name' });
-    var occ = h('input', { type: 'text', autocomplete: 'organization-title', placeholder: 'For example teacher, homemaker, business' });
-    var con = h('textarea', { rows: '3', placeholder: 'Confidential – Only Shashi can read this. Your response helps us make this webinar/community more meaningful and supportive for you.' });
-    return {
-      top: h('div', null, [h('label', { text: 'First name' }), first, h('label', { text: 'Last name' }), last]),
-      more: h('div', null, [h('label', { text: 'Occupation (optional)' }), occ,
-        h('label', { text: 'What emotional difficulty are you going through? (optional, confidential to Shashi)' }), con]),
-      values: function () { return { first_name: first.value.trim(), last_name: last.value.trim(), occupation: occ.value.trim(), concern: con.value.trim() }; }
-    };
-  }
-  /* DPDP: a clear, unticked box that names the purpose and the age limit */
-  function consentBox() {
-    var box = h('input', { type: 'checkbox' });
-    var el = h('label', { class: 'spg-ok' }, [box, h('span', { html: 'I am 18 or older and agree that Shashi Pallava may use my name, email and WhatsApp number to run my account and contact me about it, as set out in the <a href="/policy/" target="_blank" rel="noopener">privacy notice</a>.' })]);
-    return { box: box, el: el };
   }
   /* the Zoom link goes only into the emails of people who are registered or paid */
   function linkBox(o) {
@@ -905,24 +776,30 @@
       field('Send the test email to', to), save, msg]);
   }
   /* find a member and set the plan that opens the missions */
-  /* new accounts wait for Shashi: approve = Free member (+ welcome bonus, email), decline = email */
+  /* new accounts: check the money has arrived, then Confirm = payment, membership and portal in one; decline = email */
   function approvalsBox(list) {
     var box = h('div', { class: 'spg-list' });
     list.forEach(function (u) {
       var wa = 'https://wa.me/' + String(u.phone || '').replace(/\D/g, '');
+      var q = u.request, paid = q && q.status === 'payment_sent';
+      var until = h('input', { type: 'date', title: 'Membership ends (empty = no end date)' });
       function act(a) {
         if (a === 'reject' && !confirm('Decline ' + u.name + '? She gets a polite email.')) return;
-        api('admin/approve', { uid: u.uid, action: a }).then(viewAdmin).catch(function (e) { alert(e.message); });
+        if (a === 'approve' && !confirm((paid ? 'Has \u20B9' + Number(q.amount).toLocaleString('en-IN') + ' arrived (ref ' + q.utr + ')?' : u.name + ' has NOT sent a payment reference. Confirm only if you have the money.')
+          + '\n\nThis opens ' + q.label + ' for ' + u.name + (until.value ? ' until ' + until.value : ' with no end date') + '.')) return;
+        api('admin/approve', { uid: u.uid, action: a, until: until.value }).then(viewAdmin).catch(function (e) { alert(e.message); });
       }
       box.appendChild(h('div', { class: 'spg-li' }, [h('div', null, [
         h('p', null, [h('b', { text: u.name }), ' · ', h('a', { href: wa, target: '_blank', rel: 'noopener', style: 'color:inherit', text: u.phone })]),
+        h('p', null, [h('span', { class: 'spg-chip ' + (paid ? 'pending' : ''), text: paid ? 'Check payment' : 'Not paid yet' }),
+          q ? ' ' + q.label + ' · \u20B9' + Number(q.amount).toLocaleString('en-IN') + (q.mode === 'bank' ? ' · bank transfer - send her the details' : '') + (q.utr ? ' · ref ' + q.utr : '') : ' no membership chosen']),
         h('p', { class: 'w', text: [u.email, u.occupation, 'asked ' + when(u.at)].filter(Boolean).join(' · ') }),
         u.concern ? h('p', { class: 'w', html: '<b>Confidential:</b> ' }, [document.createTextNode(u.concern)]) : null]),
-        h('span', null, [
-          h('button', { class: 'spg-btn', type: 'button', style: 'min-height:36px;padding:0 12px', text: 'Approve', onclick: function () { act('approve'); } }), ' ',
+        h('div', { class: 'spg-memf' }, [q ? until : null,
+          q ? h('button', { class: 'spg-btn' + (paid ? '' : ' ghost'), type: 'button', style: 'min-height:36px;padding:0 12px', text: 'Confirm', onclick: function () { act('approve'); } }) : null,
           h('button', { class: 'spg-btn ghost', type: 'button', style: 'min-height:36px;padding:0 12px', text: 'Decline', onclick: function () { act('reject'); } })])]));
     });
-    if (!list.length) box.appendChild(h('p', { class: 'lede', style: 'padding:10px 0', text: 'Nobody is waiting. New sign-ups appear here, and you get an email for each.' }));
+    if (!list.length) box.appendChild(h('p', { class: 'lede', style: 'padding:10px 0', text: 'Nobody is waiting. New members appear here, and you get an email for each.' }));
     return box;
   }
   /* a member chose a membership: check the payment, then switch the plan on */
@@ -945,7 +822,7 @@
         h('p', { class: 'w' }, [r.id + ' · ' + (r.mode === 'bank' ? 'bank transfer - send her the details' : 'UPI') + (r.utr ? ' · ref ' + r.utr : '') + ' · ' + when(r.at) + ' · ',
           h('a', { href: wa, target: '_blank', rel: 'noopener', style: 'color:inherit', text: r.phone })])]), acts]));
     });
-    if (!list.length) box.appendChild(h('p', { class: 'lede', style: 'padding:10px 0', text: 'No upgrade requests yet. Members upgrade from My Membership in the portal.' }));
+    if (!list.length) box.appendChild(h('p', { class: 'lede', style: 'padding:10px 0', text: 'None yet. Members change or renew their plan in the portal.' }));
     return box;
   }
   function membersBox(plans) {
