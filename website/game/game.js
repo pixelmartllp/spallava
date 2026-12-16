@@ -692,6 +692,14 @@
       h('div', { class: 'spg-memf' }, [inp, btn('Save', function () { return inp.value.trim() || 'empty'; }), wa.tail ? btn('Check', function () { return 'check'; }) : null, wa.tail ? btn('Disconnect', function () { return ''; }) : null]),
       msg]);
   }
+  /* her answers in the webinar's second form */
+  function aboutBox(a) {
+    if (!a) return null;
+    var rows = [['Age', a.age], ['Gender', a.gender], ['Marital status', a.marital], ['Children', a.children], ['Wants to work on', (a.topics || []).join(', ')], ['Going on for', a.since],
+      ['Coached before', a.coached], ['About her', a.about], ['Wants to change', a.change], ['Question for you', a.question]];
+    return h('details', { style: 'margin-top:6px' }, [h('summary', { class: 'w', style: 'cursor:pointer;font-weight:700', text: 'About her (confidential)' })].concat(
+      rows.filter(function (x) { return x[1]; }).map(function (x) { return h('p', { class: 'w' }, [h('b', { text: x[0] + ': ' }), document.createTextNode(String(x[1]))]); })));
+  }
   /* webinar registrations from /webinar/: check UPI payments, mark them paid */
   function webinarBox(list, total) {
     var names = { registered: 'Registered', unpaid: 'Not paid', payment_sent: 'Check payment', paid: 'Paid', rejected: 'Rejected' };
@@ -707,8 +715,9 @@
       box.appendChild(h('div', { class: 'spg-li' }, [h('div', null, [
         h('p', null, [h('span', { class: 'spg-chip ' + (r.status === 'paid' || r.status === 'registered' ? 'done' : 'pending'), text: names[r.status] || r.status }), ' ', h('b', { text: r.first + ' ' + r.last }),
           ' · ', h('a', { href: wa, target: '_blank', rel: 'noopener', style: 'color:inherit', text: r.phone })]),
-        h('p', { class: 'w', text: [r.id, r.email, r.city, r.occupation, r.fee ? '\u20B9' + r.fee : 'free', r.utr ? 'UPI ref ' + r.utr : '', r.source ? 'from ' + r.source : '', when(r.at), r.opened ? 'opened her joining link ' + when(r.opened) : ''].filter(Boolean).join(' · ') }),
-        r.concern ? h('p', { class: 'w', html: '<b>Confidential:</b> ' }, [document.createTextNode(r.concern)]) : null]), acts]));
+        h('p', { class: 'w', text: [r.id, r.email, r.city, r.occupation, r.status !== 'registered' && r.fee ? '\u20B9' + r.fee : 'free', r.utr ? 'UPI ref ' + r.utr : '', r.source ? 'from ' + r.source : '', when(r.at), r.opened ? 'opened her joining link ' + when(r.opened) : ''].filter(Boolean).join(' · ') }),
+        r.concern ? h('p', { class: 'w', html: '<b>Confidential:</b> ' }, [document.createTextNode(r.concern)]) : null,
+        aboutBox(r.about)]), acts]));
     });
     if (!list.length) box.appendChild(h('p', { class: 'lede', style: 'padding:10px 0', text: 'No registrations yet. The page is shashipallava.com/webinar/' }));
     var dl = h('button', { class: 'spg-btn', type: 'button', style: 'min-height:38px;padding:0 14px;margin-top:10px', text: 'Download all ' + total + ' as CSV', onclick: function () {

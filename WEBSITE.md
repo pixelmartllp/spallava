@@ -966,6 +966,26 @@ WhatsApp comes after; reminders 24 hours, 2 hours and 10 minutes before.
   worker bypasses request interception; removed. Mock with the service worker
   blocked (`serviceWorkers: 'block'` context) next time.
 
+### Free for a limited time, and the second form (16 Dec 2026)
+
+Owner: the webinar is free for now, no QR code, button "Join now", then
+registration, then a form about the person.
+- Page 76 says `Fee: Free for a limited time (usually ₹499)` -> `/webinar`
+  returns `fee: 0, usual: 499`. No payment step; the seat is confirmed and the
+  Zoom link goes out on registration, with no "Mark paid".
+- **Switch:** `python website/tools/webinar_fee.py free|499 --confirm`, then
+  purge LiteSpeed. It changes page 76, the sentences on pages 4, 595, 363, the
+  four templates' assistant and the local copies. SEO facts follow by themselves.
+- Form 2: `POST /webinar/about` {id, key, ...}; `key` comes back from
+  `/webinar/register` (HMAC of the id). Required: age (18+), gender, marital
+  status, city, occupation, consent. Choices: `sp_g_webinar_choices()`; the same
+  words are in `landing/webinar/index.html` - change both. Saved as `about` on
+  the registration, shown in Admin > Webinar and the CSV; Shashi's email only
+  says the answers are there.
+- The same number + email registers once per webinar; someone unpaid who
+  registers again while it is free gets the seat (`sp_g_webinar_again()`).
+- The homepage form hands over to `/webinar/#register` for form 2.
+
 ## 7p. Joining as a member: number, details, payment, confirmation (16 Dec 2026)
 
 Owner, 16 Dec: no free membership at all. This replaces the approval flow of

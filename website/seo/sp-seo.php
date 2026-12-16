@@ -18,6 +18,15 @@ if ( ! defined( 'ABSPATH' ) ) {
 	return;
 }
 
+/** the webinar's fee in words, from the page "webinar-details" */
+function sp_seo_webinar_fee() {
+	$w = function_exists( 'sp_g_webinar' ) ? sp_g_webinar() : array( 'fee' => 499, 'usual' => 0 );
+	if ( $w['fee'] > 0 ) {
+		return 'Rs ' . $w['fee'];
+	}
+	return empty( $w['usual'] ) ? 'free' : 'free for a limited time, usually Rs ' . $w['usual'];
+}
+
 function sp_seo_facts() {
 	return array(
 		'name'     => 'Shashi Pallava',
@@ -164,7 +173,7 @@ add_action( 'wp_head', function () {
 		'@type'       => 'ProfessionalService',
 		'@id'         => home_url( '/#coaching' ),
 		'name'        => $f['name'] . ' - Life, Relationship & Mindset Coaching',
-		'description' => 'Online life, relationship and mindset coaching for women aged 18 to 55, by ' . $f['name'] . ', based in ' . $f['city'] . ', ' . $f['region'] . '. Live webinar (Rs 499) and the 6-month Revive, Rise and Relive program.',
+		'description' => 'Online life, relationship and mindset coaching for women aged 18 to 55, by ' . $f['name'] . ', based in ' . $f['city'] . ', ' . $f['region'] . '. Live webinar (' . sp_seo_webinar_fee() . ') and the 6-month Revive, Rise and Relive program.',
 		'url'         => $f['url'],
 		'image'       => $f['image'],
 		'logo'        => $f['logo'],
@@ -194,14 +203,14 @@ add_action( 'parse_request', function () {
 		'',
 		'## Key pages',
 		'- [Home](' . $f['url'] . '): about the coaching, live webinar registration, FAQ',
-		'- [Programme](' . home_url( '/programme/' ) . '): the live webinar (Rs 499) and the 6-month Revive, Rise & Relive program (Rs 999), and how to pay',
+		'- [Programme](' . home_url( '/programme/' ) . '): the live webinar (' . sp_seo_webinar_fee() . ') and the 6-month Revive, Rise & Relive program (Rs 999), and how to pay',
 		'- [About Shashi Pallava](' . $f['about'] . '): who she is, where she is based, how she works',
 		'- [Membership](' . home_url( '/membership/' ) . '): four memberships - Unlocking Power (Starter), The Rise Circle (Gold), The Elite Inner Circle (Diamond) and Personal Breakthrough with Shashi (one-to-one mentorship)',
 		'- [Blog](' . home_url( '/blog/' ) . '): short reads on boundaries, relationships, healing and mindset',
 		'- [Policy](' . home_url( '/policy/' ) . '): privacy and points rules',
 		'',
 		'## Programs',
-		'- Live Webinar: Rs 499, online, open to everyone.',
+		'- Live Webinar: ' . sp_seo_webinar_fee() . ', online, open to everyone.',
 		'- Revive, Rise & Relive: Rs 999, a 6-month online program - private WhatsApp community, live webinars, challenges on Mentie Go, and one personal 1:1 session. For women aged 18 to 55.',
 		'- Coaching is not therapy and does not replace medical or mental health care.',
 		'',

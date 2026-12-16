@@ -1627,6 +1627,10 @@ See you inside: " . home_url( '/member-space/' ) );
 			return sp_g_err( 'sp_slow', 'Too many registrations from here. Please try again later.', 429 );
 		}
 		$w   = sp_g_webinar();
+		$again = sp_g_webinar_again( $phone, $email, $w );
+		if ( $again ) {
+			return $again;
+		}
 		$row = array(
 			'id' => 'W-' . strtoupper( wp_generate_password( 5, false ) ), 'webinar' => $w['title'] . ( $w['date'] ? ' - ' . $w['date'] : '' ),
 			'first' => $prof['first'], 'last' => $prof['last'], 'phone' => $phone, 'email' => $email,
@@ -1651,7 +1655,48 @@ See you inside: " . home_url( '/member-space/' ) );
 			sp_g_webinar_send( $row['fee'] > 0 ? 'unpaid' : 'confirmed', $row, $w );
 			sp_g_webinar_mark( array( $row['id'] => array( 'sent' => $row['sent'], 'tok' => $row['tok'] ) ) );
 		}
-		return array( 'ok' => true, 'id' => $row['id'], 'fee' => $row['fee'], 'status' => $row['status'] );
+		return array( 'ok' => true, 'id' => $row['id'], 'fee' => $row['fee'], 'status' => $row['status'], 'key' => sp_g_webinar_about_key( $row['id'] ) );
+	} ) );
+
+	/* the second form: who she is, so Shashi can prepare. The key comes back from
+	   /webinar/register, so nobody can write on somebody else's registration. */
+	register_rest_route( $ns, '/webinar/about', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
+		$id = strtoupper( sanitize_text_field( (string) $req->get_param( 'id' ) ) );
+		if ( '' === $id || ! hash_equals( sp_g_webinar_about_key( $id ), (string) $req->get_param( 'key' ) ) ) {
+			return sp_g_err( 'sp_none', 'We could not find that registration. Please register again.', 404 );
+		}
+		$a = sp_g_webinar_about( $req );
+		if ( is_wp_error( $a ) ) {
+			return $a;
+		}
+		$consent = sp_g_consent( $req, 'webinar_about' );
+		if ( is_wp_error( $consent ) ) {
+			return $consent;
+		}
+		if ( ! sp_g_throttle( 'webabout', 20, HOUR_IN_SECONDS ) ) {
+			return sp_g_err( 'sp_slow', 'Too many tries from here. Please try again later.', 429 );
+		}
+		$all = get_option( 'sp_g_webinar_regs', array() );
+		foreach ( $all as &$r ) {
+			if ( $r['id'] === $id ) {
+				$first = empty( $r['about'] );
+				$r['about']      = $a + array( 'at' => time(), 'consent' => $consent );
+				$r['city']       = $a['city'];
+				$r['occupation'] = $a['occupation'];
+				if ( '' !== $a['concern'] ) {
+					$r['concern'] = $a['concern'];
+				}
+				update_option( 'sp_g_webinar_regs', $all, false );
+				if ( $first ) {
+					// the answers are personal: they stay in Admin, the email only says they are there
+					wp_mail( sp_g_conf()['notify'], 'Webinar ' . $id . ': ' . $r['first'] . ' ' . $r['last'] . ' filled in the second form',
+						$r['first'] . ' ' . $r['last'] . "'s answers are ready.\n\nRead them in Admin, Webinar: " . home_url( '/#admin' ),
+						array( 'Content-Type: text/plain; charset=UTF-8' ) );
+				}
+				return array( 'ok' => true );
+			}
+		}
+		return sp_g_err( 'sp_none', 'We could not find that registration. Please register again.', 404 );
 	} ) );
 
 	register_rest_route( $ns, '/webinar/paid', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
@@ -1816,10 +1861,16 @@ See you inside: " . home_url( '/member-space/' ) );
 	} ) );
 
 	register_rest_route( $ns, '/admin/webinar.csv', array( 'methods' => 'GET', 'permission_callback' => $admin, 'callback' => function () {
-		$rows = array( array( 'ID', 'Webinar', 'First name', 'Last name', 'WhatsApp', 'Email', 'City', 'Occupation', 'Fee', 'Status', 'UPI ref', 'Came from', 'Registered' ) );
+		$rows = array( array( 'ID', 'Webinar', 'First name', 'Last name', 'WhatsApp', 'Email', 'City', 'Occupation', 'Fee', 'Status', 'UPI ref', 'Came from', 'Registered',
+			'Age', 'Gender', 'Marital status', 'Children', 'Wants to work on', 'Since', 'Coached before', 'About her', 'What feels heaviest', 'What she wants to change', 'Question for Shashi' ) );
 		foreach ( get_option( 'sp_g_webinar_regs', array() ) as $r ) {
+			$a = isset( $r['about'] ) ? $r['about'] : array();
+			$g = function ( $k ) use ( $a ) {
+				return isset( $a[ $k ] ) ? ( is_array( $a[ $k ] ) ? implode( ', ', $a[ $k ] ) : $a[ $k ] ) : '';
+			};
 			$rows[] = array( $r['id'], $r['webinar'], $r['first'], $r['last'], ltrim( $r['phone'], '+' ), $r['email'], $r['city'], $r['occupation'],
-				$r['fee'], $r['status'], $r['utr'], $r['source'], wp_date( 'Y-m-d H:i', $r['at'] ) );
+				$r['fee'], $r['status'], $r['utr'], $r['source'], wp_date( 'Y-m-d H:i', $r['at'] ),
+				$g( 'age' ), $g( 'gender' ), $g( 'marital' ), $g( 'children' ), $g( 'topics' ), $g( 'since' ), $g( 'coached' ), $g( 'about' ), isset( $r['concern'] ) ? $r['concern'] : '', $g( 'change' ), $g( 'question' ) );
 		}
 		$csv = '';
 		foreach ( $rows as $row ) {
@@ -1999,7 +2050,7 @@ add_action( 'deleted_user', function ( $uid ) {
 
 /** the webinar as Shashi wrote it on the page "webinar-details" */
 function sp_g_webinar() {
-	$out  = array( 'title' => 'Live webinar with Shashi Pallava', 'date' => '', 'time' => '', 'duration' => '', 'where' => 'Online', 'fee' => 0,
+	$out  = array( 'title' => 'Live webinar with Shashi Pallava', 'date' => '', 'time' => '', 'duration' => '', 'where' => 'Online', 'fee' => 0, 'usual' => 0,
 		'upi' => 'shashipallav@ybl', 'payee' => 'Shashi Pallava', 'whatsapp' => '919876732099' );
 	$page = get_page_by_path( 'webinar-details' );
 	if ( ! $page || 'publish' !== $page->post_status ) {
@@ -2013,12 +2064,89 @@ function sp_g_webinar() {
 		$k = strtolower( $m[1] );
 		$v = trim( $m[2] );
 		if ( 'fee' === $k ) {
-			$out['fee'] = (int) preg_replace( '/[^0-9]/', '', $v );
+			// "Fee: 499", or while it is given free: "Fee: Free for a limited time (usually 499)"
+			$n = (int) preg_replace( '/[^0-9]/', '', $v );
+			$free = 0 === stripos( $v, 'free' );
+			$out['fee']   = $free ? 0 : $n;
+			$out['usual'] = $free ? $n : 0;
 		} elseif ( '' !== $v ) {
 			$out[ $k ] = $v;
 		}
 	}
 	return $out;
+}
+
+
+/* ---- the webinar's second form ---- */
+
+function sp_g_webinar_about_key( $id ) {
+	return substr( hash_hmac( 'sha256', 'webinar-about-' . $id, wp_salt( 'auth' ) ), 0, 24 );
+}
+
+/** the choices; webinar/index.html shows the same words */
+function sp_g_webinar_choices() {
+	return array(
+		'gender'   => array( 'Woman', 'Man', 'Other', 'Prefer not to say' ),
+		'marital'  => array( 'Single', 'In a relationship', 'Engaged', 'Married', 'Separated', 'Divorced', 'Widowed', 'Prefer not to say' ),
+		'children' => array( 'None', '1', '2', '3 or more' ),
+		'since'    => array( 'A few weeks', 'A few months', 'About a year', 'Many years' ),
+		'coached'  => array( 'No, this is my first time', 'Yes, a coach', 'Yes, a counsellor or therapist' ),
+		'topics'   => array( 'Overthinking', 'Confidence and self-worth', 'Stress and worry', 'Emotions and anger', 'Relationship with my partner', 'Family and in-laws',
+			'Setting boundaries', 'Loneliness', 'Healing from the past', 'Career and money', 'Finding my direction' ),
+	);
+}
+
+function sp_g_webinar_about( $req ) {
+	$c   = sp_g_webinar_choices();
+	$age = (int) $req->get_param( 'age' );
+	if ( $age < 1 || $age > 100 ) {
+		return sp_g_err( 'sp_age', 'Please enter your age in years.' );
+	}
+	if ( $age < 18 ) {
+		return sp_g_err( 'sp_age', 'This webinar is for people who are 18 or older.' );
+	}
+	$out = array( 'age' => $age );
+	foreach ( array( 'gender' => 'Please choose your gender.', 'marital' => 'Please choose your marital status.', 'children' => '', 'since' => '', 'coached' => '' ) as $k => $need ) {
+		$v = (string) $req->get_param( $k );
+		$out[ $k ] = in_array( $v, $c[ $k ], true ) ? $v : '';
+		if ( '' === $out[ $k ] && $need ) {
+			return sp_g_err( 'sp_' . $k, $need );
+		}
+	}
+	$out['city']       = substr( sanitize_text_field( (string) $req->get_param( 'city' ) ), 0, 60 );
+	$out['occupation'] = substr( sanitize_text_field( (string) $req->get_param( 'occupation' ) ), 0, 80 );
+	if ( '' === $out['city'] ) {
+		return sp_g_err( 'sp_city', 'Please enter your city.' );
+	}
+	if ( '' === $out['occupation'] ) {
+		return sp_g_err( 'sp_occupation', 'Please tell us what you do - homemaker, student, teacher...' );
+	}
+	$out['topics'] = array_values( array_intersect( $c['topics'], (array) $req->get_param( 'topics' ) ) );
+	foreach ( array( 'about', 'concern', 'change', 'question' ) as $k ) {
+		$out[ $k ] = mb_substr( sanitize_textarea_field( (string) $req->get_param( $k ) ), 0, 1500 );
+	}
+	return $out;
+}
+
+/** the same number and email register twice for one webinar: keep one registration, so she
+    gets each message once. Somebody who had not paid yet gets her seat once it is free. */
+function sp_g_webinar_again( $phone, $email, $w ) {
+	$all = get_option( 'sp_g_webinar_regs', array() );
+	foreach ( $all as $i => $r ) {
+		if ( $r['webinar'] !== sp_g_webinar_key( $w ) || $r['phone'] !== $phone || strtolower( $r['email'] ) !== strtolower( $email ) || 'rejected' === $r['status'] ) {
+			continue;
+		}
+		if ( 0 === $w['fee'] && in_array( $r['status'], array( 'unpaid', 'payment_sent' ), true ) ) {
+			$r['status'] = 'registered';
+			$all[ $i ]   = $r;
+			update_option( 'sp_g_webinar_regs', $all, false );
+			sp_g_webinar_send( 'confirmed', $r, $w );
+			sp_g_webinar_mark( array( $r['id'] => array( 'sent' => $r['sent'], 'tok' => $r['tok'] ) ) );
+		}
+		$due = in_array( $r['status'], array( 'unpaid', 'payment_sent' ), true );
+		return array( 'ok' => true, 'id' => $r['id'], 'fee' => $due ? $w['fee'] : 0, 'status' => $r['status'], 'key' => sp_g_webinar_about_key( $r['id'] ), 'again' => true );
+	}
+	return null;
 }
 
 

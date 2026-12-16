@@ -179,6 +179,19 @@ ok( 'webinar needs a last name', call( '/webinar/register', array_merge( $wr, ar
 ok( 'webinar needs consent', call( '/webinar/register', array_merge( $wr, array( 'consent' => 0 ) ) ) instanceof WP_Error );
 $r = call( '/webinar/register', $wr );
 ok( 'free webinar: registered straight away', is_array( $r ) && 'registered' === $r['status'] && 0 === $r['fee'] );
+$again = call( '/webinar/register', $wr );
+ok( 'the same number and email again: one registration', $again['id'] === $r['id'] && 1 === count( $GLOBALS['opts']['sp_g_webinar_regs'] ) );
+$ab = array( 'id' => $r['id'], 'key' => $r['key'], 'age' => '34', 'gender' => 'Woman', 'marital' => 'Married', 'city' => 'Mohali', 'occupation' => 'Teacher', 'topics' => array( 'Overthinking', 'made up' ), 'children' => 'nine', 'about' => 'Two kids.', 'consent' => 1 );
+ok( 'second form needs the right key', call( '/webinar/about', array_merge( $ab, array( 'key' => 'x' ) ) ) instanceof WP_Error );
+ok( 'second form: not under 18', call( '/webinar/about', array_merge( $ab, array( 'age' => '17' ) ) ) instanceof WP_Error );
+ok( 'second form needs a marital status from the list', call( '/webinar/about', array_merge( $ab, array( 'marital' => 'x' ) ) ) instanceof WP_Error );
+ok( 'second form needs consent', call( '/webinar/about', array_merge( $ab, array( 'consent' => 0 ) ) ) instanceof WP_Error );
+$n_mail = count( $GLOBALS['mails'] );
+$x = call( '/webinar/about', $ab ); $g = $GLOBALS['opts']['sp_g_webinar_regs'][0];
+ok( 'second form saved on her registration, unknown choices dropped', is_array( $x ) && 34 === $g['about']['age'] && array( 'Overthinking' ) === $g['about']['topics'] && '' === $g['about']['children'] && 'Mohali' === $g['city'] );
+ok( 'the email to Shashi does not carry the answers', $n_mail + 1 === count( $GLOBALS['mails'] ) && false === strpos( end( $GLOBALS['mails'] )[2], 'Married' ) );
+$GLOBALS['page'] = (object) array( 'post_status' => 'publish', 'post_content' => '<p>Title: T</p><p>Fee: Free for a limited time (usually 499)</p>' );
+ok( 'free for now: no fee, the usual one is kept to show', 0 === sp_g_webinar()['fee'] && 499 === sp_g_webinar()['usual'] );
 $GLOBALS['page'] = (object) array( 'post_status' => 'publish', 'post_content' => '<p>Title: From Overwhelm to Clarity</p><p>Fee: Rs 99</p>' );
 ok( 'fee read from the details page', 99 === sp_g_webinar()['fee'] );
 $r = call( '/webinar/register', array_merge( $wr, array( 'email' => 'asha@example.com', 'occupation' => 'Teacher', 'concern' => 'Overthinking at night.' ) ) );
@@ -187,6 +200,9 @@ ok( 'occupation and concern kept on the registration', 'Teacher' === $GLOBALS['o
 ok( 'a too-short UPI reference is refused', call( '/webinar/paid', array( 'id' => $r['id'], 'utr' => '12' ) ) instanceof WP_Error );
 $p2 = call( '/webinar/paid', array( 'id' => $r['id'], 'utr' => '412345678901' ) );
 ok( 'UPI reference saved for Shashi to check', is_array( $p2 ) && 'payment_sent' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['status'] && '412345678901' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['utr'] );
+$GLOBALS['page'] = (object) array( 'post_status' => 'publish', 'post_content' => '<p>Title: From Overwhelm to Clarity</p><p>Fee: Free (usually 99)</p>' );
+$x = call( '/webinar/register', array_merge( $wr, array( 'email' => 'asha@example.com' ) ) );
+ok( 'had not paid, now it is free: her seat is confirmed, no second registration', $x['id'] === $r['id'] && 0 === $x['fee'] && 'registered' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['status'] && ! empty( $GLOBALS['opts']['sp_g_webinar_regs'][0]['sent']['confirmed'] ) );
 $GLOBALS['page'] = $keep_page;
 // webinar reminders
 $GLOBALS['page'] = (object) array( 'post_status' => 'publish', 'post_content' => '<p>Title: Test Webinar</p><p>Date: Sunday, 14 December 2026</p><p>Time: 7:00 PM IST</p><p>Fee: 0</p>' );

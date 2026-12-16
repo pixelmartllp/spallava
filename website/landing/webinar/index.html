@@ -10,7 +10,7 @@
 <meta property="og:site_name" content="Shashi Pallava">
 <meta property="og:url" content="https://shashipallava.com/webinar/">
 <meta property="og:title" content="Live Webinar with Shashi Pallava">
-<meta property="og:description" content="For women who know they are capable of more but feel stuck or overwhelmed. Reserve your seat.">
+<meta property="og:description" content="For women who know they are capable of more but feel stuck or overwhelmed. Join live on Zoom.">
 <meta property="og:image" content="https://shashipallava.com/wp-content/uploads/2026/12/share-webinar.jpg">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
@@ -33,7 +33,7 @@ paint();
 <link rel="icon" href="https://shashipallava.com/wp-content/uploads/2026/10/sp-logo-rrr-dark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="webinar.css?v=8">
+<link rel="stylesheet" href="webinar.css?v=9">
 <style id="sp-brand-type">
 html body,html body *:not(:where(code,pre,kbd,samp)){font-family:"Montserrat",-apple-system,"Segoe UI",Arial,sans-serif!important}
 html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,html body .sp .hero .name{font-family:"Playfair Display",Georgia,"Times New Roman",serif!important;font-weight:700!important;letter-spacing:-.005em!important}
@@ -57,9 +57,10 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
         <!-- what the first paint shows; webinar.js replaces it with what is set in Admin - Webinar -->
         <h1 id="w-title">From Overwhelm to Clarity</h1>
         <p class="lede">For women who know they are capable of more, but somewhere feel stuck, overwhelmed, confused or held back.</p>
+        <p class="offer" id="w-offer">Free for a limited time</p>
         <ul class="facts" id="w-facts" aria-label="When"><li><b>Date</b>Thursday, 24 December 2026</li><li><b>Time</b>11:00 AM IST</li><li><b>Duration</b>2 hours</li><li class="where"><b>Where</b>Online on Zoom - your personal Joining Link comes by email / whatsapp</li></ul>
         <div class="cta">
-          <a class="btn" href="#register" data-go>Reserve my seat <span class="fee" id="w-fee-btn">₹499</span></a>
+          <a class="btn" href="#register" data-go>Join now <span class="fee" data-fee><s>₹499</s> Free</span></a>
         </div>
         <p class="small">Online · English, Hindi or Hinglish · Ask your questions live</p>
       </div>
@@ -100,9 +101,9 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
   <section class="sec reg" id="register">
     <div class="wrap narrow">
       <p class="eyebrow">Register</p>
-      <h2 id="reg-h">Reserve your seat</h2>
+      <h2 id="reg-h">Join the webinar</h2>
       <p class="lede" id="reg-sub">Fill this in - it takes a minute.</p>
-      <ol class="steps" id="steps" aria-label="Steps"><li class="on"><i>1</i>Your details</li><li id="st-pay"><i>2</i>Payment</li><li><i>3</i>Zoom link on WhatsApp</li></ol>
+      <ol class="steps" id="steps" aria-label="Steps"><li class="on"><i>1</i>Registration</li><li id="st-pay" hidden><i>2</i>Payment</li><li><i>2</i>About you</li><li><i>3</i>Join on Zoom</li></ol>
 
       <form id="reg" class="form" novalidate>
         <div class="two-f pair">
@@ -114,12 +115,6 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
           <input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="98765 43210" required></span>
         </label>
         <label>Email *<input name="email" type="email" inputmode="email" autocomplete="email" placeholder="For your calendar invite" required></label>
-        <div class="two-f pair">
-          <label>City<input name="city" type="text" autocomplete="address-level2" placeholder="Optional"></label>
-          <label>Occupation<input name="occupation" type="text" autocomplete="organization-title" placeholder="Optional"></label>
-        </div>
-        <label>What challenge are you facing right now? (optional)
-          <textarea name="concern" placeholder="Confidential – Only Shashi can read this. Your response helps us make this webinar/community more meaningful and supportive for you."></textarea></label>
         <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
         <label class="ok"><input type="checkbox" name="consent" value="1"><span>I am 18 or older, and I agree that Shashi Pallava may use these details to register me for this webinar and contact me about it on WhatsApp and email, as set out in the <a href="/policy/" target="_blank" rel="noopener">privacy notice</a>. *</span></label>
         <button class="btn wide" type="submit" id="reg-btn">Register now</button>
@@ -145,6 +140,38 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
         <p class="small">Prefer WhatsApp? <a id="pay-wa" href="#" target="_blank" rel="noopener">Send the payment screenshot to Shashi</a>.</p>
       </div>
 
+      <div id="about" class="step" hidden>
+        <h3 id="ab-h">You are registered!</h3>
+        <p class="lede" id="ab-p">Your personal Zoom link comes on WhatsApp and by email.</p>
+        <form id="ab" class="form" novalidate>
+          <p class="sub">Help Shashi know you</p>
+          <div class="two-f pair">
+            <label>Age *<input name="age" type="number" inputmode="numeric" min="18" max="100" placeholder="Years" required></label>
+            <label>Gender *<select name="gender"><option value="">Choose</option><option>Woman</option><option>Man</option><option>Other</option><option>Prefer not to say</option></select></label>
+          </div>
+          <div class="two-f pair">
+            <label>Marital status *<select name="marital"><option value="">Choose</option><option>Single</option><option>In a relationship</option><option>Engaged</option><option>Married</option><option>Separated</option><option>Divorced</option><option>Widowed</option><option>Prefer not to say</option></select></label>
+            <label>Children<select name="children"><option value="">Choose</option><option>None</option><option>1</option><option>2</option><option>3 or more</option></select></label>
+          </div>
+          <div class="two-f pair">
+            <label>City *<input name="city" type="text" autocomplete="address-level2" required></label>
+            <label>Occupation *<input name="occupation" type="text" autocomplete="organization-title" placeholder="e.g. Teacher" required></label>
+          </div>
+          <label>A little about you<textarea name="about" maxlength="1500" placeholder="Your family, your work, what your days look like"></textarea></label>
+          <fieldset><legend>What would you like to work on?</legend><div class="chips"><label><input type="checkbox" name="topics" value="Overthinking"><span>Overthinking</span></label><label><input type="checkbox" name="topics" value="Confidence and self-worth"><span>Confidence and self-worth</span></label><label><input type="checkbox" name="topics" value="Stress and worry"><span>Stress and worry</span></label><label><input type="checkbox" name="topics" value="Emotions and anger"><span>Emotions and anger</span></label><label><input type="checkbox" name="topics" value="Relationship with my partner"><span>Relationship with my partner</span></label><label><input type="checkbox" name="topics" value="Family and in-laws"><span>Family and in-laws</span></label><label><input type="checkbox" name="topics" value="Setting boundaries"><span>Setting boundaries</span></label><label><input type="checkbox" name="topics" value="Loneliness"><span>Loneliness</span></label><label><input type="checkbox" name="topics" value="Healing from the past"><span>Healing from the past</span></label><label><input type="checkbox" name="topics" value="Career and money"><span>Career and money</span></label><label><input type="checkbox" name="topics" value="Finding my direction"><span>Finding my direction</span></label></div></fieldset>
+          <label>What feels heaviest right now?<textarea name="concern" maxlength="1500" placeholder="Confidential – Only Shashi can read this. Your response helps us make this webinar/community more meaningful and supportive for you."></textarea></label>
+          <div class="two-f pair">
+            <label>Going on for<select name="since"><option value="">Choose</option><option>A few weeks</option><option>A few months</option><option>About a year</option><option>Many years</option></select></label>
+            <label>Coached before?<select name="coached"><option value="">Choose</option><option>No, this is my first time</option><option>Yes, a coach</option><option>Yes, a counsellor or therapist</option></select></label>
+          </div>
+          <label>What would you like to be different six months from now?<textarea name="change" maxlength="1500"></textarea></label>
+          <label>One question you want to ask Shashi live<textarea name="question" maxlength="1500"></textarea></label>
+          <label class="ok"><input type="checkbox" name="consent" value="1"><span>I agree that Shashi Pallava may use these answers to understand me better and prepare the session, as set out in the <a href="/policy/" target="_blank" rel="noopener">privacy notice</a>. *</span></label>
+          <button class="btn wide" type="submit">Send to Shashi</button>
+          <p class="msg" role="alert"></p>
+        </form>
+      </div>
+
       <div id="done" class="step" hidden>
         <div class="tick">&#10003;</div>
         <h3 id="done-h">You are registered!</h3>
@@ -160,7 +187,7 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
       <h2>Before you join</h2>
       <details><summary>What language is it in?</summary><p>English, Hindi or Hinglish - whichever feels most natural to you. The best language is the one your heart can speak openly in.</p></details>
       <details><summary>Is this therapy?</summary><p>No. Coaching works on your present situation - your thoughts, beliefs, patterns, communication and relationships - and what you can do differently from here. It is not for diagnosing or treating mental health conditions, and never replaces professional clinical care. If you are in crisis in India, call Tele-MANAS on 14416, or 112 in an emergency.</p></details>
-      <details><summary>How do I join?</summary><p>It is live on Zoom. Fill in the form, pay, and enter your UPI transaction ID. Once Shashi has checked the payment, your personal Zoom link comes to you on WhatsApp, and by email too. It opens 30 minutes before we start.</p></details>
+      <details><summary>How do I join?</summary><p>It is live on Zoom. <span id="faq-join">Press Join now and register.</span> Your personal Zoom link comes to you on WhatsApp, and by email too. It opens 30 minutes before we start.</p></details>
       <details><summary>Will I be pushed to buy something?</summary><p>No. The point of the webinar is to see whether this way of working fits you. If it feels right, you can go further with Shashi; if not, that is perfectly fine - no follow-up pressure.</p></details>
     </div>
   </section>
@@ -172,9 +199,9 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
   <p class="small">Chandigarh, Punjab, India · &copy; 2026 Shashi Pallava</p>
 </footer>
 
-<div class="sticky" id="sticky"><a class="btn wide" href="#register" data-go>Reserve my seat <span class="fee" id="w-fee-sticky">₹499</span></a></div>
+<div class="sticky" id="sticky"><a class="btn wide" href="#register" data-go>Join now <span class="fee" data-fee><s>₹499</s> Free</span></a></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="webinar.js?v=8"></script>
+<script src="webinar.js?v=9"></script>
 </body>
 </html>

@@ -1,4 +1,6 @@
-/* Webinar landing - registration, then UPI payment when the webinar has a fee.
+/* Webinar landing - registration, UPI payment when the webinar has a fee, then a
+ * second form about the person. "Fee: Free for a limited time (usually 499)" on
+ * the details page shows the usual fee struck out and skips the payment.
  * Details (title, date, time, duration, fee) come from the page
  * "webinar-details" through /wp-json/sp/v1/webinar, so Shashi edits one page.
  * META_PIXEL_ID: paste the Meta Pixel ID to report PageView, Lead,
@@ -8,8 +10,8 @@
   'use strict';
   var META_PIXEL_ID = '';
   var API = '/wp-json/sp/v1/';
-  var W = { title: '', fee: 0, upi: 'shashipallav@ybl', payee: 'Shashi Pallava', whatsapp: '919876732099' };
-  var REG = null;
+  var W = { title: '', fee: 0, usual: 0, upi: 'shashipallav@ybl', payee: 'Shashi Pallava', whatsapp: '919876732099' };
+  var REG = null, STEP = 'reg';
   var $ = function (id) { return document.getElementById(id); };
 
   /* ---- Meta Pixel (only when an ID is set) ---- */
@@ -48,16 +50,24 @@
       if (f[0] === 'Where') li.className = 'where';
       b.textContent = f[0]; li.appendChild(b); li.appendChild(document.createTextNode(f[1])); facts.appendChild(li);
     });
-    var fee = W.fee > 0 ? inr(W.fee) : 'Free';
-    $('st-pay').hidden = !(W.fee > 0); $('steps').classList.toggle('two', !(W.fee > 0));
-    $('w-fee-btn').textContent = fee; $('w-fee-sticky').textContent = fee;
-    $('reg-sub').textContent = W.fee > 0 ? 'Fill this in, pay ' + inr(W.fee) + ' by UPI, and your Zoom link comes on WhatsApp.' : 'Fill this in - it takes a minute.';
-    $('reg-btn').textContent = W.fee > 0 ? 'Proceed to Secure Your Spot' : 'Register now';
+    document.querySelectorAll('[data-fee]').forEach(function (b) {
+      b.textContent = '';
+      if (!W.fee && W.usual) { var s = document.createElement('s'); s.textContent = inr(W.usual); b.appendChild(s); b.appendChild(document.createTextNode(' ')); }
+      b.appendChild(document.createTextNode(W.fee > 0 ? inr(W.fee) : 'Free'));
+    });
+    $('w-offer').hidden = W.fee > 0; $('w-offer').textContent = W.usual ? 'Free for a limited time' : 'Free to join';
+    $('st-pay').hidden = !(W.fee > 0); $('steps').classList.toggle('four', W.fee > 0); step(STEP);
+    if (!REG) { $('reg-sub').textContent = W.fee > 0 ? 'Fill this in, pay ' + inr(W.fee) + ' by UPI, and your Zoom link comes on WhatsApp.' : 'Fill this in, and your Zoom link comes on WhatsApp.'; }
+    $('faq-join').textContent = W.fee > 0 ? 'Press Join now, register, pay, and enter your UPI transaction ID. Shashi checks the payment.' : 'Press Join now and register.';
+    resume();
   }).catch(function () {});
 
-  /* 1 details, 2 payment, 3 confirmed; on 3 the last one waits for Shashi when there is a fee */
-  function step(n) {
-    Array.prototype.forEach.call($('steps').children, function (li, i) {
+  /* reg, pay (only with a fee), about, zoom */
+  function step(name) {
+    STEP = name;
+    var lis = Array.prototype.filter.call($('steps').children, function (li) { return !li.hidden; });
+    var n = (W.fee > 0 ? { reg: 1, pay: 2, about: 3, zoom: 4 } : { reg: 1, pay: 1, about: 2, zoom: 3 })[name];
+    lis.forEach(function (li, i) {
       li.className = i + 1 < n ? 'done' : (i + 1 === n ? 'on' : '');
       li.firstChild.textContent = i + 1 < n ? '\u2713' : String(i + 1);
     });
@@ -68,7 +78,7 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var d = {};
-    ['first_name', 'last_name', 'cc', 'phone', 'email', 'city', 'occupation', 'concern', 'website'].forEach(function (k) { d[k] = (form.elements[k].value || '').trim(); });
+    ['first_name', 'last_name', 'cc', 'phone', 'email', 'website'].forEach(function (k) { d[k] = (form.elements[k].value || '').trim(); });
     d.consent = form.elements.consent.checked ? 1 : 0;
     d.source = source();
     var bad = '';
@@ -80,15 +90,17 @@
     if (bad) { msg.textContent = bad; return; }
     msg.textContent = ''; btn.disabled = true; btn.textContent = 'Saving…';
     api('webinar/register', d).then(function (r) {
-      REG = { id: r.id, fee: r.fee, first: d.first_name, phone: '+' + d.cc + ' ' + d.phone };
-      try { localStorage.setItem('sp-webinar-reg', JSON.stringify(REG)); } catch (x) {}
+      REG = { id: r.id, fee: r.fee, first: d.first_name, phone: '+' + d.cc + ' ' + d.phone, key: r.key, paid: r.status === 'payment_sent' || r.status === 'paid', w: W.title + W.date };
+      keep();
       track('Lead', { content_name: W.title, value: r.fee || 0, currency: 'INR' });
       form.hidden = true;
-      if (r.fee > 0) { showPay(); } else { showDone(false); }
-    }).catch(function (x) { msg.textContent = x.message; btn.disabled = false; btn.textContent = W.fee > 0 ? 'Proceed to Secure Your Spot' : 'Register now'; });
+      if (r.fee > 0 && !REG.paid) { showPay(); } else { showAbout(); }
+    }).catch(function (x) { msg.textContent = x.message; btn.disabled = false; btn.textContent = 'Register now'; });
   });
 
-  /* ---- step 2: pay by UPI ---- */
+  function keep() { try { localStorage.setItem('sp-webinar-reg', JSON.stringify(REG)); } catch (x) {} }
+
+  /* ---- pay by UPI ---- */
   function showPay() {
     var upi = 'upi://pay?pa=' + W.upi + '&pn=' + encodeURIComponent(W.payee) + '&am=' + REG.fee + '&cu=INR&tn=' + encodeURIComponent('Webinar ' + REG.id);
     $('pay-amt').textContent = inr(REG.fee);
@@ -99,7 +111,7 @@
     $('qr').textContent = '';
     if (window.QRCode) { new window.QRCode($('qr'), { text: upi, width: 200, height: 200, correctLevel: window.QRCode.CorrectLevel.M }); }
     else { $('qr').textContent = 'Use the button or the UPI ID'; }
-    $('pay').hidden = false; step(2);
+    $('pay').hidden = false; step('pay');
     $('reg-h').textContent = 'Almost there, ' + REG.first;
     $('reg-sub').textContent = 'Pay, and your Zoom link comes on WhatsApp.';
     $('register').scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -114,7 +126,8 @@
     api('webinar/paid', { id: REG.id, utr: utr }).then(function () {
       track('AddPaymentInfo', { content_name: W.title, value: REG.fee, currency: 'INR' });
       $('pay').hidden = true;
-      showDone(true);
+      REG.paid = true; keep();
+      if (REG.key) { showAbout(); } else { showDone(); }
     }).catch(function (x) { pmsg.textContent = x.message; b.disabled = false; });
   });
   document.querySelectorAll('.copy').forEach(function (c) {
@@ -124,33 +137,68 @@
     });
   });
 
-  function showDone(afterPay) {
-    try { localStorage.setItem('sp-webinar-reg', JSON.stringify(Object.assign(REG, { done: true }))); } catch (x) {}
-    $('done-h').textContent = afterPay ? 'Thank you, ' + REG.first + '!' : 'You are registered, ' + REG.first + '!';
-    $('done-p').textContent = afterPay
+  /* ---- about you: she is registered already, so leaving here loses nothing ---- */
+  function showAbout() {
+    $('ab-h').textContent = REG.paid ? 'Thank you, ' + REG.first + '!' : 'You are registered, ' + REG.first + '!';
+    $('ab-p').textContent = REG.paid
+      ? 'Shashi checks your payment, then your Zoom link comes on WhatsApp and by email. One last thing:'
+      : 'Your personal Zoom link is on its way on WhatsApp and by email. One last thing:';
+    $('about').hidden = false; step('about');
+    $('reg-h').textContent = 'Tell us about you';
+    $('reg-sub').textContent = 'So that Shashi knows who she is speaking to.';
+    $('register').scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  var ab = $('ab'), amsg = ab.querySelector('.msg');
+  ab.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var d = { id: REG.id, key: REG.key, consent: ab.elements.consent.checked ? 1 : 0, topics: [] }, f = ab.elements, bad = null;
+    ['age', 'gender', 'marital', 'children', 'city', 'occupation', 'about', 'concern', 'since', 'coached', 'change', 'question'].forEach(function (k) { d[k] = (f[k].value || '').trim(); });
+    Array.prototype.forEach.call(ab.querySelectorAll('[name=topics]:checked'), function (c) { d.topics.push(c.value); });
+    var age = Number(d.age);
+    if (!age || age > 100) bad = ['age', 'Please enter your age in years.'];
+    else if (age < 18) bad = ['age', 'This webinar is for people who are 18 or older.'];
+    else if (!d.gender) bad = ['gender', 'Please choose your gender.'];
+    else if (!d.marital) bad = ['marital', 'Please choose your marital status.'];
+    else if (!d.city) bad = ['city', 'Please enter your city.'];
+    else if (!d.occupation) bad = ['occupation', 'Please tell us what you do - homemaker, student, teacher...'];
+    else if (!d.consent) bad = ['consent', 'Please tick the box to agree.'];
+    if (bad) { amsg.textContent = bad[1]; f[bad[0]].focus(); return; }
+    var b = ab.querySelector('button'); b.disabled = true; amsg.textContent = '';
+    api('webinar/about', d).then(function () {
+      $('about').hidden = true; showDone();
+    }).catch(function (x) { amsg.textContent = x.message; b.disabled = false; });
+  });
+
+  function showDone() {
+    REG.done = true; keep();
+    $('done-h').textContent = 'Thank you, ' + REG.first + '!';
+    $('done-p').textContent = REG.paid
       ? 'Shashi checks your payment, then your personal Zoom link comes on WhatsApp' + (REG.phone ? ' at ' + REG.phone : '') + ' and by email. We send it again 24 hours, 1 hour and 10 minutes before we start. Your registration: ' + REG.id + '.'
-      : 'Your personal Zoom link comes on WhatsApp and by email. We send it again 24 hours, 1 hour and 10 minutes before we start. Your registration: ' + REG.id + '.';
+      : 'Your personal Zoom link comes on WhatsApp' + (REG.phone ? ' at ' + REG.phone : '') + ' and by email. We send it again 24 hours, 1 hour and 10 minutes before we start. Your registration: ' + REG.id + '.';
     $('done-wa').href = 'https://wa.me/' + W.whatsapp + '?text=' + encodeURIComponent('Hi Shashi, I just registered for the webinar (' + REG.id + ').');
-    $('done').hidden = false; step(3);
+    $('done').hidden = false; step('zoom');
     $('reg-h').textContent = 'See you there';
     $('reg-sub').textContent = '';
     $('register').scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
 
-  /* someone who registered but closed the page before paying gets the payment step back */
-  try {
-    var saved = JSON.parse(localStorage.getItem('sp-webinar-reg') || 'null');
-    if (saved && saved.id && saved.fee > 0 && !saved.done) {
-      REG = saved;
-      form.hidden = true;
-      api('webinar').then(function (w) { W = Object.assign(W, w); showPay(); }).catch(showPay);
-    }
-  } catch (x) {}
+  /* someone who registered (here or on the homepage) and left before the payment or the
+     second form gets that step back. Not paid, and it is free now: she registers again,
+     which gives her the seat. */
+  function resume() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem('sp-webinar-reg') || 'null'); } catch (x) {}
+    if (REG || !saved || !saved.id || saved.done || (saved.w && saved.w !== W.title + W.date)) return;
+    var owes = saved.fee > 0 && !saved.paid;
+    if (owes ? !(W.fee > 0) : !saved.key) return;
+    REG = saved; form.hidden = true;
+    if (owes) { showPay(); } else { showAbout(); }
+  }
 
   /* the sticky button steps aside once the form is on screen */
   var sticky = $('sticky');
   if ('IntersectionObserver' in window) {
-    new IntersectionObserver(function (es) { es.forEach(function (en) { sticky.classList.toggle('off', en.isIntersecting); }); }, { threshold: 0.05 })
+    new IntersectionObserver(function (es) { es.forEach(function (en) { sticky.classList.toggle('off', en.isIntersecting); }); }, { threshold: 0 })
       .observe($('register'));
   }
 })();
