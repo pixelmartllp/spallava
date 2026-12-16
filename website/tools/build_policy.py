@@ -28,7 +28,7 @@ def ul(items):
     blocks.append('<!-- wp:list -->\n<ul class="wp-block-list"><!-- wp:list-item -->\n' + inner + '<!-- /wp:list-item --></ul>\n<!-- /wp:list -->')
 
 
-para('Last updated: 3 December 2026 (notice version 2026-12-03). This privacy notice explains, in plain language, what personal data shashipallava.com collects, why, how long we keep it, who helps us process it, and how you can use your rights under India&rsquo;s <strong>Digital Personal Data Protection Act, 2023</strong> and the <strong>DPDP Rules, 2025</strong>. The rules for points and the wallet are further below.', 'spm-lede')
+para('Last updated: 16 December 2026 (notice version 2026-12-03). This privacy notice explains, in plain language, what personal data shashipallava.com collects, why, how long we keep it, who helps us process it, and how you can use your rights under India&rsquo;s <strong>Digital Personal Data Protection Act, 2023</strong> and the <strong>DPDP Rules, 2025</strong>. The rules for points and the wallet are further below.', 'spm-lede')
 
 h2('Who is responsible for your data')
 para('<strong>Shashi Pallava</strong>, Life, Relationship &amp; Mindset Coach, Chandigarh, Punjab, India, decides why and how your data is used on this website - under the Act, the &ldquo;Data Fiduciary&rdquo;.')
@@ -37,7 +37,7 @@ para('<strong>Contact for anything about your data:</strong> Shashi Pallava - em
 h2('What we collect, why, and how long we keep it')
 ul([
     '<strong>The webinar invite form</strong> (the window that opens on the site): your name, city, WhatsApp number and email, the page you were reading and the site that sent you. <em>Why:</em> to send you the invite and contact you about that webinar; and, only if you tick the second box, to send you news about Shashi&rsquo;s programs and offers. <em>Kept:</em> up to 2 years after our last contact, or until you withdraw consent.',
-    '<strong>Your account</strong> (Member Portal, Play &amp; Grow): your first and last name, email and mobile (WhatsApp) number with its country code, and - only if you choose to give them - your occupation and a few words about what you are going through. You sign in with a one-time code emailed to you (or a password, stored only in scrambled, hashed form that nobody can read). <em>Why:</em> to run your account; the optional answers help Shashi understand you. <em>Kept:</em> while your account is open; deleted when you ask.',
+    '<strong>Your account</strong> (Member Portal, Play &amp; Grow): your first and last name, email and mobile (WhatsApp) number with its country code, and - only if you choose to give them - your occupation and a few words about what you are going through. You sign in with a one-time code sent to your email or, if you choose it, your WhatsApp number (or a password, stored only in scrambled, hashed form that nobody can read). <em>Why:</em> to run your account; the optional answers help Shashi understand you. <em>Kept:</em> while your account is open; deleted when you ask.',
     '<strong>Webinar registration</strong> (shashipallava.com/webinar): your first and last name, mobile number and email; optionally your city, occupation and what you are going through; where you came from (for example a Facebook or Instagram ad); and, for a paid webinar, the UPI transaction ID you send us. <em>Why:</em> to register you, confirm your payment and send you your personal joining link and the reminders before the session. <em>Kept:</em> 1 year.',
     '<strong>Approval of new accounts:</strong> Shashi looks at each new account herself before it becomes a Free membership, using the details you gave when you signed up. If she declines, you are told by email and can ask us to delete the account.',
     '<strong>Upgrading your membership</strong> (Member Portal): the membership you chose, its price, and the UPI transaction ID or bank transfer reference you send us. <em>Why:</em> to confirm your payment and switch your membership on. <em>Kept:</em> while you are a member, and afterwards as long as tax and accounting law requires.',
@@ -66,7 +66,7 @@ para('These companies process data for us, only to provide their service:')
 ul([
     '<strong>Hostinger</strong> - website hosting, the database and our email.',
     '<strong>Google</strong> - visit statistics (Analytics, Search Console) and, if you choose Hindi, translation.',
-    '<strong>Meta (WhatsApp)</strong> - when you message Shashi or she messages you.',
+    '<strong>Meta (WhatsApp)</strong> - when you message Shashi, when she messages you, and when you ask for a sign-in code on WhatsApp.',
     '<strong>Zoom</strong> - when you join a live class or webinar, your name and email are visible to the host.',
 ])
 para('Some of these companies store or process data outside India. We use only well-known providers with their own security safeguards, and we will not transfer data to any country the Government of India restricts.')

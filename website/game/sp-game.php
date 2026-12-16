@@ -330,7 +330,9 @@ function sp_g_otp_wa_note( $b ) {
 /** the one member who owns this number, or null: approved first, never staff, never a guess between two */
 function sp_g_user_by_phone( $phone ) {
 	$ok = $all = array();
-	foreach ( get_users( array( 'meta_key' => 'sp_phone', 'meta_value' => $phone, 'number' => 10 ) ) as $u ) {
+	// the first accounts (October 2026) kept an Indian number as ten bare digits
+	$as = 0 === strpos( $phone, '+91 ' ) ? array( $phone, substr( $phone, 4 ) ) : array( $phone );
+	foreach ( get_users( array( 'meta_key' => 'sp_phone', 'meta_value' => $as, 'meta_compare' => 'IN', 'number' => 10 ) ) as $u ) {
 		if ( user_can( $u, 'edit_posts' ) ) {
 			continue;
 		}

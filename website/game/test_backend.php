@@ -42,7 +42,7 @@ if ( ! function_exists( 'esc_url_raw' ) ) { function esc_url_raw( $u ) { return 
 if ( ! function_exists( 'home_url' ) ) { function home_url( $p = '' ) { return 'https://shashipallava.com' . $p; } }
 if ( ! function_exists( 'wp_mail' ) ) { function wp_mail( $to, $s, $b, $h = array() ) { $GLOBALS['mails'][] = array( $to, $s, $b ); return true; } }
 if ( ! function_exists( 'user_can' ) ) { function user_can( $u ) { return is_object( $u ) && in_array( $u->ID, isset( $GLOBALS['staff'] ) ? $GLOBALS['staff'] : array(), true ); }
-	function get_users( $a ) { return array_map( 'get_userdata', isset( $GLOBALS['users'][ $a['meta_value'] ] ) ? $GLOBALS['users'][ $a['meta_value'] ] : array() ); }
+	function get_users( $a ) { $ids = array(); foreach ( (array) $a['meta_value'] as $v ) { $ids = array_merge( $ids, isset( $GLOBALS['users'][ $v ] ) ? $GLOBALS['users'][ $v ] : array() ); } return array_map( 'get_userdata', $ids ); }
 	function get_user_by() { return false; }
 	function delete_transient( $k ) { unset( $GLOBALS['tr'][ $k ] ); }
 	function wp_salt() { return 's'; }
@@ -399,7 +399,10 @@ $again(); $GLOBALS['tr'][ 'sp_g_otp_wa_' . wp_date( 'Ymd' ) ] = 100; call( '/otp
 ok( '100 codes a day on WhatsApp, then email', array() === $GLOBALS['wa'] && 1 === count( $GLOBALS['mails'] ) );
 $again(); $GLOBALS['staff'] = array( 501 ); call( '/otp/send', $mob );
 ok( 'a staff account never gets one', array() === $GLOBALS['wa'] && array() === $GLOBALS['mails'] );
-$GLOBALS['staff'] = array(); $GLOBALS['users']['+91 9812345600'] = array( 501, 502 ); $GLOBALS['meta'][502] = array( 'sp_status' => 'approved' );
+$GLOBALS['staff'] = array(); $GLOBALS['users'] = array( '9812345600' => array( 501 ) );
+$again(); call( '/otp/send', $mob );
+ok( 'an old account with ten bare digits gets one too', 1 === count( $sends() ) && array() === $GLOBALS['mails'] );
+$GLOBALS['users'] = array(); $GLOBALS['users']['+91 9812345600'] = array( 501, 502 ); $GLOBALS['meta'][502] = array( 'sp_status' => 'approved' );
 $again(); call( '/otp/send', $mob );
 ok( 'two members with one number: no guessing, they use email', array() === $GLOBALS['wa'] && array() === $GLOBALS['mails'] );
 $again(); $r = call( '/otp/send', array( 'email' => 'asha@example.com' ) );
