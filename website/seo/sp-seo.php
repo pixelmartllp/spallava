@@ -167,7 +167,8 @@ add_action( 'wp_head', function () {
 		'knowsAbout'  => array( 'Life coaching', 'Relationship coaching', 'Mindset coaching', 'Emotional well-being', 'Boundaries', 'Self-worth', 'Mindfulness', 'NLP' ),
 		'hasCredential' => array( '@type' => 'EducationalOccupationalCredential', 'name' => 'Certified Life Coach',
 			'recognizedBy' => array( '@type' => 'Organization', 'name' => 'Alison' ) ),
-		'worksFor'    => array( '@id' => home_url( '/#coaching' ) ),
+		'alumniOf'    => array( '@type' => 'CollegeOrUniversity', 'name' => 'Kurukshetra University' ),
+		'worksFor'    => array( array( '@id' => home_url( '/#coaching' ) ), array( '@type' => 'Organization', 'name' => 'piXelmart' ) ),
 	);
 	$service = array(
 		'@type'       => 'ProfessionalService',
@@ -199,7 +200,7 @@ add_action( 'parse_request', function () {
 	$lines = array(
 		'# ' . $f['name'] . ' - ' . $f['roles'],
 		'',
-		'> ' . $f['name'] . ' is a life, relationship and mindset coach, mindset mentor and entrepreneur based in ' . $f['city'] . ', ' . $f['region'] . ', India. She coaches women aged 18 to 55 online, in English, Hindi and Hinglish, on mindset, confidence, emotional well-being and relationships, through coaching conversations and practical mindset tools. Certified Life Coach.',
+		'> ' . $f['name'] . ' is a life, relationship and mindset coach, mindset mentor and entrepreneur based in ' . $f['city'] . ', ' . $f['region'] . ', India. She coaches women aged 18 to 55 online, in English, Hindi and Hinglish, on mindset, confidence, emotional well-being and relationships, through coaching conversations and practical mindset tools. Certified Life Coach, MCA from Kurukshetra University. As an entrepreneur, her company piXelmart recently launched piXel Agentic AI in India, the UAE, Canada and the US.',
 		'',
 		'## Key pages',
 		'- [Home](' . $f['url'] . '): about the coaching, live webinar registration, FAQ',

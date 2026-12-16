@@ -738,7 +738,14 @@ if ( ! defined( 'SP_G_UPI_MAX' ) ) {
 /** the sign-up profile (owner, 2 Dec 2026): first and last name and mobile are
     required; occupation and "what you are going through" are optional, and the
     second is confidential to Shashi - stored on the user, shown only in Admin. */
-function sp_g_profile_fields( $req ) {
+/** the hidden field people never see. It was called "website" until 16 Dec 2026, and
+    browsers fill a field of that name from the saved address, so real people were
+    refused with "Please try again." Old pages still send it: it is ignored. */
+function sp_g_bot( $req ) {
+	return '' !== (string) $req->get_param( 'hp_x7' );
+}
+
+function sp_g_profile_fields( $req, $last_needed = true ) {
 	$first = sanitize_text_field( (string) $req->get_param( 'first_name' ) );
 	$last  = sanitize_text_field( (string) $req->get_param( 'last_name' ) );
 	if ( '' === $first && '' === $last ) {
@@ -748,9 +755,9 @@ function sp_g_profile_fields( $req ) {
 		$last  = isset( $parts[1] ) ? $parts[1] : '';
 	}
 	if ( strlen( $first ) < 2 ) {
-		return sp_g_err( 'sp_first', 'Please enter your first name.' );
+		return sp_g_err( 'sp_first', $last_needed ? 'Please enter your first name.' : 'Please enter your name.' );
 	}
-	if ( strlen( $last ) < 1 ) {
+	if ( $last_needed && strlen( $last ) < 1 ) {
 		return sp_g_err( 'sp_last', 'Please enter your last name.' );
 	}
 	return array(
@@ -808,7 +815,7 @@ add_action( 'rest_api_init', function () {
 	/* passwordless sign-in: 1) send a code to the email, 2) check it,
 	   3) a new member adds a name and number once */
 	register_rest_route( $ns, '/otp/send', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
-		if ( '' !== (string) $req->get_param( 'website' ) ) {
+		if ( sp_g_bot( $req ) ) {
 			return sp_g_err( 'sp_spam', 'Please try again.' );
 		}
 		if ( ! sp_g_otp_ready() ) {
@@ -1086,7 +1093,7 @@ add_action( 'rest_api_init', function () {
 	/* "Talk to Shashi": a call-back or a 1:1 booking request, kept for the
 	   Admin tab and emailed to Shashi */
 	register_rest_route( $ns, '/contact', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
-		if ( '' !== (string) $req->get_param( 'website' ) ) {
+		if ( sp_g_bot( $req ) ) {
 			return sp_g_err( 'sp_spam', 'Please try again.' );
 		}
 		$kind  = ( 'book' === $req->get_param( 'kind' ) ) ? 'book' : 'call';
@@ -1529,7 +1536,7 @@ See you inside: " . home_url( '/member-space/' ) );
 	   nominating someone, and grievances. Answered by a person, within 30 days
 	   (the Rules allow up to 90); the requester gets a reference at once. */
 	register_rest_route( $ns, '/privacy', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
-		if ( '' !== (string) $req->get_param( 'website' ) ) {
+		if ( sp_g_bot( $req ) ) {
 			return sp_g_err( 'sp_spam', 'Please try again.' );
 		}
 		$kinds = array(
@@ -1604,10 +1611,10 @@ See you inside: " . home_url( '/member-space/' ) );
 	} ) );
 
 	register_rest_route( $ns, '/webinar/register', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
-		if ( '' !== (string) $req->get_param( 'website' ) ) {
+		if ( sp_g_bot( $req ) ) {
 			return sp_g_err( 'sp_spam', 'Please try again.' );
 		}
-		$prof = sp_g_profile_fields( $req );
+		$prof = sp_g_profile_fields( $req, false ) /* one name field */;
 		if ( is_wp_error( $prof ) ) {
 			return $prof;
 		}
@@ -1889,7 +1896,7 @@ See you inside: " . home_url( '/member-space/' ) );
 	   email in return for the free webinar invite. One row per person - a
 	   second visit with the same phone or email updates the row. */
 	register_rest_route( $ns, '/lead', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
-		if ( '' !== (string) $req->get_param( 'website' ) ) {
+		if ( sp_g_bot( $req ) ) {
 			return sp_g_err( 'sp_spam', 'Please try again.' );
 		}
 		$name  = sanitize_text_field( (string) $req->get_param( 'name' ) );

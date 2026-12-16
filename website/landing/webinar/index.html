@@ -33,7 +33,7 @@ paint();
 <link rel="icon" href="https://shashipallava.com/wp-content/uploads/2026/10/sp-logo-rrr-dark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="webinar.css?v=9">
+<link rel="stylesheet" href="webinar.css?v=10">
 <style id="sp-brand-type">
 html body,html body *:not(:where(code,pre,kbd,samp)){font-family:"Montserrat",-apple-system,"Segoe UI",Arial,sans-serif!important}
 html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,html body .sp .hero .name{font-family:"Playfair Display",Georgia,"Times New Roman",serif!important;font-weight:700!important;letter-spacing:-.005em!important}
@@ -86,13 +86,14 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
         <p class="eyebrow">Is this for you?</p>
         <h2>For women aged 18 to 55</h2>
         <p class="lede">Homemaker, working professional, entrepreneur, student, mother, daughter, married, unmarried - or simply at a new turning point in life. Your growth is not defined by your relationship status or your role.</p>
-        <blockquote>&ldquo;I do everything for everyone - but who is there for me?&rdquo;</blockquote>
       </div>
       <div class="about">
         <img src="https://shashipallava.com/wp-content/uploads/2026/09/shashi-pallava-headshot.jpg" alt="" width="96" height="96" loading="lazy">
         <p class="eyebrow">Your coach</p>
         <h3>Shashi Pallava</h3>
         <p>Coaching is not me telling you what you should do. It is a safe space where you can see for yourself what you are feeling, why you react the way you do, and what you actually want. I work with women who want to grow without losing themselves in the process.</p>
+        <p>I hold an MCA from Kurukshetra University, and I am an entrepreneur too. My company, piXelmart, recently launched piXel Agentic AI in India, the UAE, Canada and the US.</p>
+        <ul class="creds"><li>Certified Life Coach</li><li>MCA, Kurukshetra University</li><li>Entrepreneur</li></ul>
         <p class="small">Based in Chandigarh, Punjab · coaching women online across India</p>
       </div>
     </div>
@@ -100,22 +101,19 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
 
   <section class="sec reg" id="register">
     <div class="wrap narrow">
-      <p class="eyebrow">Register</p>
+      <p class="eyebrow" id="reg-eye">Register</p>
       <h2 id="reg-h">Join the webinar</h2>
       <p class="lede" id="reg-sub">Fill this in - it takes a minute.</p>
       <ol class="steps" id="steps" aria-label="Steps"><li class="on"><i>1</i>Registration</li><li id="st-pay" hidden><i>2</i>Payment</li><li><i>2</i>About you</li><li><i>3</i>Join on Zoom</li></ol>
 
       <form id="reg" class="form" novalidate>
-        <div class="two-f pair">
-          <label>First name *<input name="first_name" type="text" autocomplete="given-name" required></label>
-          <label>Last name *<input name="last_name" type="text" autocomplete="family-name" required></label>
-        </div>
-        <label>Mobile (WhatsApp) number *
+        <label>Your name *<input name="name" type="text" autocomplete="name" autocapitalize="words" required></label>
+        <label>WhatsApp number *
           <span class="ph-row"><select name="cc" aria-label="Country code"><option value="91" selected>+91 IN</option><option value="1">+1 US/CA</option><option value="44">+44 UK</option><option value="61">+61 AU</option><option value="971">+971 AE</option><option value="65">+65 SG</option><option value="974">+974 QA</option><option value="966">+966 SA</option><option value="64">+64 NZ</option></select>
           <input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="98765 43210" required></span>
         </label>
         <label>Email *<input name="email" type="email" inputmode="email" autocomplete="email" placeholder="For your calendar invite" required></label>
-        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <input class="hp" type="text" name="hp_x7" tabindex="-1" autocomplete="off" aria-hidden="true">
         <label class="ok"><input type="checkbox" name="consent" value="1"><span>I am 18 or older, and I agree that Shashi Pallava may use these details to register me for this webinar and contact me about it on WhatsApp and email, as set out in the <a href="/policy/" target="_blank" rel="noopener">privacy notice</a>. *</span></label>
         <button class="btn wide" type="submit" id="reg-btn">Register now</button>
         <p class="msg" role="alert"></p>
@@ -141,10 +139,10 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
       </div>
 
       <div id="about" class="step" hidden>
-        <h3 id="ab-h">You are registered!</h3>
-        <p class="lede" id="ab-p">Your personal Zoom link comes on WhatsApp and by email.</p>
+        <h3>Help Shashi know you better</h3>
+        <p class="lede">It takes about two minutes. Your answers tell Shashi where you are in life right now, so she can speak to what you are really going through in the live session. They are confidential.</p>
         <form id="ab" class="form" novalidate>
-          <p class="sub">Help Shashi know you</p>
+          <p class="sub">About you</p>
           <div class="two-f pair">
             <label>Age *<input name="age" type="number" inputmode="numeric" min="18" max="100" placeholder="Years" required></label>
             <label>Gender *<select name="gender"><option value="">Choose</option><option>Woman</option><option>Man</option><option>Other</option><option>Prefer not to say</option></select></label>
@@ -158,12 +156,14 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
             <label>Occupation *<input name="occupation" type="text" autocomplete="organization-title" placeholder="e.g. Teacher" required></label>
           </div>
           <label>A little about you<textarea name="about" maxlength="1500" placeholder="Your family, your work, what your days look like"></textarea></label>
+          <p class="sub">What you are going through</p>
           <fieldset><legend>What would you like to work on?</legend><div class="chips"><label><input type="checkbox" name="topics" value="Overthinking"><span>Overthinking</span></label><label><input type="checkbox" name="topics" value="Confidence and self-worth"><span>Confidence and self-worth</span></label><label><input type="checkbox" name="topics" value="Stress and worry"><span>Stress and worry</span></label><label><input type="checkbox" name="topics" value="Emotions and anger"><span>Emotions and anger</span></label><label><input type="checkbox" name="topics" value="Relationship with my partner"><span>Relationship with my partner</span></label><label><input type="checkbox" name="topics" value="Family and in-laws"><span>Family and in-laws</span></label><label><input type="checkbox" name="topics" value="Setting boundaries"><span>Setting boundaries</span></label><label><input type="checkbox" name="topics" value="Loneliness"><span>Loneliness</span></label><label><input type="checkbox" name="topics" value="Healing from the past"><span>Healing from the past</span></label><label><input type="checkbox" name="topics" value="Career and money"><span>Career and money</span></label><label><input type="checkbox" name="topics" value="Finding my direction"><span>Finding my direction</span></label></div></fieldset>
           <label>What feels heaviest right now?<textarea name="concern" maxlength="1500" placeholder="Confidential – Only Shashi can read this. Your response helps us make this webinar/community more meaningful and supportive for you."></textarea></label>
           <div class="two-f pair">
             <label>Going on for<select name="since"><option value="">Choose</option><option>A few weeks</option><option>A few months</option><option>About a year</option><option>Many years</option></select></label>
             <label>Coached before?<select name="coached"><option value="">Choose</option><option>No, this is my first time</option><option>Yes, a coach</option><option>Yes, a counsellor or therapist</option></select></label>
           </div>
+          <p class="sub">What you hope for</p>
           <label>What would you like to be different six months from now?<textarea name="change" maxlength="1500"></textarea></label>
           <label>One question you want to ask Shashi live<textarea name="question" maxlength="1500"></textarea></label>
           <label class="ok"><input type="checkbox" name="consent" value="1"><span>I agree that Shashi Pallava may use these answers to understand me better and prepare the session, as set out in the <a href="/policy/" target="_blank" rel="noopener">privacy notice</a>. *</span></label>
@@ -202,6 +202,6 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
 <div class="sticky" id="sticky"><a class="btn wide" href="#register" data-go>Join now <span class="fee" data-fee><s>₹499</s> Free</span></a></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="webinar.js?v=9"></script>
+<script src="webinar.js?v=10"></script>
 </body>
 </html>

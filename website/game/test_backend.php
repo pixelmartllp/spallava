@@ -175,9 +175,11 @@ ok( 'data request saved with a reference', is_array( $pr ) && 0 === strpos( $pr[
 $keep_page = $GLOBALS['page'];
 $GLOBALS['page'] = (object) array( 'post_status' => 'publish', 'post_content' => '<p>Title: From Overwhelm to Clarity</p><p>Date: Sunday, 14 December 2026</p><p>Fee: 0</p>' );
 $wr = array( 'first_name' => 'Asha', 'last_name' => 'Rani', 'cc' => '91', 'phone' => '9814012345', 'consent' => 1, 'email' => 'w@example.com' );
-ok( 'webinar needs a last name', call( '/webinar/register', array_merge( $wr, array( 'last_name' => '' ) ) ) instanceof WP_Error );
+ok( 'webinar needs a name', call( '/webinar/register', array_merge( $wr, array( 'first_name' => '', 'last_name' => '', 'name' => ' ' ) ) ) instanceof WP_Error );
+ok( 'the hidden field stops a bot', call( '/webinar/register', array_merge( $wr, array( 'hp_x7' => 'x' ) ) ) instanceof WP_Error );
 ok( 'webinar needs consent', call( '/webinar/register', array_merge( $wr, array( 'consent' => 0 ) ) ) instanceof WP_Error );
-$r = call( '/webinar/register', $wr );
+$r = call( '/webinar/register', array_merge( $wr, array( 'first_name' => '', 'last_name' => '', 'name' => 'Asha', 'website' => 'shashipallava.com' ) ) );
+ok( 'one name is enough, and a browser that fills "website" is not a bot', is_array( $r ) && 'Asha' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['first'] );
 ok( 'free webinar: registered straight away', is_array( $r ) && 'registered' === $r['status'] && 0 === $r['fee'] );
 $again = call( '/webinar/register', $wr );
 ok( 'the same number and email again: one registration', $again['id'] === $r['id'] && 1 === count( $GLOBALS['opts']['sp_g_webinar_regs'] ) );

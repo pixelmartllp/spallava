@@ -985,6 +985,14 @@ registration, then a form about the person.
 - The same number + email registers once per webinar; someone unpaid who
   registers again while it is free gets the seat (`sp_g_webinar_again()`).
 - The homepage form hands over to `/webinar/#register` for form 2.
+- One "Your name" field in the webinar forms (API takes `name`; no last name needed).
+- **Trap: never name a hidden anti-spam field `website`** (or any real field name).
+  Chrome autofilled it, and real people got "Please try again." on the webinar,
+  login, lead popup and privacy forms. It is `hp_x7` now, checked by `sp_g_bot()`;
+  an old page's `website` is ignored.
+- About Shashi (owner, 16 Dec): MCA from Kurukshetra University; entrepreneur; her
+  company piXelmart launched piXel Agentic AI in India, UAE, Canada and the US. On the
+  webinar page, homepage, About page, assistant, entity schema and llms.txt.
 
 ## 7p. Joining as a member: number, details, payment, confirmation (16 Dec 2026)
 

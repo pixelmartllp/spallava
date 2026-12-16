@@ -108,7 +108,7 @@ add_action( 'wp_footer', function () {
             <input type="tel" name="phone" autocomplete="tel-national" inputmode="tel" placeholder="98765 43210" required>
           </span>
         </label>
-        <div class="spx-hp" aria-hidden="true"><input type="text" name="website" tabindex="-1" autocomplete="off"></div>
+        <div class="spx-hp" aria-hidden="true"><input type="text" name="hp_x7" tabindex="-1" autocomplete="off"></div>
         <p class="spx-note">Shashi Pallava uses these details only for what you agree to below, keeps them for up to 2 years, and never sells them. You can withdraw any time. <a href="/policy/" target="_blank" rel="noopener">Privacy notice</a></p>
         <label class="spx-ok"><input type="checkbox" name="consent" value="1"><span>I am 18 or older, and I agree that Shashi Pallava may use my details to send me the webinar invite, contact me about it on WhatsApp and email, and send me news about Shashi's programs and offers.</span></label>
         <button type="submit" class="spx-go">Send me the invite</button>
@@ -176,7 +176,7 @@ add_action( 'wp_footer', function () {
 	form.addEventListener('submit', function (e) {
 		e.preventDefault();
 		var d = {};
-		['name', 'city', 'email', 'cc', 'phone', 'website'].forEach(function (k) { d[k] = (form.elements[k].value || '').trim(); });
+		['name', 'city', 'email', 'cc', 'phone', 'hp_x7'].forEach(function (k) { d[k] = (form.elements[k].value || '').trim(); });
 		d.consent = form.elements.consent.checked ? 1 : 0;
 		d.updates = d.consent; /* one tick covers the invite and the news (owner, 8 Dec 2026) */
 		var msg = '';
@@ -257,7 +257,7 @@ add_shortcode( 'sp_privacy_form', function () {
   <label>Email you used with us<input type="email" name="email" autocomplete="email" required></label>
   <label>WhatsApp number (optional)<input type="tel" name="phone" autocomplete="tel"></label>
   <label>Details (optional)<textarea name="details" placeholder="For example, what to correct, or who you nominate"></textarea></label>
-  <input class="sppf-hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+  <input class="sppf-hp" type="text" name="hp_x7" tabindex="-1" autocomplete="off" aria-hidden="true">
   <button type="submit">Send my request</button>
   <p class="sppf-msg" role="status"></p>
 </form>
@@ -269,7 +269,7 @@ add_shortcode( 'sp_privacy_form', function () {
 	f.addEventListener('submit', function (e) {
 		e.preventDefault();
 		var d = {};
-		['kind', 'name', 'email', 'phone', 'details', 'website'].forEach(function (k) { d[k] = (f.elements[k].value || '').trim(); });
+		['kind', 'name', 'email', 'phone', 'details', 'hp_x7'].forEach(function (k) { d[k] = (f.elements[k].value || '').trim(); });
 		if (d.name.length < 2) { msg.textContent = 'Please enter your name.'; return; }
 		if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) { msg.textContent = 'Please enter the email address you used with us.'; return; }
 		btn.disabled = true; msg.textContent = 'Sending...';

@@ -78,19 +78,18 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var d = {};
-    ['first_name', 'last_name', 'cc', 'phone', 'email', 'website'].forEach(function (k) { d[k] = (form.elements[k].value || '').trim(); });
+    ['name', 'cc', 'phone', 'email', 'hp_x7'].forEach(function (k) { d[k] = (form.elements[k].value || '').trim(); });
     d.consent = form.elements.consent.checked ? 1 : 0;
     d.source = source();
     var bad = '';
-    if (d.first_name.length < 2) bad = 'Please enter your first name.';
-    else if (!d.last_name) bad = 'Please enter your last name.';
+    if (d.name.length < 2) bad = 'Please enter your name.';
     else if (d.phone.replace(/\D/g, '').length < 6) bad = 'Please enter your mobile number.';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) bad = 'Please enter your email address - your joining link comes there.';
     else if (!d.consent) bad = 'Please tick the box to agree - we need your consent to register you.';
     if (bad) { msg.textContent = bad; return; }
     msg.textContent = ''; btn.disabled = true; btn.textContent = 'Saving…';
     api('webinar/register', d).then(function (r) {
-      REG = { id: r.id, fee: r.fee, first: d.first_name, phone: '+' + d.cc + ' ' + d.phone, key: r.key, paid: r.status === 'payment_sent' || r.status === 'paid', w: W.title + W.date };
+      REG = { id: r.id, fee: r.fee, first: d.name.split(/\s+/)[0], phone: '+' + d.cc + ' ' + d.phone, key: r.key, paid: r.status === 'payment_sent' || r.status === 'paid', w: W.title + W.date };
       keep();
       track('Lead', { content_name: W.title, value: r.fee || 0, currency: 'INR' });
       form.hidden = true;
@@ -98,6 +97,13 @@
     }).catch(function (x) { msg.textContent = x.message; btn.disabled = false; btn.textContent = 'Register now'; });
   });
 
+  /* the heading of the new step at the top of the screen; a second time once the phone's keyboard has gone */
+  function toTop() {
+    $('sticky').hidden = true; // she has registered
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    var go = function () { $('register').scrollIntoView({ behavior: 'instant', block: 'start' }); };
+    go(); setTimeout(go, 400);
+  }
   function keep() { try { localStorage.setItem('sp-webinar-reg', JSON.stringify(REG)); } catch (x) {} }
 
   /* ---- pay by UPI ---- */
@@ -114,7 +120,7 @@
     $('pay').hidden = false; step('pay');
     $('reg-h').textContent = 'Almost there, ' + REG.first;
     $('reg-sub').textContent = 'Pay, and your Zoom link comes on WhatsApp.';
-    $('register').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toTop();
     track('InitiateCheckout', { content_name: W.title, value: REG.fee, currency: 'INR' });
   }
   var paid = $('paid'), pmsg = paid.querySelector('.msg');
@@ -139,14 +145,13 @@
 
   /* ---- about you: she is registered already, so leaving here loses nothing ---- */
   function showAbout() {
-    $('ab-h').textContent = REG.paid ? 'Thank you, ' + REG.first + '!' : 'You are registered, ' + REG.first + '!';
-    $('ab-p').textContent = REG.paid
-      ? 'Shashi checks your payment, then your Zoom link comes on WhatsApp and by email. One last thing:'
-      : 'Your personal Zoom link is on its way on WhatsApp and by email. One last thing:';
     $('about').hidden = false; step('about');
-    $('reg-h').textContent = 'Tell us about you';
-    $('reg-sub').textContent = 'So that Shashi knows who she is speaking to.';
-    $('register').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    $('reg-eye').textContent = REG.paid ? '\u2713 Payment sent' : '\u2713 Registered';
+    $('reg-h').textContent = REG.paid ? 'Thank you, ' + REG.first + '!' : 'You are registered, ' + REG.first + '!';
+    $('reg-sub').textContent = REG.paid
+      ? 'Shashi checks your payment, then your Zoom link comes on WhatsApp and by email.'
+      : 'Your personal Zoom link is on its way on WhatsApp' + (REG.phone ? ' at ' + REG.phone : '') + ', and by email.';
+    toTop();
   }
   var ab = $('ab'), amsg = ab.querySelector('.msg');
   ab.addEventListener('submit', function (e) {
@@ -179,7 +184,7 @@
     $('done').hidden = false; step('zoom');
     $('reg-h').textContent = 'See you there';
     $('reg-sub').textContent = '';
-    $('register').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    toTop();
   }
 
   /* someone who registered (here or on the homepage) and left before the payment or the

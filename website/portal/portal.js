@@ -543,7 +543,7 @@
         if (wnum.value.replace(/\D/g, '').length < 6) { msg.textContent = 'Please enter your WhatsApp number.'; return; }
         if (!wok.checked) { msg.textContent = 'Please tick the box to agree before we send you a code.'; return; }
         S.otp.cc = wcc.value; S.otp.phone = wnum.value.trim(); msg.textContent = 'Sending\u2026';
-        api('otp/send', Object.assign(otpTo(), { website: whp.value })).then(function () { gate('code'); }).catch(function (x) { msg.textContent = x.message; });
+        api('otp/send', Object.assign(otpTo(), { hp_x7: whp.value })).then(function () { gate('code'); }).catch(function (x) { msg.textContent = x.message; });
       });
       box.appendChild(f);
     } else {
@@ -560,7 +560,7 @@
         e.preventDefault();
         if (!agree.checked) { msg.textContent = 'Please tick the box to agree before we email you a code.'; return; }
         S.otp.email = email.value.trim(); msg.textContent = 'Sending\u2026';
-        api('otp/send', { email: S.otp.email, website: hp.value }).then(function () { gate('code'); }).catch(function (x) { msg.textContent = x.message; });
+        api('otp/send', { email: S.otp.email, hp_x7: hp.value }).then(function () { gate('code'); }).catch(function (x) { msg.textContent = x.message; });
       });
       box.appendChild(f);
     }
