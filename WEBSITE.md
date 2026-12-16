@@ -994,6 +994,8 @@ Owner, 16 Dec: no free membership at all. This replaces the approval flow of
   Its title, date and fee are also written in `index.html` for the first paint;
   webinar.js replaces them with the Admin values. **When the webinar changes,
   update those lines in `index.html` too**, or the old date flashes for a moment.
+- Webinar order, owner's word: registration, payment, then the Zoom link on WhatsApp.
+  It goes out when Shashi presses Mark paid (`webinar_confirmed`), and the page says so.
 - Checked with mocked API calls and live page loads; no real code or payment.
 
 ## 7q. Webinar in the client's Google Calendar (3 Dec 2026)

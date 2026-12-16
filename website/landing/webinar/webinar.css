@@ -152,3 +152,4 @@ details p{padding:0 18px 16px;color:var(--dim);font-size:.94rem}
   .paygrid .qr{order:2}
   .steps + .form{margin-top:18px}
 }
+.steps li{text-align:center}

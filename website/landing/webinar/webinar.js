@@ -51,7 +51,7 @@
     var fee = W.fee > 0 ? inr(W.fee) : 'Free';
     $('st-pay').hidden = !(W.fee > 0); $('steps').classList.toggle('two', !(W.fee > 0));
     $('w-fee-btn').textContent = fee; $('w-fee-sticky').textContent = fee;
-    $('reg-sub').textContent = W.fee > 0 ? 'Fill this in, then pay ' + inr(W.fee) + ' by UPI to confirm your seat.' : 'Fill this in - it takes a minute.';
+    $('reg-sub').textContent = W.fee > 0 ? 'Fill this in, pay ' + inr(W.fee) + ' by UPI, and your Zoom link comes on WhatsApp.' : 'Fill this in - it takes a minute.';
     $('reg-btn').textContent = W.fee > 0 ? 'Proceed to Secure Your Spot' : 'Register now';
   }).catch(function () {});
 
@@ -101,7 +101,7 @@
     else { $('qr').textContent = 'Use the button or the UPI ID'; }
     $('pay').hidden = false; step(2);
     $('reg-h').textContent = 'Almost there, ' + REG.first;
-    $('reg-sub').textContent = 'One more step.';
+    $('reg-sub').textContent = 'Pay, and your Zoom link comes on WhatsApp.';
     $('register').scrollIntoView({ behavior: 'smooth', block: 'start' });
     track('InitiateCheckout', { content_name: W.title, value: REG.fee, currency: 'INR' });
   }
@@ -128,8 +128,8 @@
     try { localStorage.setItem('sp-webinar-reg', JSON.stringify(Object.assign(REG, { done: true }))); } catch (x) {}
     $('done-h').textContent = afterPay ? 'Thank you, ' + REG.first + '!' : 'You are registered, ' + REG.first + '!';
     $('done-p').textContent = afterPay
-      ? 'Shashi checks your payment, and confirms your seat by email and WhatsApp. Your personal joining link comes 24 hours, 1 hour and 10 minutes before we start. Your registration: ' + REG.id + '.'
-      : 'Your personal joining link comes by email - 24 hours, 1 hour and 10 minutes before we start. Your registration: ' + REG.id + '.';
+      ? 'Shashi checks your payment, then your personal Zoom link comes on WhatsApp' + (REG.phone ? ' at ' + REG.phone : '') + ' and by email. We send it again 24 hours, 1 hour and 10 minutes before we start. Your registration: ' + REG.id + '.'
+      : 'Your personal Zoom link comes on WhatsApp and by email. We send it again 24 hours, 1 hour and 10 minutes before we start. Your registration: ' + REG.id + '.';
     $('done-wa').href = 'https://wa.me/' + W.whatsapp + '?text=' + encodeURIComponent('Hi Shashi, I just registered for the webinar (' + REG.id + ').');
     $('done').hidden = false; step(3);
     $('reg-h').textContent = 'See you there';

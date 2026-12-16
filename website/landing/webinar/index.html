@@ -33,7 +33,7 @@ paint();
 <link rel="icon" href="https://shashipallava.com/wp-content/uploads/2026/10/sp-logo-rrr-dark.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&family=Playfair+Display:wght@600;700;800&display=swap">
-<link rel="stylesheet" href="webinar.css?v=7">
+<link rel="stylesheet" href="webinar.css?v=8">
 <style id="sp-brand-type">
 html body,html body *:not(:where(code,pre,kbd,samp)){font-family:"Montserrat",-apple-system,"Segoe UI",Arial,sans-serif!important}
 html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,html body .sp .hero .name{font-family:"Playfair Display",Georgia,"Times New Roman",serif!important;font-weight:700!important;letter-spacing:-.005em!important}
@@ -102,7 +102,7 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
       <p class="eyebrow">Register</p>
       <h2 id="reg-h">Reserve your seat</h2>
       <p class="lede" id="reg-sub">Fill this in - it takes a minute.</p>
-      <ol class="steps" id="steps" aria-label="Steps"><li class="on"><i>1</i>Your details</li><li id="st-pay"><i>2</i>Payment</li><li><i>3</i>Confirmation</li></ol>
+      <ol class="steps" id="steps" aria-label="Steps"><li class="on"><i>1</i>Your details</li><li id="st-pay"><i>2</i>Payment</li><li><i>3</i>Zoom link on WhatsApp</li></ol>
 
       <form id="reg" class="form" novalidate>
         <div class="two-f pair">
@@ -113,7 +113,7 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
           <span class="ph-row"><select name="cc" aria-label="Country code"><option value="91" selected>+91 IN</option><option value="1">+1 US/CA</option><option value="44">+44 UK</option><option value="61">+61 AU</option><option value="971">+971 AE</option><option value="65">+65 SG</option><option value="974">+974 QA</option><option value="966">+966 SA</option><option value="64">+64 NZ</option></select>
           <input name="phone" type="tel" inputmode="tel" autocomplete="tel-national" placeholder="98765 43210" required></span>
         </label>
-        <label>Email *<input name="email" type="email" inputmode="email" autocomplete="email" placeholder="Your joining link comes here" required></label>
+        <label>Email *<input name="email" type="email" inputmode="email" autocomplete="email" placeholder="For your calendar invite" required></label>
         <div class="two-f pair">
           <label>City<input name="city" type="text" autocomplete="address-level2" placeholder="Optional"></label>
           <label>Occupation<input name="occupation" type="text" autocomplete="organization-title" placeholder="Optional"></label>
@@ -139,7 +139,7 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
         </div>
         <form id="paid" class="form" novalidate>
           <label>After paying, enter the UPI transaction ID (UTR / reference number) *<input name="utr" type="text" inputmode="numeric" autocomplete="off" placeholder="12-digit number from your payment app"></label>
-          <button class="btn wide" type="submit">I have paid</button>
+          <button class="btn wide" type="submit">I have paid - send my Zoom link</button>
           <p class="msg" role="alert"></p>
         </form>
         <p class="small">Prefer WhatsApp? <a id="pay-wa" href="#" target="_blank" rel="noopener">Send the payment screenshot to Shashi</a>.</p>
@@ -148,8 +148,8 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
       <div id="done" class="step" hidden>
         <div class="tick">&#10003;</div>
         <h3 id="done-h">You are registered!</h3>
-        <p class="lede" id="done-p">Shashi sends the joining link on WhatsApp before the webinar starts.</p>
-        <a class="btn wide" id="done-wa" href="https://wa.me/919876732099" target="_blank" rel="noopener">Say hello to Shashi on WhatsApp</a>
+        <p class="lede" id="done-p">Your Zoom link comes on WhatsApp.</p>
+        <a class="btn wide" id="done-wa" href="https://wa.me/919876732099" target="_blank" rel="noopener">Message Shashi</a>
       </div>
     </div>
   </section>
@@ -160,7 +160,7 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
       <h2>Before you join</h2>
       <details><summary>What language is it in?</summary><p>English, Hindi or Hinglish - whichever feels most natural to you. The best language is the one your heart can speak openly in.</p></details>
       <details><summary>Is this therapy?</summary><p>No. Coaching works on your present situation - your thoughts, beliefs, patterns, communication and relationships - and what you can do differently from here. It is not for diagnosing or treating mental health conditions, and never replaces professional clinical care. If you are in crisis in India, call Tele-MANAS on 14416, or 112 in an emergency.</p></details>
-      <details><summary>How do I join?</summary><p>It is online. After you register, Shashi sends you the joining link on WhatsApp before the webinar starts.</p></details>
+      <details><summary>How do I join?</summary><p>It is live on Zoom. Fill in the form, pay, and enter your UPI transaction ID. Once Shashi has checked the payment, your personal Zoom link comes to you on WhatsApp, and by email too. It opens 30 minutes before we start.</p></details>
       <details><summary>Will I be pushed to buy something?</summary><p>No. The point of the webinar is to see whether this way of working fits you. If it feels right, you can go further with Shashi; if not, that is perfectly fine - no follow-up pressure.</p></details>
     </div>
   </section>
@@ -175,6 +175,6 @@ html body :is(h1,h2,h3):not(.sp-plain),html body :is(h1,h2,h3):not(.sp-plain) *,
 <div class="sticky" id="sticky"><a class="btn wide" href="#register" data-go>Reserve my seat <span class="fee" id="w-fee-sticky">₹499</span></a></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
-<script src="webinar.js?v=7"></script>
+<script src="webinar.js?v=8"></script>
 </body>
 </html>
