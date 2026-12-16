@@ -481,25 +481,31 @@ function sp_g_otp_send_phone( $phone ) {
 		$conf = sp_g_conf();
 		$code = (string) random_int( 100000, 999999 );
 		set_transient( $key, array( 'h' => hash_hmac( 'sha256', $code, wp_salt( 'auth' ) ), 'n' => 0, 'uid' => $user ? $user->ID : 0 ), $conf['otp_ttl'] );
-		// codes may use 100 of the day's 250 messages; the rest stay free for webinar reminders.
-		// The last 40 are for members, so strangers' numbers can never lock members out.
-		$day  = 'sp_g_otp_wa_' . wp_date( 'Ymd' );
-		$used = (int) get_transient( $day );
-		$sent = false;
-		if ( $used < ( $user ? 100 : 60 ) ) {
-			set_transient( $day, $used + 1, DAY_IN_SECONDS );
-			$b    = sp_g_whatsapp_call( 'send', array( 'trigger' => 'login_otp', 'optin' => true, 'rows' => array( array( 'to' => $phone, 'values' => array( $code ), 'ref' => 'otp-' . wp_generate_password( 16, false ) ) ) ), '', 12 );
-			$sent = ! is_wp_error( $b ) && ! empty( $b['rows'][0]['ok'] );
-			if ( ! $sent ) {
-				$why = is_wp_error( $b ) ? $b->get_error_message() : ( ! empty( $b['rows'][0]['error'] ) ? (string) $b['rows'][0]['error'] : 'not sent' );
-				update_option( 'sp_g_whatsapp_err', array( 'at' => time(), 'msg' => 'login_otp: ' . $why ), false );
-			}
-		}
+		$sent = sp_g_otp_wa_code( $phone, $code, $user ? 100 : 60 );
 		if ( ! $sent && $user ) {
 			sp_g_otp_mail( $user->user_email, $code );
 		}
 	}
 	return array( 'ok' => true, 'sent' => true );
+}
+
+/** the code itself on WhatsApp. Codes may use 100 of the day's 250 messages; the rest stay
+    free for webinar reminders. The last 40 are for people we know (members, webinar
+    registrations), so strangers' numbers can never lock them out. */
+function sp_g_otp_wa_code( $phone, $code, $cap ) {
+	$day  = 'sp_g_otp_wa_' . wp_date( 'Ymd' );
+	$used = (int) get_transient( $day );
+	if ( $used >= $cap ) {
+		return false;
+	}
+	set_transient( $day, $used + 1, DAY_IN_SECONDS );
+	$b    = sp_g_whatsapp_call( 'send', array( 'trigger' => 'login_otp', 'optin' => true, 'rows' => array( array( 'to' => $phone, 'values' => array( $code ), 'ref' => 'otp-' . wp_generate_password( 16, false ) ) ) ), '', 12 );
+	$sent = ! is_wp_error( $b ) && ! empty( $b['rows'][0]['ok'] );
+	if ( ! $sent ) {
+		$why = is_wp_error( $b ) ? $b->get_error_message() : ( ! empty( $b['rows'][0]['error'] ) ? (string) $b['rows'][0]['error'] : 'not sent' );
+		update_option( 'sp_g_whatsapp_err', array( 'at' => time(), 'msg' => 'login_otp: ' . $why ), false );
+	}
+	return $sent;
 }
 
 function sp_g_otp_mail( $email, $code ) {
@@ -1607,7 +1613,35 @@ See you inside: " . home_url( '/member-space/' ) );
 	   person pays by UPI and sends the transaction reference; Shashi marks it
 	   paid in Admin, which emails the confirmation. */
 	register_rest_route( $ns, '/webinar', array( 'methods' => 'GET', 'permission_callback' => $open, 'callback' => function () {
-		return sp_g_webinar();
+		$w = sp_g_webinar();
+		return $w + array( 'start' => sp_g_webinar_start( $w ) );
+	} ) );
+
+	/* My Webinar (/webinar/my/): people who registered see their joining link and their
+	   answers. This is not a member account - the code goes to the number or the email of
+	   a registration, and the answer never says whether there is one. */
+	register_rest_route( $ns, '/webinar/login', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
+		if ( sp_g_bot( $req ) ) {
+			return sp_g_err( 'sp_spam', 'Please try again.' );
+		}
+		$who = sp_g_webinar_who( $req );
+		return is_wp_error( $who ) ? $who : sp_g_webinar_login( $who );
+	} ) );
+	register_rest_route( $ns, '/webinar/login/verify', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
+		$who = sp_g_webinar_who( $req );
+		return is_wp_error( $who ) ? $who : sp_g_webinar_login_verify( $who, preg_replace( '/\D/', '', (string) $req->get_param( 'code' ) ) );
+	} ) );
+	register_rest_route( $ns, '/webinar/mine', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
+		$key = 'sp_wses_' . hash( 'sha256', (string) $req->get_param( 'token' ) );
+		$who = strlen( (string) $req->get_param( 'token' ) ) === 40 ? get_transient( $key ) : false;
+		if ( ! is_array( $who ) ) {
+			return sp_g_err( 'sp_login', 'Please log in again.', 401 );
+		}
+		if ( $req->get_param( 'logout' ) ) {
+			delete_transient( $key );
+			return array( 'ok' => true );
+		}
+		return sp_g_webinar_mine( $who );
 	} ) );
 
 	register_rest_route( $ns, '/webinar/register', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
@@ -1662,7 +1696,10 @@ See you inside: " . home_url( '/member-space/' ) );
 			sp_g_webinar_send( $row['fee'] > 0 ? 'unpaid' : 'confirmed', $row, $w );
 			sp_g_webinar_mark( array( $row['id'] => array( 'sent' => $row['sent'], 'tok' => $row['tok'] ) ) );
 		}
-		return array( 'ok' => true, 'id' => $row['id'], 'fee' => $row['fee'], 'status' => $row['status'], 'key' => sp_g_webinar_about_key( $row['id'] ) );
+		// a new registration is logged in to My Webinar at once, for this registration only.
+		// The "again" answer above gives no token: that needs the code.
+		return array( 'ok' => true, 'id' => $row['id'], 'fee' => $row['fee'], 'status' => $row['status'], 'key' => sp_g_webinar_about_key( $row['id'] ),
+			'token' => sp_g_webinar_session( array( 'id', $row['id'] ) ) );
 	} ) );
 
 	/* the second form: who she is, so Shashi can prepare. The key comes back from
@@ -1690,8 +1727,8 @@ See you inside: " . home_url( '/member-space/' ) );
 				$r['about']      = $a + array( 'at' => time(), 'consent' => $consent );
 				$r['city']       = $a['city'];
 				$r['occupation'] = $a['occupation'];
-				if ( '' !== $a['concern'] ) {
-					$r['concern'] = $a['concern'];
+				if ( '' !== $a['concern'] || ! $first ) {
+					$r['concern'] = $a['concern']; // an edit may also empty it
 				}
 				update_option( 'sp_g_webinar_regs', $all, false );
 				if ( $first ) {
@@ -2133,6 +2170,107 @@ function sp_g_webinar_about( $req ) {
 		$out[ $k ] = mb_substr( sanitize_textarea_field( (string) $req->get_param( $k ) ), 0, 1500 );
 	}
 	return $out;
+}
+
+/* ---- My Webinar: logging in as somebody who registered ---- */
+
+/** array( 'phone' or 'email', value ) from the request */
+function sp_g_webinar_who( $req ) {
+	if ( $req->get_param( 'phone' ) ) {
+		$phone = sp_g_phone( $req->get_param( 'cc' ), $req->get_param( 'phone' ) );
+		return is_wp_error( $phone ) ? $phone : array( 'phone', $phone );
+	}
+	$email = strtolower( sanitize_email( (string) $req->get_param( 'email' ) ) );
+	return is_email( $email ) ? array( 'email', $email ) : sp_g_err( 'sp_email', 'Please enter a valid email address.' );
+}
+
+/** her registrations, newest first */
+function sp_g_webinar_regs_of( $who ) {
+	return array_values( array_filter( get_option( 'sp_g_webinar_regs', array() ), function ( $r ) use ( $who ) {
+		return 'rejected' !== $r['status'] && strtolower( (string) $r[ $who[0] ] ) === strtolower( $who[1] );
+	} ) );
+}
+
+function sp_g_webinar_login( $who ) {
+	if ( ! sp_g_otp_ready() ) {
+		return sp_g_err( 'sp_otp_off', 'Login is not available just now. Your joining link is in your WhatsApp and email.', 503 );
+	}
+	$key = sp_g_otp_key( 'web:' . $who[1] );
+	if ( get_transient( $key . '_cd' ) ) {
+		return sp_g_err( 'sp_wait', 'A code was just sent. Please wait a minute before asking for another.', 429 );
+	}
+	$n = (int) get_transient( $key . '_n' );
+	if ( $n >= 5 || ! sp_g_throttle( 'otp', 8, HOUR_IN_SECONDS ) ) {
+		return sp_g_err( 'sp_slow', 'Too many codes requested. Please try again in an hour.', 429 );
+	}
+	set_transient( $key . '_n', $n + 1, HOUR_IN_SECONDS );
+	set_transient( $key . '_cd', 1, 50 );
+	$regs = sp_g_webinar_regs_of( $who );
+	if ( $regs ) {
+		$code = (string) random_int( 100000, 999999 );
+		set_transient( $key, array( 'h' => hash_hmac( 'sha256', $code, wp_salt( 'auth' ) ), 'n' => 0 ), sp_g_conf()['otp_ttl'] );
+		$sent = 'phone' === $who[0] && sp_g_otp_wa_ready() && sp_g_otp_wa_code( $who[1], $code, 100 );
+		if ( ! $sent ) {
+			sp_g_otp_mail( $regs[0]['email'], $code ); // the registration's own email
+		}
+	}
+	return array( 'ok' => true, 'sent' => true );
+}
+
+function sp_g_webinar_login_verify( $who, $code ) {
+	$key = sp_g_otp_key( 'web:' . $who[1] );
+	$rec = get_transient( $key );
+	$no  = sp_g_err( 'sp_otp_bad', 'That code is not right, or it has expired. Please check it, or ask for a new one.', 403 );
+	if ( ! is_array( $rec ) ) {
+		return $no;
+	}
+	if ( ! hash_equals( $rec['h'], hash_hmac( 'sha256', $code, wp_salt( 'auth' ) ) ) ) {
+		$rec['n']++;
+		if ( $rec['n'] >= sp_g_conf()['otp_tries'] ) {
+			delete_transient( $key );
+		} else {
+			set_transient( $key, $rec, sp_g_conf()['otp_ttl'] );
+		}
+		return $no;
+	}
+	delete_transient( $key );
+	return array( 'token' => sp_g_webinar_session( $who ) ) + sp_g_webinar_mine( $who );
+}
+
+/** 30 days on this device; only the hash is kept here */
+function sp_g_webinar_session( $who ) {
+	$token = wp_generate_password( 40, false );
+	set_transient( 'sp_wses_' . hash( 'sha256', $token ), $who, 30 * DAY_IN_SECONDS );
+	return $token;
+}
+
+/** what My Webinar shows: the next webinar, her answers, the ones before */
+function sp_g_webinar_mine( $who ) {
+	$w    = sp_g_webinar();
+	$now  = sp_g_webinar_key( $w );
+	$next = null;
+	$past = array();
+	foreach ( sp_g_webinar_regs_of( $who ) as $r ) {
+		if ( $r['webinar'] !== $now ) {
+			$past[] = array( 'id' => $r['id'], 'webinar' => $r['webinar'], 'joined' => ! empty( $r['opened'] ) );
+			continue;
+		}
+		$in = in_array( $r['status'], array( 'registered', 'paid' ), true );
+		// two registrations with one number: the confirmed one counts
+		if ( $next && ( $next['in'] || ! $in ) ) {
+			continue;
+		}
+		$start = sp_g_webinar_start( $w );
+		$about = isset( $r['about'] ) ? $r['about'] : array();
+		unset( $about['consent'], $about['at'] );
+		$next  = array( 'id' => $r['id'], 'in' => $in, 'status' => $r['status'], 'fee' => $in ? 0 : $w['fee'], 'first' => $r['first'], 'name' => trim( $r['first'] . ' ' . $r['last'] ),
+			'phone' => $r['phone'], 'email' => $r['email'], 'key' => sp_g_webinar_about_key( $r['id'] ), 'about' => $about ? $about : null, 'concern' => isset( $r['concern'] ) ? (string) $r['concern'] : '',
+			'title' => $w['title'], 'date' => $w['date'], 'time' => $w['time'], 'duration' => $w['duration'], 'start' => $start,
+			'opens' => $start ? $start - 30 * MINUTE_IN_SECONDS : 0, 'ends' => $start ? $start + ( sp_g_webinar_minutes( $w ) + 60 ) * MINUTE_IN_SECONDS : 0,
+			'join' => $in && ! empty( $r['tok'] ) ? sp_g_webinar_join_url( $r ) : '', 'gcal' => $in ? sp_g_gcal_url( $r, $w ) : '', 'community' => $in ? SP_G_WA_COMMUNITY : '' );
+	}
+	return array( 'next' => $next, 'past' => $past, 'now' => time(), 'choices' => sp_g_webinar_choices(),
+		'webinar' => array( 'title' => $w['title'], 'date' => $w['date'], 'time' => $w['time'] ) );
 }
 
 /** the same number and email register twice for one webinar: keep one registration, so she

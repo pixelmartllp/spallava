@@ -222,3 +222,19 @@
 .spg textarea{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:1px solid var(--g-line);background:var(--g-card);color:var(--g-fg);font:inherit;min-height:80px}
 /* the member area is not offered to visitors: these links show once game.js has seen a confirmed member */
 html:not(.spg-in) :is(a[href="#missions"],a[href="#wallet"],a[href="#dashboard"],a[href="/#missions"],a[href="/#wallet"],a[href="/#dashboard"],.spm-pts){display:none!important}
+
+/* Login: webinar or member (loginDoors in game.js) */
+.spdoor{width:min(440px,calc(100vw - 28px));max-width:none;padding:0;border:1px solid #3D2A49;border-radius:22px;background:#1C1124;color:#FBF7FD;font-family:"Montserrat","Archivo","Segoe UI",Arial,sans-serif;box-shadow:0 30px 80px -30px #000}
+html.lt .spdoor{background:#FFFDFB;color:#1B1022;border-color:#E2D6E4}
+.spdoor::backdrop{background:rgba(21,12,27,.62);backdrop-filter:blur(4px)}
+.spdoor-in{position:relative;display:grid;gap:12px;padding:26px 20px 22px}
+.spdoor h2{margin:0 44px 6px 0;font:700 1.45rem/1.2 "Playfair Display",Georgia,serif;color:inherit}
+.spdoor-x{position:absolute;right:12px;top:14px;width:44px;height:44px;border:0;border-radius:50%;background:none;color:inherit;font-size:1rem;cursor:pointer}
+.spdoor-door{display:flex;align-items:center;gap:14px;padding:16px 14px;border:1px solid #3D2A49;border-radius:16px;background:#23162C;color:inherit!important;text-decoration:none!important;transition:border-color .2s,transform .2s cubic-bezier(.2,.8,.2,1)}
+html.lt .spdoor-door{border-color:#E2D6E4;background:#fff}
+.spdoor-door:hover,.spdoor-door:focus-visible{border-color:#C9962A;transform:translateY(-2px);outline:0}
+.spdoor-ic{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:14px;background:#0A0A0A;border:1px solid #C9962A}
+.spdoor-ic svg{width:24px;height:24px;fill:none;stroke:#FBBD23;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.spdoor-door b,.spdoor-door small{display:block}.spdoor-door b{font-weight:800;font-size:1.05rem}.spdoor-door small{margin-top:3px;font-size:.86rem;line-height:1.45;color:#D8CCDF}html.lt .spdoor-door small{color:#3D2F45}
+@media (prefers-reduced-motion:no-preference){@keyframes spdoor{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}.spdoor[open]{animation:spdoor .28s cubic-bezier(.2,.8,.2,1)}}
+.spdoor h2:focus{outline:0}

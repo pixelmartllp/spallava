@@ -1078,6 +1078,39 @@ invitation goes out too.
   late when read on 15 Dec.
 - Backup before this: `~/sp-backups/wa-20261215/`.
 
+## 7s. Webinar landing redesign and webinar login (16 Dec 2026)
+
+Owner: a modern page with animation and new colours, a Join button in every
+section (Meta ads land here), and a login for webinar people separate from members.
+
+**Landing** - `website/landing/webinar/`
+- The look lives in `landing.css`. `website/tools/build_webinar.py` writes it
+  *inside* `index.html` and `my/index.html` (as a separate file it waited behind
+  the photograph on slow phones). Edit the CSS, run the tool, scp both pages.
+  `/webinar/join/` still uses `webinar.css`.
+- Plum (#2A1638) is taken from Shashi's kurta; buttons stay black with gold.
+  Fonts are our own files (`fonts/`), photographs are WebP in three sizes.
+- Every Join button is `[data-go]`; after registering they all become
+  "My Webinar". `[data-date]`, `[data-time]`, `[data-title]`, `[data-fee]` are
+  filled from page 76, and the countdown from `start` in `GET /webinar`.
+- Motion is off for `prefers-reduced-motion`. Without webinar.js nothing is hidden.
+- The QR library loads only when there is a fee.
+
+**My Webinar** - `/webinar/my/` (noindex)
+- `POST /webinar/login` {cc, phone | email}, `/webinar/login/verify` {.., code}
+  -> `{token, next, past, choices}`, `/webinar/mine` {token, logout?}.
+- Code on WhatsApp (`login_otp`, shares the 100 a day), or by email to the
+  address of the registration if WhatsApp refuses. An unknown number gets the same answer.
+- Session: 30 days, transient `sp_wses_<sha256 of the token>`; the token is in
+  localStorage `sp-webinar-token`. A *new* registration returns a token for that
+  registration only, "already registered" does not.
+- It creates no WordPress user and opens nothing in the member area.
+
+**Login on the main site** - `loginDoors()` at the end of `game.js`: Login
+(header, and the phone's bottom tab) asks "Webinar login" or "Member login";
+"Webinar Login" is in the menu. Logged-in members go straight to My Account.
+Class names start with `spdoor` - `spl` is the light theme's class on `<html>`.
+
 ## 8. Sharing
 
 There were **no Open Graph tags at all**, which is why WhatsApp showed no

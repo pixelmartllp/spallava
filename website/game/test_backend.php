@@ -23,7 +23,7 @@ function is_user_logged_in() { return (bool) $GLOBALS['uid']; }
 function current_user_can() { return false; }
 function wp_date( $f ) { return 'j' === $f ? '13' : $GLOBALS['today']; }
 function wp_get_current_user() { return (object) array( 'display_name' => 'T', 'user_email' => 't@x', 'user_registered' => '2026-10-13 10:00:00' ); }
-function wp_generate_password( $n ) { return substr( md5( mt_rand() ), 0, $n ); }
+function wp_generate_password( $n ) { return substr( md5( mt_rand() ) . md5( mt_rand() ), 0, $n ); }
 function delete_user_meta( $u, $k ) { unset( $GLOBALS['meta'][ $u ][ $k ] ); }
 function get_page_by_path( $p ) { return isset( $GLOBALS['page'] ) ? $GLOBALS['page'] : null; }
 function wp_strip_all_tags( $s ) { return strip_tags( $s ); }
@@ -456,5 +456,37 @@ $again(); call( '/otp/send', $mob );
 ok( 'two members with one number: no guessing, they use email', array() === $GLOBALS['wa'] && array() === $GLOBALS['mails'] );
 $again(); $r = call( '/otp/send', array( 'email' => 'asha@example.com' ) );
 ok( 'the email code works as before', is_array( $r ) && 1 === count( $GLOBALS['mails'] ) && array() === $GLOBALS['wa'] );
+// My Webinar: logging in with the number or email of a registration
+$GLOBALS['page'] = (object) array( 'post_status' => 'publish', 'post_content' => '<p>Title: From Overwhelm to Clarity</p><p>Date: Sunday, 14 December 2026</p><p>Time: 7:00 PM IST</p><p>Fee: 0</p>' );
+$GLOBALS['opts']['sp_g_webinar_regs'] = array();
+$again();
+$wr = array( 'name' => 'Asha Rani', 'cc' => '91', 'phone' => '9814012345', 'consent' => 1, 'email' => 'asha@example.com' );
+$r = call( '/webinar/register', $wr );
+call( '/webinar/register', array( 'name' => 'Neha', 'phone' => '9814099999', 'email' => 'neha@example.com' ) + $wr );
+$m = call( '/webinar/mine', array( 'token' => $r['token'] ) );
+ok( 'a new registration opens My Webinar at once, only her own', $r['id'] === $m['next']['id'] && $m['next']['in'] && '' !== $m['next']['gcal'] && array() === $m['past'] );
+$x = call( '/webinar/register', $wr );
+ok( '... registering again gives no login', ! empty( $x['again'] ) && ! isset( $x['token'] ) );
+$wl = array( 'cc' => '91', 'phone' => '9814012345' );
+$again(); $none = call( '/webinar/login', array( 'cc' => '91', 'phone' => '9814000001' ) );
+ok( 'webinar login, unknown number: same answer, nothing sent', is_array( $none ) && array() === $GLOBALS['wa'] && array() === $GLOBALS['mails'] );
+$again(); $x = call( '/webinar/login', $wl ); $c1 = $lastcode();
+ok( 'webinar login: code on WhatsApp, same answer', $none === $x && 1 === count( $sends() ) && 1 === preg_match( '/^\d{6}$/', $c1 ) && array() === $GLOBALS['mails'] );
+ok( '... not twice in a minute', call( '/webinar/login', $wl ) instanceof WP_Error );
+ok( '... a wrong code does not open it', call( '/webinar/login/verify', $wl + array( 'code' => '000000' ) ) instanceof WP_Error );
+ok( '... nor does her code with another number', call( '/webinar/login/verify', array( 'cc' => '91', 'phone' => '9814099999', 'code' => $c1 ) ) instanceof WP_Error );
+$x = call( '/webinar/login/verify', $wl + array( 'code' => $c1 ) );
+ok( '... the right one does, without a member account', is_array( $x ) && 40 === strlen( $x['token'] ) && $r['id'] === $x['next']['id'] && 0 === $GLOBALS['uid'] );
+ok( '... and only once', call( '/webinar/login/verify', $wl + array( 'code' => $c1 ) ) instanceof WP_Error );
+call( '/webinar/about', array( 'id' => $x['next']['id'], 'key' => $x['next']['key'], 'age' => '34', 'gender' => 'Woman', 'marital' => 'Married', 'city' => 'Mohali', 'occupation' => 'Teacher', 'concern' => 'Sleep', 'consent' => 1 ) );
+$m = call( '/webinar/mine', array( 'token' => $x['token'] ) );
+ok( 'her answers come back to her', 34 === $m['next']['about']['age'] && 'Sleep' === $m['next']['concern'] && ! isset( $m['next']['about']['consent'] ) );
+$again(); call( '/webinar/login', array( 'email' => 'ASHA@example.com' ) );
+ok( 'webinar login by email', array() === $GLOBALS['wa'] && 1 === count( $GLOBALS['mails'] ) && 'asha@example.com' === strtolower( $GLOBALS['mails'][0][0] ) );
+$again(); $GLOBALS['wa_refuse'] = 1; call( '/webinar/login', $wl ); unset( $GLOBALS['wa_refuse'] );
+ok( 'WhatsApp refuses: the code goes to the email of the registration', 1 === count( $GLOBALS['mails'] ) && 'asha@example.com' === $GLOBALS['mails'][0][0] );
+$again(); $x = call( '/webinar/register', array( 'name' => 'Ritu', 'phone' => '9814011111', 'email' => 'ritu@example.com' ) + $wr );
+call( '/webinar/mine', array( 'token' => $x['token'], 'logout' => 1 ) );
+ok( 'logging out ends it; a made-up token opens nothing', call( '/webinar/mine', array( 'token' => $x['token'] ) ) instanceof WP_Error && call( '/webinar/mine', array( 'token' => str_repeat( 'a', 40 ) ) ) instanceof WP_Error );
 $GLOBALS['page'] = $keep_page;
 echo empty( $GLOBALS['fail'] ) ? "ALL PASS\n" : "SOME FAILED\n";

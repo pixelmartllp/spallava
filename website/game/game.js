@@ -884,7 +884,40 @@
   function fromHash() { if (HASH[location.hash]) open(HASH[location.hash]); }
   window.addEventListener('hashchange', fromHash);
   window.SPGame = { open: open, close: close };
+  /* Login: two doors. People who joined a webinar have no member account - their page is /webinar/my/. */
+  function loginDoors() {
+    var PORTAL = 'https://members.shashipallava.com/', MINE = '/webinar/my/', box = null;
+    if (document.body.classList.contains('logged-in')) return;
+    function door(href, icon, name, line) {
+      return h('a', { class: 'spdoor-door', href: href }, [h('span', { class: 'spdoor-ic', 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24">' + icon + '</svg>' }),
+        h('span', null, [h('b', { text: name }), h('small', { text: line })])]);
+    }
+    function ask(e) {
+      if (e.ctrlKey || e.metaKey || e.shiftKey || !window.HTMLDialogElement) return; // the link itself still works
+      e.preventDefault(); e.stopPropagation();
+      if (!box) {
+        box = h('dialog', { class: 'spdoor', 'aria-labelledby': 'spdoor-h', onclick: function (x) { if (x.target === box) box.close(); } }, [h('div', { class: 'spdoor-in' }, [
+          h('button', { class: 'spdoor-x', type: 'button', 'aria-label': 'Close', text: '\u2715', onclick: function () { box.close(); } }),
+          h('h2', { id: 'spdoor-h', tabindex: '-1', autofocus: 'autofocus', text: 'Where do you want to log in?' }),
+          door(MINE, '<rect x="2.5" y="6" width="13" height="12" rx="2.5"/><path d="m15.5 10.5 6-3.5v10l-6-3.5"/>', 'Webinar login', 'I registered for a webinar. See my Zoom link and my details.'),
+          door(PORTAL, '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>', 'Member login', 'I have a membership. Open the member area.')])]);
+        document.body.appendChild(box);
+      }
+      box.showModal();
+    }
+    document.querySelectorAll('.dnav a.acct, .spb-bar nav a.acct').forEach(function (a) { a.addEventListener('click', ask); });
+    document.querySelectorAll('nav.tabs a[href^="' + PORTAL + '"]').forEach(function (a) {
+      if (a.lastChild && a.lastChild.nodeType === 3) a.lastChild.textContent = 'Login';
+      a.addEventListener('click', ask);
+    });
+    var menu = document.querySelector('aside.menu nav');
+    if (menu && !menu.querySelector('a[href="' + MINE + '"]')) {
+      var first = menu.querySelector('a[href^="' + PORTAL + '"]');
+      menu.insertBefore(h('a', { href: MINE, text: 'Webinar Login' }), first);
+    }
+  }
   function boot() {
+    loginDoors();
     fromHash();
     if (document.body.classList.contains('logged-in')) {
       if (!root) build();
