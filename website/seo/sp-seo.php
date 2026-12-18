@@ -91,8 +91,10 @@ html body:not(#z) .sp .btn,html body:not(#z) .sp .dnav a.acct,html body:not(#z) 
 html body:not(#z) .sp .btn:hover,html body:not(#z) .sp .dnav a.acct:hover,html body:not(#z) .sp .install:hover,html body:not(#z) .spb-btn:hover,html body:not(#z) .spb-bar nav a.acct:hover,html body:not(#z) .spm-btns .wp-block-button__link:hover,html body:not(#z) .sms .sms-btn:hover,html body:not(#z) .spa .spa-fab:hover,html body:not(#z) .spa .spa-act.main:hover,html body:not(#z) .spa .spa-quick button.main:hover,html body:not(#z) .spa .spa-form button:hover,html body:not(#z) .spg .spg-btn:hover,html body:not(#z) .spx .spx-go:hover,html body:not(#z) .spx .spx-wa:hover{background:#1C1608!important;color:#FFD666!important;border-color:#FBBD23!important}
 html body .sp .install svg{stroke:currentColor}
 html .sp .eyebrow,html .spb-eyebrow{font-size:.74rem!important;font-weight:800;letter-spacing:.14em;padding:9px 20px}
-html.spl.lt .sp .eyebrow,html.spl.lt .sp .creds li,html.spl.lt .spx-wrap.lt .spx-eye{background:linear-gradient(135deg,#0A0A0A,#0A0A0A);border-color:transparent;color:#FBBD23;box-shadow:0 10px 22px -14px rgba(40,26,7,.8)}
-html.spl.lt .spb-eyebrow{background:linear-gradient(135deg,#0A0A0A,#0A0A0A);border-color:transparent;color:#FBBD23!important}
+html.spl.lt .spx-wrap.lt .spx-eye{background:linear-gradient(135deg,#0A0A0A,#0A0A0A);border-color:transparent;color:#FBBD23;box-shadow:0 10px 22px -14px rgba(40,26,7,.8)}
+/* section labels are not buttons (owner, 18 Dec 2026): plum on a soft lilac, never black and gold */
+html.spl.lt .sp .eyebrow,html.spl.lt .sp .creds li,html.spl.lt .spb-eyebrow{background:#F1E6F5!important;border:1px solid #DCC6E6!important;color:#4A2B5E!important;box-shadow:none!important}
+html:not(.lt) .sp .eyebrow,html:not(.lt) .sp .creds li,html:not(.lt) .spb-eyebrow{background:rgba(160,110,190,.16)!important;border:1px solid rgba(190,150,215,.38)!important;color:#E6D3F0!important;box-shadow:none!important}
 html .sp .appbar img{height:68px}html .sp .appbar.tight img{height:56px}html .spb-bar .lg img{height:64px}
 @media (min-width:900px){html .sp .appbar img{height:80px}html .sp .appbar.tight img{height:64px}html .spb-bar .lg img{height:74px}}
 html.spl.lt .sp.light .card .ic,html.spl.lt .sp.light .step .ic{background:linear-gradient(135deg,#FFD666,#E3A21A);border-color:#C08A12;box-shadow:0 12px 24px -12px rgba(176,120,10,.75)}
@@ -204,7 +206,7 @@ add_action( 'parse_request', function () {
 		'',
 		'## Key pages',
 		'- [Home](' . $f['url'] . '): about the coaching, live webinar registration, FAQ',
-		'- [Programme](' . home_url( '/programme/' ) . '): the live webinar (' . sp_seo_webinar_fee() . ') and the 6-month Revive, Rise & Relive program (Rs 999), and how to pay',
+		'- [Programme](' . home_url( '/programme/' ) . '): the four memberships - Unlocking Power (Rs 9,999), The Rise Circle (Rs 1,26,150), The Elite Inner Circle (Rs 4,99,999) and Personal Breakthrough with Shashi (Rs 14,999)',
 		'- [About Shashi Pallava](' . $f['about'] . '): who she is, where she is based, how she works',
 		'- [Membership](' . home_url( '/membership/' ) . '): four memberships - Unlocking Power (Starter), The Rise Circle (Gold), The Elite Inner Circle (Diamond) and Personal Breakthrough with Shashi (one-to-one mentorship)',
 		'- [Blog](' . home_url( '/blog/' ) . '): short reads on boundaries, relationships, healing and mindset',

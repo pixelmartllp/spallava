@@ -1111,6 +1111,20 @@ section (Meta ads land here), and a login for webinar people separate from membe
 "Webinar Login" is in the menu. Logged-in members go straight to My Account.
 Class names start with `spdoor` - `spl` is the light theme's class on `<html>`.
 
+## 7t. Programme shows the four memberships; homepage trimmed (18 Dec 2026)
+
+- **/programme/ (page 595)** shows the four memberships, as on /membership/:
+  Unlocking Power, The Rise Circle, The Elite Inner Circle, Personal
+  Breakthrough with Shashi, each with "Enquire on WhatsApp". The webinar and
+  Revive, Rise & Relive cards are gone (owner's choice). The hidden ₹999 payment
+  block `#join` stays, because the assistant and older posts still link
+  `/programme/#join`.
+- **Homepage (page 4)**: removed the "How It Works" section, the "Join Our
+  Community" label above "You Belong Here!", and the two chips under About.
+- **Section labels are not buttons**: `.eyebrow` / `.spb-eyebrow` are plum on
+  lilac (light) or lilac on dark (sp-seo.php), so they no longer look like the
+  black-and-gold buttons.
+
 ## 8. Sharing
 
 There were **no Open Graph tags at all**, which is why WhatsApp showed no
