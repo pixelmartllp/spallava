@@ -868,7 +868,7 @@ claimed. Details come from the page **webinar-details** (id 76): `Title:`,
 - **Joining link**: Admin -> Webinar -> *Joining link and reminders* (option
   `sp_g_webinar_link`, never public); it goes into the 24-hour and 1-hour
   emails and the confirmation.
-- **Meta Pixel**: `META_PIXEL_ID` at the top of `webinar.js` - empty until the
+- **Meta Pixel**: `META_PIXEL_ID` at the top of `webinar.js` - 855731983067648 ("New Pixels", ad account piXelmart5) since 19 Dec 2026; empty until the
   owner gives it; then PageView, Lead, InitiateCheckout, AddPaymentInfo fire.
 
 **Sign-up fields** (owner): first name, last name, mobile required;

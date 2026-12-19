@@ -8,7 +8,7 @@
  */
 (function () {
   'use strict';
-  var META_PIXEL_ID = '';
+  var META_PIXEL_ID = '855731983067648'; // "New Pixels", ad account piXelmart5 (owner, 19 Dec 2026)
   var API = '/wp-json/sp/v1/';
   var W = { title: '', fee: 0, usual: 0, upi: 'shashipallav@ybl', payee: 'Shashi Pallava', whatsapp: '919876732099' };
   var REG = null, STEP = 'reg';
