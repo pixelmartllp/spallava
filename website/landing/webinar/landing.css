@@ -1,6 +1,6 @@
 /* shashipallava.com/webinar/ (Meta ads land here) and /webinar/my/.
    Plum is taken from Shashi's kurta in the photograph; gold and black are the
-   brand's. Buttons stay black with golden text, golden on the plum bands.
+   brand's. The landing itself is dressed like the ad creatives: see the block at the end.
    /webinar/join/ still uses webinar.css, not this file.
    website/tools/build_webinar.py writes this file into both pages (a separate file
    waited behind the photograph on slow phones): run it after any change here. */
@@ -220,3 +220,100 @@ details p{padding:0 18px 18px;color:var(--dim);font-size:.96rem}
   details[open]>p{animation:up .3s ease-out both}
 }
 @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+
+/* ===== Landing look, 19 Dec 2026: matched to the "Revive, Rise & Relive" ad creatives.
+   Always deep purple with gold, whatever the visitor's theme, so the ad and the page
+   look like one thing. Gold brush strokes, heavy Montserrat headings, and the red
+   button from the creatives (the rest of the site keeps black and gold). My Webinar
+   is not affected: everything here is under body.land. */
+body.land{--bg:#1A0829;--tint:#210B35;--card:#26103B;--in:#1C0A2C;--line:rgba(246,196,83,.26);--fg:#FFF8EC;--dim:#E8DCF2;--muted:#C2ADD4;
+  --plum:#1E0D33;--plum2:#4B1A72;--accent:#F6C453;--soft:rgba(246,196,83,.12);--ring:rgba(246,196,83,.5);--bad:#FF9A94;--ok:#4CD79A;--okfg:#0A0A0A;--bar:rgba(26,8,41,.9);--shade:0 26px 50px -30px #000;
+  --gold:linear-gradient(100deg,#FCE6A2,#F2B53A 42%,#FFDA7A 68%,#E4A02F);color-scheme:dark;background:var(--bg)}
+html.lt .land .lg{background-image:url(/webinar/img/logo-dark.webp)}
+.land h1,.land h2{font-family:"Montserrat",MF,sans-serif;font-weight:900;letter-spacing:-.01em;line-height:1.12}
+.land h2{font-size:clamp(1.55rem,4.6vw,2.4rem)}
+.land h3{font-family:"Montserrat",MF,sans-serif;font-weight:800}
+.land em{font-style:normal;font-weight:800;color:#FFD15C}
+
+/* the gold brush stroke */
+.brush{display:inline-block;padding:.06em .42em .12em;background:var(--gold);color:#2A0B3D;transform:rotate(-1.2deg);
+  clip-path:polygon(1% 14%,7% 5%,28% 9%,52% 2%,78% 8%,96% 1%,100% 24%,98% 52%,100% 84%,92% 97%,70% 92%,44% 100%,20% 94%,3% 99%,0 76%,2% 44%)}
+.brush.line{display:block;max-width:640px;margin:34px auto 0;padding:18px 28px 20px;text-align:center;font-weight:800;font-size:1.1rem;line-height:1.35}
+.brush.line.top{margin:0 auto 26px}
+.kick{display:flex;align-items:center;justify-content:center;gap:10px;color:#F6C453;font-weight:800;font-size:.78rem;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
+.kick::before,.kick::after{content:"";width:30px;height:1.5px;background:currentColor}
+.tag{display:inline-block;padding:0 .45em;border:2px solid #F6C453;border-radius:999px;color:#FFD15C;white-space:nowrap}
+
+/* the red button */
+.land .btn,.land .btn.gold{min-height:58px;padding:0 28px;border:2px solid #F6C453;border-radius:999px;background:linear-gradient(180deg,#F0424C,#C8151F 58%,#A20F19);color:#fff;
+  font-weight:900;text-transform:uppercase;letter-spacing:.04em;box-shadow:0 0 0 4px rgba(246,196,83,.14),0 14px 30px -10px rgba(240,66,76,.7)}
+.land .btn:hover{background:linear-gradient(180deg,#F65861,#D51C27 58%,#AD121C)}
+.land .btn.mini{min-height:44px;padding:0 18px;font-size:.86rem}
+.land .fee{background:rgba(255,255,255,.2);text-transform:none;letter-spacing:0;font-weight:800}
+.pl{width:17px;height:17px;flex:none;fill:currentColor}
+.land .btn.ghost{background:transparent;box-shadow:none}
+
+/* hero: on a phone the first screen is the photograph alone */
+.land .hero{min-height:0;background:linear-gradient(#221B3F,var(--plum) 30%)}
+.land .ph{flex:none;height:calc(100vh - 139px);height:calc(100svh - 139px - env(safe-area-inset-bottom));min-height:440px;max-height:860px}
+.land .ph img{object-position:50% 18%}
+.land .ph::after{inset:50% 0 0;background:linear-gradient(transparent,rgba(30,13,51,.75) 60%,var(--plum))}
+.land .ph b{font:900 2.1rem/1.1 "Montserrat",MF,sans-serif;text-transform:uppercase;letter-spacing:.02em;background:var(--gold);-webkit-background-clip:text;background-clip:text;color:transparent}
+.land .intro{padding:26px 18px 34px}
+.land .hero h1{margin-top:14px;font-size:clamp(2.1rem,9vw,2.6rem);text-transform:uppercase}
+.h1a{display:block}.land h1 .brush{margin-top:6px;padding:.04em .32em .1em}
+.sub1{margin-top:16px;font-size:1.08rem;font-weight:600;color:#F1E6F8}
+.land .live{margin-top:20px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1px solid rgba(246,196,83,.35)}
+.wt{margin-top:12px;font-weight:800;font-size:1.05rem;color:#FFD15C}
+.land .intro .cta{display:block;margin-top:22px}.land .intro .small{margin-top:10px;color:#D9CBE6}
+
+/* bands */
+.land #clock{background:#14061F;border-block:1px solid rgba(246,196,83,.25)}
+.land .band::before{background:radial-gradient(circle,rgba(246,196,83,.16),transparent 68%)}
+.land .count>div{border-color:rgba(246,196,83,.32);background:rgba(246,196,83,.06)}
+.end{background:radial-gradient(700px 400px at 50% 0,#3A1458,transparent 70%),#14061F}
+.end .kick{margin-bottom:16px}.end h2.enough{font-size:clamp(2.2rem,8vw,3.4rem);text-transform:uppercase}
+.end .brush{margin-top:10px;font-weight:900;font-size:clamp(1.05rem,4vw,1.5rem);text-transform:uppercase}
+.end .wt{margin-top:24px}.end p.wt+p{margin-top:4px}
+
+/* sections with the gold glow of the creatives */
+.land .sec{position:relative;overflow:hidden}.land .sec>.wrap{position:relative;z-index:1}
+.land .tint{background:var(--tint)}
+.glow::before{content:"";position:absolute;width:780px;height:780px;right:-520px;top:-360px;border-radius:50%;border:2px solid rgba(246,196,83,.35);box-shadow:0 0 60px rgba(246,196,83,.18),inset 0 0 60px rgba(246,196,83,.12)}
+.glow::after{content:"";position:absolute;inset:0;background:radial-gradient(480px 340px at 100% 0,rgba(246,196,83,.13),transparent 70%),radial-gradient(520px 380px at 0 100%,rgba(122,40,170,.35),transparent 70%);pointer-events:none}
+.glow.left::before{right:auto;left:-520px;top:auto;bottom:-380px}
+.mid2{max-width:820px;text-align:center}.mid2 h2{margin:0 auto}
+.box{position:relative;margin-top:44px;padding:34px 14px 8px;border:1.5px solid rgba(246,196,83,.55);border-radius:22px;background:rgba(18,5,30,.55);text-align:left}
+.tab{position:absolute;left:50%;top:0;transform:translate(-50%,-50%);padding:7px 24px;border-radius:999px;background:var(--gold);color:#2A0B3D;font-weight:900;white-space:nowrap}
+.rows li{display:flex;align-items:center;gap:14px;padding:13px 4px;border-bottom:1px solid rgba(246,196,83,.18);font-weight:600;font-size:1.02rem;line-height:1.4}
+.rows li:last-child{border:0}
+.cards2{display:grid;gap:12px;margin-top:30px;text-align:left}
+.cards2 li,.cards2 li:last-child{padding:14px 16px;border:1.5px solid rgba(246,196,83,.42);border-radius:18px;background:rgba(18,5,30,.55)}
+.gi{display:grid;place-items:center;flex:none;width:48px;height:48px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#FFEBAE,#F2B53A 58%,#C98A1E);color:#2A0B3D;box-shadow:0 0 20px -3px rgba(246,196,83,.6)}
+.gi .i{width:24px;height:24px;stroke-width:2.1}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:30px}
+.tiles li{display:flex;flex-direction:column;align-items:center;gap:12px;padding:22px 12px;border:1.5px solid rgba(246,196,83,.36);border-radius:20px;background:rgba(18,5,30,.55);font-weight:700;line-height:1.35}
+.swoosh::after{content:"";display:block;width:min(70%,340px);height:9px;margin:12px auto 0;background:var(--gold);clip-path:polygon(0 70%,100% 0,97% 55%,3% 100%)}
+.land .card,.land .about,.land #reg,.land .step,.land .faq details{border-color:rgba(246,196,83,.3)}
+.land .path i,.land .steps .on i{background:var(--gold);color:#2A0B3D;border-color:#F6C453}
+.land .ahead .k{color:#F6C453}
+
+@media (min-width:860px){
+  .land .hero{grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);background:radial-gradient(800px 600px at 85% 20%,#3A1C5E,transparent 70%),radial-gradient(500px 400px at 10% 90%,rgba(246,196,83,.08),transparent 70%),#1A0829}
+  .land .ph{height:auto;max-height:none;min-height:0;aspect-ratio:3/4;border-radius:240px 240px 28px 28px;border:2px solid rgba(246,196,83,.55);box-shadow:0 0 0 10px rgba(246,196,83,.06),0 30px 80px -30px #000}
+  .land .intro{padding:0}.intro .kick{justify-content:flex-start}
+  .land .hero h1{font-size:clamp(3rem,5.4vw,4.6rem)}
+  .sub1{font-size:1.25rem}.wt{font-size:1.2rem}
+  .rows li{font-size:1.1rem}.box{padding:40px 30px 10px}
+  .tiles{grid-template-columns:repeat(4,1fr);gap:16px}.tiles li{padding:28px 16px}
+  .brush.line{font-size:1.3rem;padding:20px 36px 22px}
+  .cards2 li{padding:16px 22px;font-size:1.12rem}
+}
+@media (prefers-reduced-motion:no-preference){
+  @keyframes glint{0%,100%{opacity:.6}50%{opacity:1}}
+  .glow::before{animation:glint 5s ease-in-out infinite}
+  .js .brush.line.rise{transform:translateY(26px) rotate(-1.2deg)}.js .brush.line.rise.seen{transform:rotate(-1.2deg)}
+}
+.band p.wt{color:#FFD15C}.end p.brush{color:#2A0B3D;margin:10px 0 0}.end p.wt{margin:26px 0 4px}
+.land .live{flex-wrap:wrap;justify-content:center}
+.land .ph b{white-space:nowrap;font-size:clamp(1.45rem,7.6vw,2.1rem)}@media (min-width:860px){.land .ph b{font-size:1.9rem}}

@@ -1125,6 +1125,25 @@ Class names start with `spdoor` - `spl` is the light theme's class on `<html>`.
   lilac (light) or lilac on dark (sp-seo.php), so they no longer look like the
   black-and-gold buttons.
 
+## 7u. Webinar landing dressed like the ad creatives (19 Dec 2026)
+
+The Meta ads ("Revive, Rise & Relive", Stop Seeking Validation) land on /webinar/,
+so the page now looks like them: always deep purple and gold whatever the visitor's
+theme, gold brush-stroke highlights, heavy Montserrat headings, and the red button of
+the creatives (the rest of the site keeps black and gold). Photo: Shashi with the
+microphone, `img/shashi-mic-{560,820,1087}.webp`, from
+`Sample/Confident Speaker in Embroidered Navy Attire.png`.
+
+- Sections use only the creatives' own words: hero "Stop seeking Validation!", the
+  "Have you ever..." questions, "learn how to" tiles, "Imagine being able to", and a
+  closing "You are enough. Even when nobody says it." band.
+- "Limited seats" from the creatives is left out on purpose: there is no seat limit.
+- The headline is fixed text; the webinar's own title (page 76) still shows below it
+  through `[data-title]`. If the title changes to match the ads, change it on page 76.
+- All styles are in the block at the end of `landing.css`, under `body.land`, so
+  My Webinar is untouched. The page HTML is generated (see 7s), then
+  `build_webinar.py` inlines the CSS.
+
 ## 8. Sharing
 
 There were **no Open Graph tags at all**, which is why WhatsApp showed no
