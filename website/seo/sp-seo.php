@@ -192,6 +192,20 @@ add_action( 'wp_head', function () {
 	echo "\n<script type=\"application/ld+json\" id=\"sp-entity\">" . wp_json_encode( $graph, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . "</script>\n"; // phpcs:ignore
 }, 20 );
 
+/* Meta Pixel on every public page (owner, 19 Dec 2026: "sabhi page par pixel set kar do").
+   Pixel 855731983067648, "New Pixels", ad account piXelmart5 - the same one /webinar/
+   (a static page, not WordPress) loads from webinar.js. PageView here; the forms fire
+   Lead themselves (sp-lead.php popup, the homepage webinar form). Not for anyone logged
+   in: the members' area is private, and Shashi's own visits would skew the numbers.
+   Named in the privacy notice (page 171). */
+defined( 'SP_META_PIXEL' ) || define( 'SP_META_PIXEL', '855731983067648' );
+add_action( 'wp_head', function () {
+	if ( is_admin() || is_feed() || is_user_logged_in() || ! SP_META_PIXEL ) {
+		return;
+	}
+	echo "\n<script id=\"sp-meta-pixel\">!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','" . SP_META_PIXEL . "');fbq('track','PageView');</script>\n"; // phpcs:ignore
+}, 5 );
+
 /* /llms.txt - a plain introduction for AI crawlers, rebuilt on every request */
 add_action( 'parse_request', function () {
 	$path = isset( $_SERVER['REQUEST_URI'] ) ? strtok( wp_unslash( $_SERVER['REQUEST_URI'] ), '?' ) : '';

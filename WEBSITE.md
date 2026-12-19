@@ -870,6 +870,11 @@ claimed. Details come from the page **webinar-details** (id 76): `Title:`,
   emails and the confirmation.
 - **Meta Pixel**: `META_PIXEL_ID` at the top of `webinar.js` - 855731983067648 ("New Pixels", ad account piXelmart5) since 19 Dec 2026; empty until the
   owner gives it; then PageView, Lead, InitiateCheckout, AddPaymentInfo fire.
+  Since 19 Dec 2026 the same pixel is on every public WordPress page too: `SP_META_PIXEL`
+  in `website/seo/sp-seo.php` (snippet "SP SEO") fires PageView, not for logged-in users.
+  Lead also fires from the webinar popup (`sp-lead.php`) and the homepage webinar form
+  (page 4, which waits 400 ms before going on to /webinar/ so the hit gets out).
+  The privacy notice (page 171) says all of this.
 
 **Sign-up fields** (owner): first name, last name, mobile required;
 occupation and "what emotional difficulty are you going through"
