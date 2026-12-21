@@ -317,3 +317,16 @@ html.lt .land .lg{background-image:url(/webinar/img/logo-dark.webp)}
 .band p.wt{color:#FFD15C}.end p.brush{color:#2A0B3D;margin:10px 0 0}.end p.wt{margin:26px 0 4px}
 .land .live{flex-wrap:wrap;justify-content:center}
 .land .ph b{white-space:nowrap;font-size:clamp(1.45rem,7.6vw,2.1rem)}@media (min-width:860px){.land .ph b{font-size:1.9rem}}
+
+/* "You are registered" - the popup straight after registering, pointing at About You (owner, 21 Dec 2026) */
+.yay{width:min(440px,calc(100% - 28px));max-height:calc(100% - 28px);margin:auto;padding:0;border:1.5px solid rgba(246,196,83,.6);border-radius:24px;background:radial-gradient(420px 260px at 50% 0,#3A1458,transparent 75%),#1C0A2C;color:#FFF8EC;box-shadow:0 30px 80px -20px #000;overflow:auto}
+.yay::backdrop{background:rgba(10,3,18,.72);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px)}
+.yay-in{padding:28px 22px 18px;text-align:center}
+.yay .tick{margin:0 auto 14px;background:var(--gold,#F6C453);color:#2A0B3D}.yay .tick svg{width:34px;height:34px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.yay h2{font:900 1.6rem/1.15 "Montserrat",MF,sans-serif}.yay h2:focus{outline:0}
+.yay>div>p{margin-top:8px;color:#E8DCF2}
+.yay-next{margin:20px 0 18px;padding:16px 16px 18px;border:1.5px dashed rgba(246,196,83,.55);border-radius:18px;background:rgba(246,196,83,.07);text-align:left}
+.yay-next .k{color:#F6C453;font-weight:800;font-size:.8rem;letter-spacing:.06em;text-transform:uppercase}
+.yay-next h3{margin-top:4px;font-size:1.15rem}.yay-next p:last-child{margin-top:6px;color:#E8DCF2;font-size:.94rem}
+.yay .lnk{display:block;margin:8px auto 0;color:#D9CBE6}
+@media (prefers-reduced-motion:no-preference){.yay[open]{animation:up .4s cubic-bezier(.2,.8,.2,1) both}}

@@ -587,6 +587,7 @@
             sec('Redeem requests', mkReqs(3), pendRed ? pendRed + ' pending' : 'none pending')]));
         } else if (t === 'webinar') {
           var wd = o.webinar || {};
+          body.appendChild(sec('Webinar details', detailsBox(o), 'change it, or start the next one'));
           body.appendChild(sec('Joining link and reminders', linkBox(o)));
           body.appendChild(sec(wd.title || 'Webinar', webinarBox(o.webinar_regs || [], o.webinar_n || 0),
             [wd.date, wd.time, wd.fee ? '\u20B9' + wd.fee : 'free'].filter(Boolean).join(' · ')));
@@ -641,6 +642,40 @@
     return box;
   }
   /* the Zoom link goes only into the emails of people who are registered or paid */
+  /* the webinar itself: title, date, time, length (owner, 21 Dec 2026). It writes the page
+     Webinar Details, so the landing page, the messages and the Zoom meeting follow. */
+  function detailsBox(o) {
+    var wd = o.webinar || {}, st = o.webinar_start ? new Date(o.webinar_start * 1000) : null;
+    var ist = st ? new Date(st.getTime() + 19800000).toISOString() : '';
+    var f = function (lab, el) { return h('label', { class: 'spg-wdf' }, [lab, el]); };
+    var title = h('input', { type: 'text', value: wd.title || '', maxlength: '120' });
+    var day = h('input', { type: 'date', value: ist.slice(0, 10) });
+    var at = h('input', { type: 'time', value: ist.slice(11, 16) || '11:00' });
+    var len = h('select');
+    [[60, '1 hour'], [90, '1 hour 30 minutes'], [120, '2 hours'], [150, '2 hours 30 minutes'], [180, '3 hours']].forEach(function (x) {
+      len.appendChild(h('option', { value: String(x[0]), text: x[1], selected: (o.webinar_minutes || 120) === x[0] ? 'selected' : null }));
+    });
+    var where = h('input', { type: 'text', value: wd.where || '' });
+    var msg = h('p', { class: 'w', style: 'margin-top:8px' });
+    function send(mode, btn) {
+      var d = { mode: mode, title: title.value.trim(), date: day.value, time: at.value, minutes: +len.value, where: where.value.trim() };
+      if (mode === 'new' && !confirm('Start a new webinar "' + d.title + '"? Registrations start empty for it; the earlier ones stay in the list.')) return;
+      btn.disabled = true; msg.textContent = 'Saving…';
+      api('admin/webinar-details', d).then(function (r) {
+        msg.textContent = (mode === 'new' ? 'New webinar saved ✓' : 'Saved ✓') + (r.moved ? ' ' + r.moved + ' registrations moved with it and keep their reminders.' : '') + ' The website shows it now.';
+        setTimeout(viewAdmin, 1600);
+      }).catch(function (e) { msg.textContent = e.message; btn.disabled = false; });
+    }
+    var upd = h('button', { class: 'spg-btn', type: 'button', style: 'min-height:40px;padding:0 16px', text: 'Save changes', onclick: function () { send('update', upd); } });
+    var add = h('button', { class: 'spg-btn ghost', type: 'button', style: 'min-height:40px;padding:0 16px', text: '+ Start a new webinar', onclick: function () { send('new', add); } });
+    return h('div', null, [
+      h('p', { class: 'lede', text: 'Save changes: the same webinar with corrected details - people already registered move with it. Start a new webinar: for the next one, once this one is over.' }),
+      h('div', { class: 'spg-memf', style: 'gap:10px;margin-top:10px' }, [f('Title', title)]),
+      h('div', { class: 'spg-memf', style: 'gap:10px' }, [f('Date', day), f('Time (India)', at), f('Length', len)]),
+      h('div', { class: 'spg-memf', style: 'gap:10px' }, [f('Where (shown on the page)', where)]),
+      h('p', { class: 'w', style: 'margin-top:8px', text: 'Fee: ' + (wd.fee ? '\u20B9' + wd.fee : 'free' + (wd.usual ? ' for a limited time (usually \u20B9' + wd.usual + ')' : '')) + '. To change the fee, ask the website team - it is written on several pages.' }),
+      h('div', { class: 'spg-memf', style: 'gap:10px;margin-top:12px' }, [upd, add]), msg]);
+  }
   function linkBox(o) {
     var st = o.webinar_start ? new Date(o.webinar_start * 1000) : null;
     var fmt = function (d) { return d.toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }); };
@@ -868,7 +903,8 @@
   }
 
   /* ---------------- entry points ---------------- */
-  var HASH = { '#play': 'game', '#missions': 'missions', '#wallet': 'wallet', '#dashboard': 'home', '#account': 'account', '#admin': 'admin' };
+  var HASH = { '#play': 'game', '#missions': 'missions', '#wallet': 'wallet', '#dashboard': 'home', '#account': 'account', '#admin': 'admin', '#admin-webinar': 'admin' };
+  function want(hash) { if (hash === '#admin-webinar') state.adminTab = 'webinar'; return HASH[hash]; }
   document.addEventListener('click', function (e) {
     var a = e.target.closest && e.target.closest('a[href]');
     if (!a) return;
@@ -879,14 +915,19 @@
     e.preventDefault();
     var menuOpen = document.querySelector('.sp.menu-open .burger');
     if (menuOpen) menuOpen.click();
-    open(HASH[hash]);
+    open(want(hash));
   });
-  function fromHash() { if (HASH[location.hash]) open(HASH[location.hash]); }
+  function fromHash() { if (HASH[location.hash]) open(want(location.hash)); }
   window.addEventListener('hashchange', fromHash);
   window.SPGame = { open: open, close: close };
   /* Login: two doors. People who joined a webinar have no member account - their page is /webinar/my/. */
   function loginDoors() {
     var PORTAL = 'https://members.shashipallava.com/', MINE = '/webinar/my/', box = null;
+    var menu = document.querySelector('aside.menu nav');
+    if (menu && !menu.querySelector('a[href="' + MINE + '"]')) {
+      var first = menu.querySelector('a[href^="' + PORTAL + '"]');
+      menu.insertBefore(h('a', { href: MINE, text: 'Webinar Login' }), first);
+    }
     if (document.body.classList.contains('logged-in')) return;
     function door(href, icon, name, line) {
       return h('a', { class: 'spdoor-door', href: href }, [h('span', { class: 'spdoor-ic', 'aria-hidden': 'true', html: '<svg viewBox="0 0 24 24">' + icon + '</svg>' }),
@@ -910,18 +951,22 @@
       if (a.lastChild && a.lastChild.nodeType === 3) a.lastChild.textContent = 'Login';
       a.addEventListener('click', ask);
     });
+  }
+  /* an administrator gets the admin's own way in, in the menu: the dashboard and its Webinar tab */
+  function adminMenu() {
     var menu = document.querySelector('aside.menu nav');
-    if (menu && !menu.querySelector('a[href="' + MINE + '"]')) {
-      var first = menu.querySelector('a[href^="' + PORTAL + '"]');
-      menu.insertBefore(h('a', { href: MINE, text: 'Webinar Login' }), first);
-    }
+    if (!menu || !state.me || !state.me.is_admin || menu.querySelector('a[href="/#admin-webinar"]')) return;
+    var at = menu.querySelector('a[href="/webinar/my/"]') || menu.firstChild;
+    [['/#admin-webinar', 'Admin: Webinar'], ['/#admin', 'Admin: Dashboard']].forEach(function (x) {
+      var a = h('a', { href: x[0], text: x[1] }); menu.insertBefore(a, at); at = a;
+    });
   }
   function boot() {
     loginDoors();
     fromHash();
     if (document.body.classList.contains('logged-in')) {
       if (!root) build();
-      getNonce().then(loadMe).catch(function () {});
+      getNonce().then(loadMe).then(adminMenu).catch(function () {});
     }
   }
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot); else boot();

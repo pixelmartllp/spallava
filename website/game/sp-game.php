@@ -1252,6 +1252,7 @@ add_action( 'rest_api_init', function () {
 			'whatsapp'    => array_intersect_key( (array) get_option( 'sp_g_whatsapp_api', array() ), array_flip( array( 'tail', 'phone' ) ) ) + array( 'err' => get_option( 'sp_g_whatsapp_err', null ) ),
 			'webinar_start' => sp_g_webinar_start(),
 			'webinar_key' => sp_g_webinar_key(),
+			'webinar_minutes' => sp_g_webinar_minutes( sp_g_webinar() ),
 			'webinar_zoom' => sp_g_webinar_zoom_public(),
 			'mail_err'    => get_option( 'sp_g_mail_err', null ),
 			// never the password: only who the site sends as, and whether the test mail went
@@ -1664,13 +1665,18 @@ See you inside: " . home_url( '/member-space/' ) );
 		if ( is_wp_error( $consent ) ) {
 			return $consent;
 		}
-		if ( ! sp_g_throttle( 'webreg', 6, HOUR_IN_SECONDS ) ) {
-			return sp_g_err( 'sp_slow', 'Too many registrations from here. Please try again later.', 429 );
+		// someone already registered gets her details back, never an error - checked before the rate limit
+		// (it has its own, wider limit, so nobody can run through a list of numbers)
+		if ( ! sp_g_throttle( 'webagain', 30, HOUR_IN_SECONDS ) ) {
+			return sp_g_err( 'sp_slow', 'Too many tries from here. Please try again later.', 429 );
 		}
 		$w   = sp_g_webinar();
 		$again = sp_g_webinar_again( $phone, $email, $w );
 		if ( $again ) {
 			return $again;
+		}
+		if ( ! sp_g_throttle( 'webreg', 6, HOUR_IN_SECONDS ) ) {
+			return sp_g_err( 'sp_slow', 'Too many registrations from here. Please try again later.', 429 );
 		}
 		$row = array(
 			'id' => 'W-' . strtoupper( wp_generate_password( 5, false ) ), 'webinar' => $w['title'] . ( $w['date'] ? ' - ' . $w['date'] : '' ),
@@ -1800,6 +1806,86 @@ See you inside: " . home_url( '/member-space/' ) );
 		}
 		update_option( 'sp_g_webinar_link', $link, false );
 		return array( 'ok' => true, 'link' => $link );
+	} ) );
+
+	/* Admin -> Webinar -> "Webinar details" (owner, 21 Dec 2026: "Webinar Tab me option ho Webinar
+	   Add or update karne ka"). It writes the lines of the page "webinar-details" (76), which
+	   everything else reads, so the landing page, the emails and the Zoom meeting follow.
+	   mode "update": the same webinar with corrected details - its registrations move with it,
+	   so they keep their reminders. mode "new": the next webinar - registrations start empty;
+	   refused while the current one is still ahead and has people registered. The fee line
+	   is left as it is (webinar_fee.py changes it, with the sentences on the other pages). */
+	register_rest_route( $ns, '/admin/webinar-details', array( 'methods' => 'POST', 'permission_callback' => $admin, 'callback' => function ( $req ) {
+		$mode  = 'new' === $req->get_param( 'mode' ) ? 'new' : 'update';
+		$title = trim( sanitize_text_field( (string) $req->get_param( 'title' ) ) );
+		$day   = (string) $req->get_param( 'date' );  // 2026-12-24
+		$at    = (string) $req->get_param( 'time' );  // 11:00
+		$mins  = (int) $req->get_param( 'minutes' );
+		$where = trim( sanitize_text_field( (string) $req->get_param( 'where' ) ) );
+		if ( strlen( $title ) < 3 ) {
+			return sp_g_err( 'sp_title', 'Please write the webinar title.' );
+		}
+		if ( ! preg_match( '/^\d{4}-\d{2}-\d{2}$/', $day ) || ! preg_match( '/^\d{2}:\d{2}$/', $at ) ) {
+			return sp_g_err( 'sp_when', 'Please choose the date and the time.' );
+		}
+		if ( $mins < 15 || $mins > 600 ) {
+			return sp_g_err( 'sp_mins', 'Please choose how long it runs.' );
+		}
+		try {
+			$d = new DateTime( $day . ' ' . $at, new DateTimeZone( 'Asia/Kolkata' ) );
+		} catch ( Exception $e ) {
+			return sp_g_err( 'sp_when', 'Please choose the date and the time.' );
+		}
+		if ( $d->getTimestamp() < time() ) {
+			return sp_g_err( 'sp_when', 'That time has already passed. Please choose a date ahead.' );
+		}
+		$page = get_page_by_path( 'webinar-details' );
+		if ( ! $page ) {
+			return sp_g_err( 'sp_page', 'The page Webinar Details is missing.', 500 );
+		}
+		$old     = sp_g_webinar();
+		$old_key = sp_g_webinar_key( $old );
+		$regs    = get_option( 'sp_g_webinar_regs', array() );
+		$n_old   = 0;
+		foreach ( $regs as $r ) {
+			if ( $r['webinar'] === $old_key ) {
+				$n_old++;
+			}
+		}
+		$old_start = sp_g_webinar_start( $old );
+		if ( 'new' === $mode && $n_old && $old_start && $old_start + sp_g_webinar_minutes( $old ) * 60 > time() ) {
+			return sp_g_err( 'sp_busy', '"' . $old['title'] . '" has not happened yet and ' . $n_old . ( 1 === $n_old ? ' person is' : ' people are' )
+				. ' registered. Change its details instead, or start the new webinar once it is over.', 409 );
+		}
+		$dur  = 0 === $mins % 60 ? ( $mins / 60 ) . ( 60 === $mins ? ' hour' : ' hours' ) : ( $mins > 60 ? floor( $mins / 60 ) . ' hour ' . ( $mins % 60 ) . ' minutes' : $mins . ' minutes' );
+		$vals = array( 'Title' => $title, 'Date' => $d->format( 'l, j F Y' ), 'Time' => $d->format( 'g:i A' ) . ' IST', 'Duration' => $dur,
+			'Where' => '' !== $where ? $where : $old['where'] );
+		$c = $page->post_content;
+		foreach ( $vals as $k => $v ) {
+			$line = '<p>' . $k . ': ' . esc_html( $v ) . '</p>';
+			$c    = preg_match( '#<p>' . $k . ':[^<]*</p>#', $c ) ? preg_replace( '#<p>' . $k . ':[^<]*</p>#', str_replace( '$', '\\$', $line ), $c, 1 )
+				: $c . "\n\n<!-- wp:paragraph -->\n" . $line . "\n<!-- /wp:paragraph -->";
+		}
+		if ( 'new' === $mode ) {
+			delete_option( 'sp_g_webinar_zoom' ); // a meeting of its own, not the last one moved
+		}
+		$ok = wp_update_post( array( 'ID' => $page->ID, 'post_content' => wp_slash( $c ) ), true ); // save_post_page moves or makes the Zoom meeting
+		if ( is_wp_error( $ok ) ) {
+			return $ok;
+		}
+		$new_key = sp_g_webinar_key();
+		$moved   = 0;
+		if ( 'update' === $mode && $new_key !== $old_key ) {
+			$regs = get_option( 'sp_g_webinar_regs', array() );
+			foreach ( $regs as $i => $r ) {
+				if ( $r['webinar'] === $old_key ) {
+					$regs[ $i ]['webinar'] = $new_key;
+					$moved++;
+				}
+			}
+			update_option( 'sp_g_webinar_regs', $regs, false );
+		}
+		return array( 'ok' => true, 'mode' => $mode, 'webinar' => sp_g_webinar(), 'moved' => $moved );
 	} ) );
 
 	/* the piXelmart WhatsApp key: checked with piXelmart before it is kept; an empty one disconnects */
@@ -2275,10 +2361,27 @@ function sp_g_webinar_mine( $who ) {
 
 /** the same number and email register twice for one webinar: keep one registration, so she
     gets each message once. Somebody who had not paid yet gets her seat once it is free. */
+/* The same number or the same email, for this webinar: she is already registered.
+   (owner, 21 Dec 2026: "already registered h to error ke jagah details / message aana chahiye")
+   The answer says so with her webinar's details. Only when both number and email match does
+   it carry the key for her "About you" form - a number alone must not let anyone write on it. */
 function sp_g_webinar_again( $phone, $email, $w ) {
-	$all = get_option( 'sp_g_webinar_regs', array() );
+	$all  = get_option( 'sp_g_webinar_regs', array() );
+	$part = null;
 	foreach ( $all as $i => $r ) {
-		if ( $r['webinar'] !== sp_g_webinar_key( $w ) || $r['phone'] !== $phone || strtolower( $r['email'] ) !== strtolower( $email ) || 'rejected' === $r['status'] ) {
+		$same_phone = $r['phone'] === $phone;
+		$same_mail  = '' !== $email && strtolower( $r['email'] ) === strtolower( $email );
+		if ( $r['webinar'] !== sp_g_webinar_key( $w ) || ! ( $same_phone || $same_mail ) || 'rejected' === $r['status'] ) {
+			continue;
+		}
+		$both = $same_phone && $same_mail;
+		if ( ! $both ) {
+			if ( in_array( $r['status'], array( 'unpaid', 'payment_sent' ), true ) ) {
+				continue;
+			}
+			// only one of the two matches: it may be somebody else typing, so no name, no reference, no key
+			$part = array( 'ok' => true, 'again' => true, 'by' => $same_phone ? 'phone' : 'email', 'fee' => 0, 'status' => 'registered',
+				'title' => $w['title'], 'date' => $w['date'], 'time' => $w['time'] );
 			continue;
 		}
 		if ( 0 === $w['fee'] && in_array( $r['status'], array( 'unpaid', 'payment_sent' ), true ) ) {
@@ -2289,9 +2392,12 @@ function sp_g_webinar_again( $phone, $email, $w ) {
 			sp_g_webinar_mark( array( $r['id'] => array( 'sent' => $r['sent'], 'tok' => $r['tok'] ) ) );
 		}
 		$due = in_array( $r['status'], array( 'unpaid', 'payment_sent' ), true );
-		return array( 'ok' => true, 'id' => $r['id'], 'fee' => $due ? $w['fee'] : 0, 'status' => $r['status'], 'key' => sp_g_webinar_about_key( $r['id'] ), 'again' => true );
+		$out = array( 'ok' => true, 'again' => true, 'id' => $r['id'], 'fee' => $due ? $w['fee'] : 0, 'status' => $r['status'],
+			'first' => $r['first'], 'about' => ! empty( $r['about'] ), 'by' => 'both', 'key' => sp_g_webinar_about_key( $r['id'] ),
+			'title' => $w['title'], 'date' => $w['date'], 'time' => $w['time'] );
+		return $out;
 	}
-	return null;
+	return $part;
 }
 
 

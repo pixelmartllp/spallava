@@ -32,6 +32,9 @@ function sanitize_textarea_field( $s ) { return trim( $s ); }
 function sanitize_text_field( $s ) { return trim( $s ); }
 function is_wp_error( $x ) { return $x instanceof WP_Error; }
 $GLOBALS['tr'] = array();
+function wp_slash( $s ) { return $s; }
+function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF-8' ); }
+function wp_update_post( $a ) { $GLOBALS['page']->post_content = $a['post_content']; return $a['ID']; }
 function get_transient( $k ) { return isset( $GLOBALS['tr'][ $k ] ) ? $GLOBALS['tr'][ $k ] : false; }
 function set_transient( $k, $v ) { $GLOBALS['tr'][ $k ] = $v; }
 class WP_Error { public $c; public $m; function __construct( $c, $m ) { $this->c = $c; $this->m = $m; } function get_error_code() { return $this->c; } function get_error_message() { return $this->m; } }
@@ -192,6 +195,36 @@ $n_mail = count( $GLOBALS['mails'] );
 $x = call( '/webinar/about', $ab ); $g = $GLOBALS['opts']['sp_g_webinar_regs'][0];
 ok( 'second form saved on her registration, unknown choices dropped', is_array( $x ) && 34 === $g['about']['age'] && array( 'Overthinking' ) === $g['about']['topics'] && '' === $g['about']['children'] && 'Mohali' === $g['city'] );
 ok( 'the email to Shashi does not carry the answers', $n_mail + 1 === count( $GLOBALS['mails'] ) && false === strpos( end( $GLOBALS['mails'] )[2], 'Married' ) );
+// already registered (owner, 21 Dec 2026): her details, never an error - and the about key only for number and email together
+$a1 = call( '/webinar/register', array_merge( $wr, array( 'email' => 'other@example.com' ) ) );
+ok( 'same number, other email: already registered, without her name, reference or key', is_array( $a1 ) && ! empty( $a1['again'] ) && ! isset( $a1['id'] ) && ! isset( $a1['first'] ) && ! isset( $a1['key'] ) && 'phone' === $a1['by'] && 1 === count( $GLOBALS['opts']['sp_g_webinar_regs'] ) );
+$a2 = call( '/webinar/register', array_merge( $wr, array( 'phone' => '9888877777' ) ) );
+ok( 'same email, other number: already registered, no key', is_array( $a2 ) && ! empty( $a2['again'] ) && ! isset( $a2['key'] ) && 'email' === $a2['by'] );
+$a3 = call( '/webinar/register', $wr );
+ok( '... both: the key, her name, the webinar and that About You is done', isset( $a3['key'] ) && true === $a3['about'] && 'Asha' === $a3['first'] && 'From Overwhelm to Clarity' === $a3['title'] );
+$keep_tr = $GLOBALS['tr']; foreach ( $GLOBALS['tr'] as $k => $v ) { if ( 0 === strpos( $k, 'sp_g_webreg_' ) ) { $GLOBALS['tr'][ $k ] = 99; } }
+$a4 = call( '/webinar/register', $wr );
+ok( '... and it is answered even when the registration limit is full', is_array( $a4 ) && ! empty( $a4['again'] ) );
+$GLOBALS['tr'][ 'sp_g_webagain_' . md5( 'x' ) ] = 30;
+ok( '... but not to someone running through numbers', call( '/webinar/register', array_merge( $wr, array( 'email' => 'other@example.com' ) ) ) instanceof WP_Error );
+$GLOBALS['tr'] = $keep_tr;
+// Admin -> Webinar -> Webinar details (owner, 21 Dec 2026)
+$keep_page2 = $GLOBALS['page']; $keep_regs = $GLOBALS['opts']['sp_g_webinar_regs'];
+$fut = ( new DateTime( '+20 days', new DateTimeZone( 'Asia/Kolkata' ) ) )->format( 'Y-m-d' );
+$soon = ( new DateTime( '+10 days', new DateTimeZone( 'Asia/Kolkata' ) ) )->format( 'l, j F Y' );
+$GLOBALS['page'] = (object) array( 'ID' => 76, 'post_status' => 'publish', 'post_content' => "<p>Title: From Overwhelm to Clarity</p>\n<p>Date: " . $soon . "</p>\n<p>Time: 11:00 AM IST</p>\n<p>Duration: 2 hours</p>\n<p>Where: Online</p>\n<p>Fee: Free for a limited time (usually 499)</p>" );
+$GLOBALS['opts']['sp_g_webinar_regs'][0]['webinar'] = sp_g_webinar_key();
+$wd = array( 'mode' => 'update', 'title' => 'Stop Seeking Validation', 'date' => $fut, 'time' => '19:00', 'minutes' => 90, 'where' => '' );
+ok( 'webinar details need a title and a future date', call( '/admin/webinar-details', array_merge( $wd, array( 'title' => '' ) ) ) instanceof WP_Error && call( '/admin/webinar-details', array_merge( $wd, array( 'date' => '2020-01-01' ) ) ) instanceof WP_Error );
+ok( 'a new webinar waits while the current one still has people registered', call( '/admin/webinar-details', array_merge( $wd, array( 'mode' => 'new' ) ) ) instanceof WP_Error );
+$u = call( '/admin/webinar-details', $wd ); $w2 = sp_g_webinar();
+ok( 'saving moves the webinar and its registrations', is_array( $u ) && 1 === $u['moved'] && 'Stop Seeking Validation' === $w2['title'] && '7:00 PM IST' === $w2['time'] && '1 hour 30 minutes' === $w2['duration'] && sp_g_webinar_key() === $GLOBALS['opts']['sp_g_webinar_regs'][0]['webinar'] );
+ok( '... the fee line and Where are kept', 499 === $w2['usual'] && 'Online' === $w2['where'] );
+ok( '... its start is read as India time', $fut . ' 19:00' === ( new DateTime( '@' . sp_g_webinar_start() ) )->setTimezone( new DateTimeZone( 'Asia/Kolkata' ) )->format( 'Y-m-d H:i' ) );
+$GLOBALS['opts']['sp_g_webinar_regs'][0]['webinar'] = 'Older webinar';
+$u = call( '/admin/webinar-details', array_merge( $wd, array( 'mode' => 'new', 'title' => 'The Next One' ) ) );
+ok( 'a new webinar once nobody waits for the current one: registrations start empty', is_array( $u ) && 'new' === $u['mode'] && 0 === $u['moved'] && 'Older webinar' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['webinar'] );
+$GLOBALS['page'] = $keep_page2; $GLOBALS['opts']['sp_g_webinar_regs'] = $keep_regs;
 $GLOBALS['page'] = (object) array( 'post_status' => 'publish', 'post_content' => '<p>Title: T</p><p>Fee: Free for a limited time (usually 499)</p>' );
 ok( 'free for now: no fee, the usual one is kept to show', 0 === sp_g_webinar()['fee'] && 499 === sp_g_webinar()['usual'] );
 $GLOBALS['page'] = (object) array( 'post_status' => 'publish', 'post_content' => '<p>Title: From Overwhelm to Clarity</p><p>Fee: Rs 99</p>' );

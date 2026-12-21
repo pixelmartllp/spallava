@@ -175,6 +175,8 @@
 .spg-mem{flex-wrap:wrap}
 .spg-memf{display:flex;flex-wrap:wrap;gap:6px;align-items:center;width:100%;margin-top:6px}
 .spg .spg-memf select,.spg .spg-memf input{width:auto;flex:1 1 130px;padding:8px}
+.spg-memf .spg-wdf{display:flex;flex-direction:column;gap:4px;flex:1 1 170px;min-width:0;font-size:.84rem;font-weight:600}.spg .spg-memf .spg-wdf input,.spg .spg-memf .spg-wdf select{flex:none;width:100%;min-width:0;min-height:46px;margin:0}
+.spg-acard-h{flex-wrap:wrap}.spg-acard-h span{white-space:normal}
 @media (min-width:700px){
   .spg-tabs button{flex-direction:row;justify-content:center;gap:6px;font-size:.82rem;padding:9px 12px}
   .spg-tabs button .ic{font-size:1rem}

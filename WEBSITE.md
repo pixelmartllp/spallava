@@ -1149,6 +1149,23 @@ microphone, `img/shashi-mic-{560,820,1087}.webp`, from
   My Webinar is untouched. The page HTML is generated (see 7s), then
   `build_webinar.py` inlines the CSS.
 
+## 7v. Webinar from Admin, already-registered answer, About You popup (21 Dec 2026)
+
+- **Admin -> Webinar -> Webinar details** (`detailsBox()`, `POST /admin/webinar-details`)
+  writes Title / Date / Time / Duration / Where on page 76. *Save changes* moves the
+  current registrations to the new title/date (they are matched on that text), and the
+  Zoom meeting follows; nobody is messaged about the change. *Start a new webinar* starts
+  empty, and is refused while the current one is ahead with people registered. The fee is
+  not in the form: `webinar_fee.py` also changes sentences on other pages.
+- **Menu**: "Webinar Login" now shows to logged-in people too; an administrator also gets
+  "Admin: Dashboard" and "Admin: Webinar" (`/#admin-webinar`).
+- **Already registered** (`sp_g_webinar_again()`): number OR email matches, checked before the
+  registration limit (own limit `webagain`, 30 an hour). Number and email together return
+  her name and About You key; only one of them returns just "already registered" and the
+  webinar - it may be somebody else typing.
+- **Popup** `#yay` after registering (landing, and the homepage form, which goes there)
+  points at About You: none of the first 7 registrations had filled it in.
+
 ## 8. Sharing
 
 There were **no Open Graph tags at all**, which is why WhatsApp showed no

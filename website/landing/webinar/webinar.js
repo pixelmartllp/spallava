@@ -132,10 +132,12 @@
     if (bad) { msg.textContent = bad; return; }
     msg.textContent = ''; btn.disabled = true; btn.textContent = 'Saving…';
     api('webinar/register', d).then(function (r) {
-      REG = { id: r.id, fee: r.fee, first: d.name.split(/\s+/)[0], phone: '+' + d.cc + ' ' + d.phone, key: r.key, paid: r.status === 'payment_sent' || r.status === 'paid', w: W.title + W.date };
+      REG = { id: r.id, fee: r.fee, first: r.first || d.name.split(/\s+/)[0], phone: '+' + d.cc + ' ' + d.phone, key: r.key, paid: r.status === 'payment_sent' || r.status === 'paid', w: W.title + W.date, again: !!r.again };
       keep(); mine(r.token);
-      track('Lead', { content_name: W.title, value: r.fee || 0, currency: 'INR' });
       form.hidden = true;
+      if (r.again) { REG.yay = true; } else { track('Lead', { content_name: W.title, value: r.fee || 0, currency: 'INR' }); }
+      // already registered: her details, never an error. With the about form still empty (and the key) she can fill it in
+      if (r.again && (r.about || !r.key) && !(r.fee > 0 && !REG.paid)) { showAlready(r); return; }
       if (r.fee > 0 && !REG.paid) { showPay(); } else { showAbout(); }
     }).catch(function (x) { msg.textContent = x.message; btn.disabled = false; btn.textContent = 'Register now'; });
   });
@@ -196,10 +198,49 @@
   function showAbout() {
     $('about').hidden = false; step('about');
     $('reg-eye').textContent = REG.paid ? '\u2713 Payment sent' : '\u2713 Registered';
-    $('reg-h').textContent = REG.paid ? 'Thank you, ' + REG.first + '!' : 'You are registered, ' + REG.first + '!';
+    $('reg-h').textContent = REG.again ? 'You are already registered, ' + REG.first + '!' : REG.paid ? 'Thank you, ' + REG.first + '!' : 'You are registered, ' + REG.first + '!';
     $('reg-sub').textContent = REG.paid
       ? 'Shashi checks your payment, then your Zoom link comes on WhatsApp and by email.'
       : 'Your personal Zoom link is on its way on WhatsApp' + (REG.phone ? ' at ' + REG.phone : '') + ', and by email.';
+    if (REG.again) $('reg-sub').textContent = 'Your seat is kept and your Zoom link comes on WhatsApp and by email. One thing is left: tell Shashi a little about you.';
+    toTop();
+    if (!REG.yay) yay();
+  }
+
+  /* the popup straight after registering: the thank-you, and the next step, so nobody misses About You
+     (owner, 21 Dec 2026). Once per registration. */
+  function yay() {
+    REG.yay = true; keep();
+    var d = $('yay');
+    if (!d || !d.showModal) return;
+    $('yay-h').textContent = (REG.paid ? 'Thank you, ' : 'You are registered, ') + REG.first + '!';
+    $('yay-p').textContent = REG.paid
+      ? 'Shashi checks your payment, then your Zoom link comes on WhatsApp and by email.'
+      : 'Your personal Zoom link is on its way on WhatsApp' + (REG.phone ? ' at ' + REG.phone : '') + ' and by email.';
+    $('yay-k').textContent = (W.fee > 0 ? 'Step 3 of 4' : 'Step 2 of 3') + ' \u00B7 about 2 minutes';
+    var go = function () {
+      d.close();
+      $('about').scrollIntoView({ behavior: 'smooth', block: 'start' });
+      setTimeout(function () { var a = $('ab').elements.age; if (a) a.focus({ preventScroll: true }); }, 500);
+    };
+    $('yay-go').onclick = go;
+    $('yay-later').onclick = function () { d.close(); };
+    d.onclick = function (x) { if (x.target === d) d.close(); };
+    setTimeout(function () { d.showModal(); $('yay-h').focus(); }, 350);
+  }
+
+  /* already registered, and nothing left to fill in: say so, with the webinar's details */
+  function showAlready(r) {
+    REG.done = true; keep();
+    var when = [r.date || W.date, r.time || W.time].filter(Boolean).join(', ');
+    $('reg-eye').textContent = '\u2713 Registered';
+    $('reg-h').textContent = 'You are already registered' + (r.first ? ', ' + r.first : '') + '!';
+    $('reg-sub').textContent = '';
+    $('done-h').textContent = r.title || W.title;
+    $('done-p').textContent = (when ? when + '. ' : '') + 'Your seat is kept. Your personal Zoom link comes on WhatsApp and by email, and again 24 hours, 1 hour and 10 minutes before we start.'
+      + (r.status === 'payment_sent' ? ' Shashi is still checking your payment.' : '') + ' To see your link and your details now, open My Webinar and log in with the code we send you.';
+    $('done-wa').href = 'https://wa.me/' + W.whatsapp + '?text=' + encodeURIComponent('Hi Shashi, I am registered for the webinar' + (r.id ? ' (' + r.id + ')' : '') + '.');
+    $('done').hidden = false; step('zoom');
     toTop();
   }
   var ab = $('ab'), amsg = ab.querySelector('.msg');
