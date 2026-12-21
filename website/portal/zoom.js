@@ -30,12 +30,12 @@
 
     function webinar() {
       var w = D.webinar;
-      if (!w) return card('Webinar', null, [h('p', { class: 'sub', text: 'No upcoming webinar. Add one on the main site: Play & Grow, Admin, Webinar.' })], 'gold');
+      if (!w) return card('Webinar', null, [h('p', { class: 'sub', text: 'No upcoming webinar. Add one under Webinar, Webinar details.' })], 'gold');
       return card(null, null, [h('span', { class: 'eyebrow', text: 'Webinar' }), h('div', { class: 'zw-t', text: w.title }),
         h('p', { class: 'sub', text: when(w.start) + ' · ' + mins(w.minutes) + ' · ' + w.people + ' registered' }),
         h('div', { class: 'row' }, [w.id ? startBtn(w.id, 'Start webinar') : null,
-          h('a', { class: 'btn ghost', href: 'https://shashipallava.com/#admin-webinar', target: '_blank', rel: 'noopener', text: 'Registrations' })]),
-        h('p', { class: 'sub', style: 'margin-top:10px', text: w.id ? 'You enter as host. Start 10 to 15 minutes early; people join from their own links.' : 'This webinar has no Zoom meeting yet. Create it under Registrations.' })], 'gold');
+          h('a', { class: 'btn ghost', href: '#/admin-webinar', text: 'Registrations and details' })]),
+        h('p', { class: 'sub', style: 'margin-top:10px', text: w.id ? 'You enter as host. Start 10 to 15 minutes early; people join from their own links.' : 'This webinar has no Zoom meeting yet. Create it under Webinar, Zoom.' })], 'gold');
     }
     function meeting(m) {
       var copy = h('button', { class: 'btn ghost', type: 'button', text: 'Copy link', onclick: function () {
@@ -100,7 +100,7 @@
           if (!id && pixy && pixy.deviceId !== cur) return openCam(pixy.deviceId); // the PIXY first, when it is plugged in
           pick.textContent = '';
           list.forEach(function (d, i) { pick.appendChild(h('option', { value: d.deviceId, selected: d.deviceId === cur, text: d.label || 'Camera ' + (i + 1) })); });
-          pickL.hidden = false; video.hidden = false; hint.hidden = true; video.srcObject = s; onoff.textContent = 'Turn the camera off';
+          pickL.hidden = false; video.hidden = false; hint.hidden = true; video.srcObject = s; video.play().catch(function () {}); onoff.textContent = 'Turn the camera off';
           controls(track, /pixy|emeet/i.test(track.label));
           cam.tick = setInterval(function () { if (!video.isConnected) stopCam(); }, 1000); // she went to another page
           return sound();

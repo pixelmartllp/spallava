@@ -192,7 +192,7 @@ function sp_g_new_account( $uid, $row ) {
 			! empty( $conc['text'] ) ? "\nWhat she is going through (confidential):\n" . $conc['text'] : '', '',
 			'bank' === $row['mode'] ? 'This is above the UPI limit: please send her the bank transfer details on WhatsApp.'
 				: 'She has been shown the UPI payment step. You get another email when she sends the transaction ID.', '',
-			'See it in Admin: ' . home_url( '/#admin' ) ) ),
+			'See it in Admin: ' . 'https://members.shashipallava.com/#/admin' ) ),
 		array( 'Content-Type: text/plain; charset=UTF-8' ) );
 	sp_g_mail( $u->user_email, 'One step left: your payment for ' . $row['label'],
 		'Hi ' . get_user_meta( $uid, 'first_name', true ) . ",\n\nThank you for choosing " . $row['label'] . '. Your details are saved (request ' . $row['id'] . ").\n\n"
@@ -207,7 +207,7 @@ function sp_g_payment_sent( $uid, $r ) {
 	wp_mail( sp_g_conf()['notify'], ( $new ? 'New member paid - please confirm: ' : 'Membership payment to check ' . $r['id'] . ': ' ) . $r['name'] . ' - ' . $r['label'],
 		implode( "\n", array( $r['name'] . ' says they paid Rs ' . number_format( $r['amount'] ) . ' for ' . $r['label'] . '.', '',
 			'Transaction ID: ' . $r['utr'], 'WhatsApp: ' . $r['phone'], 'Email: ' . $r['email'], '',
-			( $new ? 'Check the money has arrived, then confirm the account: ' : 'Check it, then mark it paid: ' ) . home_url( '/#admin' ) ) ),
+			( $new ? 'Check the money has arrived, then confirm the account: ' : 'Check it, then mark it paid: ' ) . 'https://members.shashipallava.com/#/admin-members' ) ),
 		array( 'Content-Type: text/plain; charset=UTF-8' ) );
 	if ( ! $new || sp_g_meta( $uid, 'sp_told', 0 ) ) {
 		return;
@@ -1244,7 +1244,7 @@ add_action( 'rest_api_init', function () {
 			'visitors'    => array_slice( get_option( 'sp_g_visitors', array() ), 0, 50 ),
 			'visitors_n'  => count( get_option( 'sp_g_visitors', array() ) ),
 			'privacy'     => array_slice( get_option( 'sp_g_privacy', array() ), 0, 50 ),
-			'webinar_regs' => array_slice( get_option( 'sp_g_webinar_regs', array() ), 0, 100 ),
+			'webinar_regs' => array_slice( get_option( 'sp_g_webinar_regs', array() ), 0, 500 ),
 			'webinar_n'   => count( get_option( 'sp_g_webinar_regs', array() ) ),
 			'webinar'     => sp_g_webinar(),
 			'webinar_link' => get_option( 'sp_g_webinar_link', '' ),
@@ -1453,7 +1453,7 @@ add_action( 'rest_api_init', function () {
 				implode( "\n", array( $row['name'] . ' wants ' . $row['label'] . ' (Rs ' . number_format( $row['amount'] ) . ').', '',
 					'WhatsApp: ' . $row['phone'] . ' - https://wa.me/' . preg_replace( '/\D/', '', $row['phone'] ), 'Email: ' . $row['email'], '',
 					'bank' === $row['mode'] ? 'This is above the UPI limit: please send her the bank transfer details on WhatsApp.' : 'She has been shown the UPI payment step. You will get another email when she sends the transaction ID.',
-					'', 'See it in Admin: ' . home_url( '/#admin' ) ) ),
+					'', 'See it in Admin: ' . 'https://members.shashipallava.com/#/admin' ) ),
 				array( 'Content-Type: text/plain; charset=UTF-8' ) );
 		}
 		unset( $row['fresh'] );
@@ -1583,7 +1583,7 @@ See you inside: " . home_url( '/member-space/' ) );
 			wp_mail( sp_g_conf()['notify'], 'Data request ' . $row['id'] . ': ' . $kinds[ $kind ],
 				implode( "\n", array( 'A data request came in through the privacy page. Under the DPDP Act it must be answered within 30 days.', '',
 					'Request: ' . $kinds[ $kind ], 'Name: ' . $name, 'Email: ' . $email, 'Phone: ' . ( $phone ? $phone : '-' ), '', $details, '',
-					'All requests: ' . home_url( '/#admin' ) ) ),
+					'All requests: ' . 'https://members.shashipallava.com/#/admin' ) ),
 				array( 'Content-Type: text/plain; charset=UTF-8', 'Reply-To: ' . $name . ' <' . $email . '>' ) );
 			sp_g_mail( $email, 'We have your data request (' . $row['id'] . ')',
 				'Hi ' . $name . ",\n\nThank you. We have received your request: " . $kinds[ $kind ] . ".\n\n"
@@ -1697,7 +1697,7 @@ See you inside: " . home_url( '/member-space/' ) );
 					'Name: ' . $prof['first'] . ' ' . $prof['last'], 'WhatsApp: ' . $phone . ' - https://wa.me/' . preg_replace( '/\D/', '', $phone ),
 					'Email: ' . ( $email ? $email : '-' ), 'City: ' . ( $row['city'] ? $row['city'] : '-' ), 'Occupation: ' . ( $row['occupation'] ? $row['occupation'] : '-' ),
 					'Fee: ' . ( $row['fee'] > 0 ? 'Rs ' . $row['fee'] . ' - waiting for payment' : 'free' ), 'Came from: ' . ( $row['source'] ? $row['source'] : '-' ),
-					$row['concern'] ? "\nWhat she is going through (confidential):\n" . $row['concern'] : '', '', 'All registrations: ' . home_url( '/#admin' ) ) ),
+					$row['concern'] ? "\nWhat she is going through (confidential):\n" . $row['concern'] : '', '', 'All registrations: ' . 'https://members.shashipallava.com/#/admin-webinar' ) ),
 				array( 'Content-Type: text/plain; charset=UTF-8' ) );
 			sp_g_webinar_send( $row['fee'] > 0 ? 'unpaid' : 'confirmed', $row, $w );
 			sp_g_webinar_mark( array( $row['id'] => array( 'sent' => $row['sent'], 'tok' => $row['tok'] ) ) );
@@ -1740,7 +1740,7 @@ See you inside: " . home_url( '/member-space/' ) );
 				if ( $first ) {
 					// the answers are personal: they stay in Admin, the email only says they are there
 					wp_mail( sp_g_conf()['notify'], 'Webinar ' . $id . ': ' . $r['first'] . ' ' . $r['last'] . ' filled in the second form',
-						$r['first'] . ' ' . $r['last'] . "'s answers are ready.\n\nRead them in Admin, Webinar: " . home_url( '/#admin' ),
+						$r['first'] . ' ' . $r['last'] . "'s answers are ready.\n\nRead them in Admin, Webinar: " . 'https://members.shashipallava.com/#/admin-webinar',
 						array( 'Content-Type: text/plain; charset=UTF-8' ) );
 				}
 				return array( 'ok' => true );
@@ -1811,7 +1811,7 @@ See you inside: " . home_url( '/member-space/' ) );
 				update_option( 'sp_g_webinar_regs', $all, false );
 				wp_mail( sp_g_conf()['notify'], 'Webinar payment to check ' . $id . ': ' . $r['first'] . ' ' . $r['last'],
 					implode( "\n", array( $r['first'] . ' ' . $r['last'] . ' says they paid Rs ' . $r['fee'] . ' for ' . $r['webinar'] . '.', '',
-						'UPI transaction ID: ' . $r['utr'], 'WhatsApp: ' . $r['phone'], '', 'Check it in your UPI app, then mark it paid: ' . home_url( '/#admin' ) ) ),
+						'UPI transaction ID: ' . $r['utr'], 'WhatsApp: ' . $r['phone'], '', 'Check it in your UPI app, then mark it paid: ' . 'https://members.shashipallava.com/#/admin-webinar' ) ),
 					array( 'Content-Type: text/plain; charset=UTF-8' ) );
 				return array( 'ok' => true, 'status' => 'payment_sent' );
 			}
@@ -1823,15 +1823,17 @@ See you inside: " . home_url( '/member-space/' ) );
 		$id  = (string) $req->get_param( 'id' );
 		$act = (string) $req->get_param( 'action' );
 		$all = get_option( 'sp_g_webinar_regs', array() );
-		/* a rejected registration (owner, 21 Dec 2026): "remove" deletes it for good; "restore" lets her in
+		/* "remove" deletes a registration for good, whatever its status; "restore" lets a rejected one in
 		   again - registered while the webinar is free, else back to waiting for the payment */
 		if ( 'remove' === $act || 'restore' === $act ) {
 			foreach ( $all as $i => $r ) {
 				if ( $r['id'] !== $id ) {
 					continue;
 				}
-				if ( 'rejected' !== $r['status'] ) {
-					return sp_g_err( 'sp_state', 'Only a rejected registration can be changed this way.', 409 );
+				// "remove" works on anyone (owner, 21 Dec 2026); "from" is the status she saw when she pressed it
+				$from = (string) $req->get_param( 'from' );
+				if ( 'remove' === $act ? ( '' !== $from && $from !== $r['status'] ) : 'rejected' !== $r['status'] ) {
+					return sp_g_err( 'sp_state', 'remove' === $act ? 'This registration has changed since you opened the page. Refresh and look again.' : 'Only a rejected registration can be let in again.', 409 );
 				}
 				if ( 'remove' === $act ) {
 					array_splice( $all, $i, 1 );
@@ -2158,7 +2160,7 @@ See you inside: " . home_url( '/member-space/' ) );
 				implode( "\n", array( 'Someone asked for the webinar invite on the website (' . $row['id'] . ').', '',
 					'Name: ' . $name, 'City: ' . $city, 'WhatsApp: ' . $phone . ' - ' . $wa, 'Email: ' . $email,
 					'Page: ' . ( $page ? $page : home_url( '/' ) ) . ( $src ? ' (' . $src . ')' : '' ), '',
-					'All leads: ' . home_url( '/#admin' ) ) ),
+					'All leads: ' . 'https://members.shashipallava.com/#/admin-leads' ) ),
 				array( 'Content-Type: text/plain; charset=UTF-8', 'Reply-To: ' . $name . ' <' . $email . '>' ) );
 			sp_g_mail( $email, 'Your webinar invite',
 				'Hi ' . $name . ",\n\nThank you for reaching out. I am glad you are here.\n\n"

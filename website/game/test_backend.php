@@ -219,7 +219,11 @@ ok( 'her photo is kept apart from the registration', 'photo' === $GLOBALS['opts'
 call( '/webinar/picture', $pk + array( 'avatar' => 'w2' ) );
 ok( '... and choosing an avatar deletes it', 'w2' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['avatar'] && ! isset( $GLOBALS['opts'][ $opt ] ) );
 $keep_r = $GLOBALS['opts']['sp_g_webinar_regs']; $rid = array( 'id' => $r['id'] );
-ok( 'a registration that is not rejected cannot be removed', call( '/admin/webinar', $rid + array( 'action' => 'remove' ) ) instanceof WP_Error );
+ok( 'a registration that changed meanwhile is not removed', call( '/admin/webinar', $rid + array( 'action' => 'remove', 'from' => 'unpaid' ) ) instanceof WP_Error && 1 === count( $GLOBALS['opts']['sp_g_webinar_regs'] ) );
+$GLOBALS['opts'][ $opt ] = $jpg;
+ok( 'a registered person can be removed, photo and all', is_array( call( '/admin/webinar', $rid + array( 'action' => 'remove', 'from' => 'registered' ) ) ) && ! $GLOBALS['opts']['sp_g_webinar_regs'] && ! isset( $GLOBALS['opts'][ $opt ] ) );
+$GLOBALS['opts']['sp_g_webinar_regs'] = $keep_r;
+ok( 'one that is not rejected cannot be "let in again"', call( '/admin/webinar', $rid + array( 'action' => 'restore' ) ) instanceof WP_Error );
 call( '/admin/webinar', $rid + array( 'action' => 'reject' ) );
 $x = call( '/admin/webinar', $rid + array( 'action' => 'restore' ) );
 ok( 'a rejected one can be let in again', is_array( $x ) && 'registered' === $x['status'] && 1 === count( sp_g_webinar_regs_of( array( 'email', 'w@example.com' ) ) ) );

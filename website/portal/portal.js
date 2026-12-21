@@ -92,14 +92,23 @@
     ['rewards', 'My Rewards & Points', 'gift'], ['membership', 'My Membership', 'crown'], ['help', 'Help & Support', 'help']
   ];
   var BOTTOM = [['dashboard', 'Home', 'grid'], ['learning', 'Learning', 'book'], ['live', 'Live', 'video'], ['rewards', 'Rewards', 'gift']];
-  function route() { var r = (location.hash || '#/dashboard').replace('#/', ''); return VIEWS[r] ? r : 'dashboard'; }
+  /* an administrator's own menu; the pages are in admin.js, loaded only then */
+  var ADMIN = [['admin', 'Admin Dashboard', 'grid'], ['admin-webinar', 'Webinar', 'video'], ['live', 'Zoom Workspace', 'play'], ['admin-leads', 'Website Leads', 'wa'], ['admin-requests', 'Call-backs & Requests', 'clip'],
+    ['admin-members', 'Members', 'users'], ['admin-privacy', 'Privacy Requests', 'help'], ['admin-settings', 'Website Settings', 'gear']];
+  var ABOTTOM = [['admin', 'Admin', 'grid'], ['admin-webinar', 'Webinar', 'video'], ['live', 'Zoom', 'play'], ['admin-members', 'Members', 'users']];
+  function route() {
+    var r = (location.hash || '').replace('#/', ''), staff = S.me && S.me.is_admin;
+    if (staff && ADMIN.some(function (a) { return a[0] === r; })) return r;
+    return VIEWS[r] ? r : staff ? 'admin' : 'dashboard';
+  }
   function link(id) { return '#/' + id; }
 
   function sidebar(cur) {
     var side = h('nav', { class: 'side', 'aria-label': 'Member portal' }, [
       h('a', { class: 'brand', href: link('dashboard') }, [h('img', { src: LOGO, alt: '' }), h('div', null, [h('b', { text: 'COACH SHASHI PALLAVA' }), h('span', { text: 'REVIVE. RISE. RELIVE.' })])]),
-      h('p', { class: 'lab', text: 'MAIN MENU' })]);
-    NAV.forEach(function (n) {
+      h('p', { class: 'lab', text: S.me.is_admin ? 'ADMIN' : 'MAIN MENU' })]);
+    (S.me.is_admin ? ADMIN.concat([null], NAV.filter(function (n) { return n[0] !== 'live'; })) : NAV).forEach(function (n) {
+      if (!n) return side.appendChild(h('p', { class: 'lab', text: 'WHAT MEMBERS SEE' }));
       side.appendChild(h('a', { class: 'it' + (n[0] === cur ? ' on' : ''), href: link(n[0]), 'aria-current': n[0] === cur ? 'page' : null },
         [ic(n[2]), h('span', { text: n[1] }), n[3] ? h('span', { class: 'soon', text: 'Soon' }) : null]));
     });
@@ -126,7 +135,7 @@
       h('a', { class: 'pts', href: link('rewards'), title: 'Your points' }, [ic('star'), String(me.points || 0)]),
       themeBtn(),
       h('a', { class: 'avatar', href: link('settings'), title: me.name, text: first(me.name).slice(0, 1).toUpperCase(), style: 'text-decoration:none' })]);
-    var bnav = h('nav', { class: 'bnav', 'aria-label': 'Quick' }, BOTTOM.map(function (b) {
+    var bnav = h('nav', { class: 'bnav', 'aria-label': 'Quick' }, (me.is_admin ? ABOTTOM : BOTTOM).map(function (b) {
       return h('a', { href: link(b[0]), class: b[0] === cur ? 'on' : null }, [ic(b[2]), h('span', { text: b[1] })]);
     }).concat([h('a', { href: '#', onclick: function (e) { e.preventDefault(); drawer.classList.add('on'); } }, [ic('menu'), h('span', { text: 'More' })])]));
     app.textContent = '';
@@ -586,17 +595,27 @@
       var open = ups.filter(function (u) { return u.status === 'unpaid'; })[0];
       return open ? payGate(open) : chooseGate('');
     }
-    VIEWS[route()]();
+    var r = route();
+    if (r.indexOf('admin') === 0) return adminPage(r);
+    VIEWS[r]();
   }
-  /* admins only: the Zoom workspace, a file of its own so members never download it */
+  /* admins only: files of their own, so members never download them */
+  function lazy(box, name, src, run) {
+    if (window[name]) return run();
+    var s = h('script', { src: src });
+    s.onload = run;
+    s.onerror = function () { s.remove(); box.textContent = 'This page could not load. Please refresh.'; };
+    document.head.appendChild(s);
+  }
   function workspace() {
     var box = h('div', null, [h('p', { class: 'sub', text: 'Loading the workspace…' })]);
     shell('live', 'Zoom workspace', [box]);
-    if (window.SPZoom) return window.SPZoom(box, h, ic, api, card);
-    var s = h('script', { src: 'zoom.js?v=1' });
-    s.onload = function () { window.SPZoom(box, h, ic, api, card); };
-    s.onerror = function () { box.textContent = 'The workspace could not load. Please refresh the page.'; };
-    document.head.appendChild(s);
+    lazy(box, 'SPZoom', 'zoom.js?v=2', function () { window.SPZoom(box, h, ic, api, card); });
+  }
+  function adminPage(r) {
+    var box = h('div', null, [h('p', { class: 'sub', text: 'Loading…' })]);
+    shell(r, ADMIN.filter(function (a) { return a[0] === r; })[0][1], [box]);
+    lazy(box, 'SPAdmin', 'admin.js?v=1', function () { window.SPAdmin(box, h, api, r.replace(/^admin-?/, '') || 'overview'); });
   }
   /* she has paid: Shashi checks it and confirms the account - or could not */
   function waiting() {

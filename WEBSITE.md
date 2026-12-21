@@ -1199,6 +1199,24 @@ microphone, `img/shashi-mic-{560,820,1087}.webp`, from
 - Meetings run in the Zoom app, not in the page: hosting in the browser needs a
   ZAK and a role 1 signature and was judged too risky before the 24 Dec webinar.
 
+## 7y. Admin moved to the Member Portal (21 Dec 2026)
+
+- **Admin is at https://members.shashipallava.com/#/admin** (`#/admin-webinar`,
+  `-leads`, `-requests`, `-members`, `-privacy`, `-settings`); code in
+  `website/portal/admin.js`, moved out of `game.js` and loaded for
+  administrators only. An administrator lands there after login; the member
+  pages sit under *What members see*.
+- `shashipallava.com/#admin` and `/#admin-webinar` redirect there, the Play &
+  Grow *Admin* tab and the site menu link there, and notification emails carry
+  the new addresses. Earlier sections that say "Play & Grow -> Admin" mean this.
+- **Webinar page:** numbers and *Start webinar on Zoom* on top, then
+  Registrations (search; earlier webinars folded), Webinar details, and Zoom /
+  reminders / WhatsApp.
+- **Remove works on any registration**, not only rejected ones. It sends `from`
+  (the status on screen); if it changed meanwhile the server answers 409.
+  Nobody is messaged. The joining link, login and photo go with it.
+- Deploy the portal files before `push_game.py` when both change.
+
 ## 8. Sharing
 
 There were **no Open Graph tags at all**, which is why WhatsApp showed no
