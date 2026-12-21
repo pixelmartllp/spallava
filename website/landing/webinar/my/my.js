@@ -7,6 +7,7 @@
   'use strict';
   var API = '/wp-json/sp/v1/webinar', KEY = 'sp-webinar-token';
   var app = document.getElementById('app'), out = document.getElementById('out');
+  var P = window.SPProfile; // profile.js
   var D = null, SKEW = 0, timer = 0, again = 0, clock = null;
 
   function token(v) {
@@ -107,7 +108,7 @@
           h('div', { class: 'acts' }, [h('a', { class: 'btn gold', href: '/webinar/#register', text: 'Join now' })])]), before(past)]);
       return;
     }
-    show([h('div', { class: 'hello' }, [h('h1', { text: 'Hello, ' + n.first }), h('p', { text: n.in ? 'Your place is confirmed. Everything you need is here.' : 'One step is left before your Zoom link opens.' })]),
+    show([h('div', { class: 'hello' }, [P.face(n), h('div', null, [h('h1', { text: 'Hello, ' + n.first }), h('p', { text: !n.in ? 'One step is left before your Zoom link opens.' : n.about ? 'Your place is confirmed. Everything you need is here.' : 'Your place is confirmed. One thing is left: your profile.' })])]),
       ticket(n), h('div', { class: 'two' }, [about(n), h('div', { class: 'panel' }, [h('h2', { text: 'My registration' }),
         h('dl', { class: 'kv' }, [fact('Name', n.name), fact('WhatsApp', n.phone), fact('Email', n.email), fact('Registration', n.id)]),
         h('p', { class: 'small' }, ['Something wrong here? ', h('a', { href: wa('Hi Shashi, please correct my webinar registration ' + n.id + '.'), target: '_blank', rel: 'noopener', text: 'Tell us on WhatsApp' })])])]), before(past)]);
@@ -156,14 +157,17 @@
   }
 
   /* ---- about me: the second form, to read and to change ---- */
-  var LABEL = { age: 'Age', gender: 'Gender', marital: 'Marital status', children: 'Children', city: 'City', occupation: 'Occupation', about: 'About me', topics: 'I want to work on',
+  var LABEL = { age: 'Age group', gender: 'Gender', marital: 'Marital status', children: 'Children', city: 'City', occupation: 'Occupation', about: 'About me', topics: 'I want to work on',
     concern: 'Heaviest right now', since: 'Going on for', coached: 'Coached before', change: 'In six months', question: 'My question for Shashi' };
   function about(n) {
     var a = n.about;
-    return h('div', { class: 'panel', id: 'about' }, [h('h2', { text: 'About me' }),
-      h('p', { text: a ? 'Confidential. Only Shashi reads this.' : 'Tell Shashi a little about yourself, so she can speak to what you are really going through. It takes about two minutes and is confidential.' }),
+    var full = P.pct(Object.assign({}, a || {}, { concern: n.concern }), n.avatar);
+    return h('div', { class: 'panel' + (a ? '' : ' todo'), id: 'about' }, [h('h2', { text: a ? 'My profile' : 'Complete your profile' }),
+      h('p', { text: a ? 'Confidential. Only Shashi reads this.' : 'Tell Shashi a little about yourself. It takes about two minutes and is confidential.' }),
+      h('p', { class: 'prof-pct', text: 'Your profile is ' + full + '% complete' }), P.meter(full),
+      a ? null : h('ul', { class: 'why' }, ['Shashi can speak to what you are really going through', 'Write the one question you want to ask her live', 'Add your photo or choose an avatar'].map(function (t) { return h('li', { text: t }); })),
       a ? h('dl', { class: 'kv' }, Object.keys(LABEL).map(function (k) { var v = k === 'concern' ? n.concern : a[k]; return fact(LABEL[k], Array.isArray(v) ? v.join(', ') : v); })) : null,
-      h('button', { class: 'btn', type: 'button', text: a ? 'Change my answers' : 'Fill in about me', onclick: function (e) { edit(n, e.target.closest('.panel')); } })]);
+      h('button', { class: 'btn' + (a ? '' : ' wide'), type: 'button', text: a ? 'Change my profile' : 'Complete my profile', onclick: function (e) { edit(n, e.target.closest('.panel')); } })]);
   }
   function edit(n, panel) {
     var a = Object.assign({ topics: [] }, n.about || {}, { concern: n.concern || '' }), ch = D.choices, f = {};
@@ -181,13 +185,16 @@
       if (!d.consent) { msg.textContent = 'Please tick the box to agree.'; return; }
       btn.disabled = true; msg.textContent = '';
       api('/about', d).then(load).catch(function (x) { msg.textContent = x.message; btn.disabled = false; });
-    } }, [pair(inp('age', 'Age *', { type: 'number', inputmode: 'numeric', min: '18', max: '100' }), sel('gender', 'Gender *')), pair(sel('marital', 'Marital status *'), sel('children', 'Children')),
+    } }, [pair(sel('age', 'Age group *'), sel('gender', 'Gender *')), pair(sel('marital', 'Marital status *'), sel('children', 'Children')),
       pair(inp('city', 'City *', { autocomplete: 'address-level2' }), inp('occupation', 'Occupation *', { placeholder: 'e.g. Teacher' })), area('about', 'A little about you'),
       h('fieldset', null, [h('legend', { text: 'What would you like to work on?' }), chips]), area('concern', 'What feels heaviest right now?'), pair(sel('since', 'Going on for'), sel('coached', 'Coached before?')),
       area('change', 'What would you like to be different six months from now?'), area('question', 'One question you want to ask Shashi live'),
       h('label', { class: 'ok' }, [consent, h('span', null, ['I agree that Shashi Pallava may use these answers to understand me better and prepare the session, as set out in the ', h('a', { href: '/policy/', target: '_blank', rel: 'noopener', text: 'privacy notice' }), '. *'])]),
       btn, msg, h('button', { class: 'lnk', type: 'button', text: 'Cancel', onclick: function () { home(D); } })]);
-    panel.textContent = ''; panel.appendChild(h('h2', { text: 'About me' })); panel.appendChild(form);
+    panel.textContent = ''; panel.appendChild(h('h2', { text: 'My profile' })); panel.appendChild(form);
+    P.mount(form, { id: n.id, key: n.key, first: n.first, name: n.name, avatar: n.avatar, photo: n.photo }, function (p) {
+      n.avatar = p.avatar; n.photo = p.photo; var f = app.querySelector('.hello .face'); if (f) f.replaceWith(P.face(n));
+    });
     panel.scrollIntoView({ block: 'start' }); window.scrollBy(0, -74);
   }
 

@@ -189,11 +189,12 @@ ok( 'the same number and email again: one registration', $again['id'] === $r['id
 $ab = array( 'id' => $r['id'], 'key' => $r['key'], 'age' => '34', 'gender' => 'Woman', 'marital' => 'Married', 'city' => 'Mohali', 'occupation' => 'Teacher', 'topics' => array( 'Overthinking', 'made up' ), 'children' => 'nine', 'about' => 'Two kids.', 'consent' => 1 );
 ok( 'second form needs the right key', call( '/webinar/about', array_merge( $ab, array( 'key' => 'x' ) ) ) instanceof WP_Error );
 ok( 'second form: not under 18', call( '/webinar/about', array_merge( $ab, array( 'age' => '17' ) ) ) instanceof WP_Error );
+ok( 'second form: an age group from the list', call( '/webinar/about', array_merge( $ab, array( 'age' => '50-60' ) ) ) instanceof WP_Error && call( '/webinar/about', array_merge( $ab, array( 'age' => '' ) ) ) instanceof WP_Error );
 ok( 'second form needs a marital status from the list', call( '/webinar/about', array_merge( $ab, array( 'marital' => 'x' ) ) ) instanceof WP_Error );
 ok( 'second form needs consent', call( '/webinar/about', array_merge( $ab, array( 'consent' => 0 ) ) ) instanceof WP_Error );
 $n_mail = count( $GLOBALS['mails'] );
 $x = call( '/webinar/about', $ab ); $g = $GLOBALS['opts']['sp_g_webinar_regs'][0];
-ok( 'second form saved on her registration, unknown choices dropped', is_array( $x ) && 34 === $g['about']['age'] && array( 'Overthinking' ) === $g['about']['topics'] && '' === $g['about']['children'] && 'Mohali' === $g['city'] );
+ok( 'second form saved on her registration, unknown choices dropped', is_array( $x ) && '31-35' === $g['about']['age'] && array( 'Overthinking' ) === $g['about']['topics'] && '' === $g['about']['children'] && 'Mohali' === $g['city'] );
 ok( 'the email to Shashi does not carry the answers', $n_mail + 1 === count( $GLOBALS['mails'] ) && false === strpos( end( $GLOBALS['mails'] )[2], 'Married' ) );
 // already registered (owner, 21 Dec 2026): her details, never an error - and the about key only for number and email together
 $a1 = call( '/webinar/register', array_merge( $wr, array( 'email' => 'other@example.com' ) ) );
@@ -208,6 +209,29 @@ ok( '... and it is answered even when the registration limit is full', is_array(
 $GLOBALS['tr'][ 'sp_g_webagain_' . md5( 'x' ) ] = 30;
 ok( '... but not to someone running through numbers', call( '/webinar/register', array_merge( $wr, array( 'email' => 'other@example.com' ) ) ) instanceof WP_Error );
 $GLOBALS['tr'] = $keep_tr;
+// her picture; removing or restoring a rejected registration (owner, 21 Dec 2026)
+$jpg = 'data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wBDAAgGBgcGBQgHBwcJCQgKDBQNDAsLDBkSEw8UHRofHh0aHBwgJC4nICIsIxwcKDcpLDAxNDQ0Hyc5PTgyPC4zNDL/2wBDAQkJCQwLDBgNDRgyIRwhMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjIyMjL/wAARCAAIAAgDASIAAhEBAxEB/8QAHwAAAQUBAQEBAQEAAAAAAAAAAAECAwQFBgcICQoL/8QAtRAAAgEDAwIEAwUFBAQAAAF9AQIDAAQRBRIhMUEGE1FhByJxFDKBkaEII0KxwRVS0fAkM2JyggkKFhcYGRolJicoKSo0NTY3ODk6Q0RFRkdISUpTVFVWV1hZWmNkZWZnaGlqc3R1dnd4eXqDhIWGh4iJipKTlJWWl5iZmqKjpKWmp6ipqrKztLW2t7i5usLDxMXGx8jJytLT1NXW19jZ2uHi4+Tl5ufo6erx8vP09fb3+Pn6/8QAHwEAAwEBAQEBAQEBAQAAAAAAAAECAwQFBgcICQoL/8QAtREAAgECBAQDBAcFBAQAAQJ3AAECAxEEBSExBhJBUQdhcRMiMoEIFEKRobHBCSMzUvAVYnLRChYkNOEl8RcYGRomJygpKjU2Nzg5OkNERUZHSElKU1RVVldYWVpjZGVmZ2hpanN0dXZ3eHl6goOEhYaHiImKkpOUlZaXmJmaoqOkpaanqKmqsrO0tba3uLm6wsPExcbHyMnK0tPU1dbX2Nna4uPk5ebn6Onq8vP09fb3+Pn6/9oADAMBAAIRAxEAPwD5/ooooA//2Q==';
+$pk = array( 'id' => $r['id'], 'key' => $a3['key'] ); $opt = 'sp_wpic_' . $r['id'];
+ok( 'picture needs the key, and a real avatar or JPEG', call( '/webinar/picture', array( 'id' => $r['id'], 'key' => 'x', 'avatar' => 'w1' ) ) instanceof WP_Error && call( '/webinar/picture', $pk + array( 'avatar' => 'zz' ) ) instanceof WP_Error
+	&& call( '/webinar/picture', $pk + array( 'photo' => 'data:image/jpeg;base64,' . base64_encode( '<script>' ) ) ) instanceof WP_Error && call( '/webinar/picture', $pk + array( 'photo' => 'data:image/svg+xml;base64,AAAA' ) ) instanceof WP_Error );
+call( '/webinar/picture', $pk + array( 'photo' => $jpg ) );
+ok( 'her photo is kept apart from the registration', 'photo' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['avatar'] && $jpg === $GLOBALS['opts'][ $opt ] );
+call( '/webinar/picture', $pk + array( 'avatar' => 'w2' ) );
+ok( '... and choosing an avatar deletes it', 'w2' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['avatar'] && ! isset( $GLOBALS['opts'][ $opt ] ) );
+$keep_r = $GLOBALS['opts']['sp_g_webinar_regs']; $rid = array( 'id' => $r['id'] );
+ok( 'a registration that is not rejected cannot be removed', call( '/admin/webinar', $rid + array( 'action' => 'remove' ) ) instanceof WP_Error );
+call( '/admin/webinar', $rid + array( 'action' => 'reject' ) );
+$x = call( '/admin/webinar', $rid + array( 'action' => 'restore' ) );
+ok( 'a rejected one can be let in again', is_array( $x ) && 'registered' === $x['status'] && 1 === count( sp_g_webinar_regs_of( array( 'email', 'w@example.com' ) ) ) );
+call( '/admin/webinar', $rid + array( 'action' => 'reject' ) );
+$GLOBALS['opts']['sp_g_webinar_regs'][] = array_merge( $keep_r[0], array( 'id' => 'W-OTHER' ) );
+ok( '... not when she is registered already', call( '/admin/webinar', $rid + array( 'action' => 'restore' ) ) instanceof WP_Error );
+call( '/admin/webinar', $rid + array( 'action' => 'remove' ) );
+ok( '... and removed: gone, the other one stays', 1 === count( $GLOBALS['opts']['sp_g_webinar_regs'] ) && 'W-OTHER' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['id'] );
+$GLOBALS['opts']['sp_g_webinar_regs'] = array();
+$x = call( '/webinar/register', $wr );
+ok( '... and the same person can register again', is_array( $x ) && empty( $x['again'] ) && ! empty( $x['token'] ) );
+$GLOBALS['opts']['sp_g_webinar_regs'] = $keep_r;
 // Admin -> Webinar -> Webinar details (owner, 21 Dec 2026)
 $keep_page2 = $GLOBALS['page']; $keep_regs = $GLOBALS['opts']['sp_g_webinar_regs'];
 $fut = ( new DateTime( '+20 days', new DateTimeZone( 'Asia/Kolkata' ) ) )->format( 'Y-m-d' );
@@ -513,7 +537,7 @@ ok( '... the right one does, without a member account', is_array( $x ) && 40 ===
 ok( '... and only once', call( '/webinar/login/verify', $wl + array( 'code' => $c1 ) ) instanceof WP_Error );
 call( '/webinar/about', array( 'id' => $x['next']['id'], 'key' => $x['next']['key'], 'age' => '34', 'gender' => 'Woman', 'marital' => 'Married', 'city' => 'Mohali', 'occupation' => 'Teacher', 'concern' => 'Sleep', 'consent' => 1 ) );
 $m = call( '/webinar/mine', array( 'token' => $x['token'] ) );
-ok( 'her answers come back to her', 34 === $m['next']['about']['age'] && 'Sleep' === $m['next']['concern'] && ! isset( $m['next']['about']['consent'] ) );
+ok( 'her answers come back to her', '31-35' === $m['next']['about']['age'] && 'Sleep' === $m['next']['concern'] && ! isset( $m['next']['about']['consent'] ) );
 $again(); call( '/webinar/login', array( 'email' => 'ASHA@example.com' ) );
 ok( 'webinar login by email', array() === $GLOBALS['wa'] && 1 === count( $GLOBALS['mails'] ) && 'asha@example.com' === strtolower( $GLOBALS['mails'][0][0] ) );
 $again(); $GLOBALS['wa_refuse'] = 1; call( '/webinar/login', $wl ); unset( $GLOBALS['wa_refuse'] );

@@ -679,7 +679,7 @@
   function linkBox(o) {
     var st = o.webinar_start ? new Date(o.webinar_start * 1000) : null;
     var fmt = function (d) { return d.toLocaleString('en-IN', { weekday: 'short', day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', timeZone: 'Asia/Kolkata' }); };
-    var inp = h('input', { type: 'url', placeholder: 'https://us06web.zoom.us/j/...', value: o.webinar_link || '' });
+    var inp = h('input', { type: 'url', name: 'sp-zoom-link', autocomplete: 'off', placeholder: 'https://us06web.zoom.us/j/...', value: o.webinar_link || '' });
     var msg = h('span', { class: 'w' });
     var save = h('button', { class: 'spg-btn', type: 'button', style: 'min-height:38px;padding:0 14px', text: 'Save', onclick: function () {
       save.disabled = true; msg.textContent = '';
@@ -711,7 +711,7 @@
   /* WhatsApp through piXelmart: the key is checked before it is saved, and is never shown again */
   function waBox(wa) {
     var msg = h('p', { class: 'w', style: 'margin:6px 0 0' });
-    var inp = h('input', { type: 'password', autocomplete: 'off', placeholder: 'pmwa_...', 'aria-label': 'piXelmart WhatsApp key' });
+    var inp = h('input', { type: 'text', name: 'sp-wa-key', autocomplete: 'off', spellcheck: 'false', style: '-webkit-text-security:disc', placeholder: 'pmwa_...', 'aria-label': 'piXelmart WhatsApp key' });
     var run = function (btn, key) {
       btn.disabled = true; msg.textContent = 'Checking…';
       api('admin/whatsapp', { key: key }).then(function (r) {
@@ -730,7 +730,7 @@
   /* her answers in the webinar's second form */
   function aboutBox(a) {
     if (!a) return null;
-    var rows = [['Age', a.age], ['Gender', a.gender], ['Marital status', a.marital], ['Children', a.children], ['Wants to work on', (a.topics || []).join(', ')], ['Going on for', a.since],
+    var rows = [['Age group', a.age], ['Gender', a.gender], ['Marital status', a.marital], ['Children', a.children], ['Wants to work on', (a.topics || []).join(', ')], ['Going on for', a.since],
       ['Coached before', a.coached], ['About her', a.about], ['Wants to change', a.change], ['Question for you', a.question]];
     return h('details', { style: 'margin-top:6px' }, [h('summary', { class: 'w', style: 'cursor:pointer;font-weight:700', text: 'About her (confidential)' })].concat(
       rows.filter(function (x) { return x[1]; }).map(function (x) { return h('p', { class: 'w' }, [h('b', { text: x[0] + ': ' }), document.createTextNode(String(x[1]))]); })));
@@ -746,8 +746,15 @@
           if (confirm('Mark ' + r.first + ' as paid? She gets the confirmation email.')) api('admin/webinar', { id: r.id, action: 'paid' }).then(viewAdmin).catch(function (e) { alert(e.message); }); } }), ' ',
         h('button', { class: 'spg-btn ghost', type: 'button', style: 'min-height:36px;padding:0 12px', text: 'Reject', onclick: function () {
           if (confirm('Reject this payment?')) api('admin/webinar', { id: r.id, action: 'reject' }).then(viewAdmin).catch(function (e) { alert(e.message); }); } })])
-        : h('span', { class: 'spg-chip ' + (r.status === 'paid' || r.status === 'registered' ? 'done' : 'pending'), text: names[r.status] || r.status });
-      box.appendChild(h('div', { class: 'spg-li' }, [h('div', null, [
+        : r.status === 'rejected' ? h('span', null, [
+          h('button', { class: 'spg-btn', type: 'button', style: 'min-height:36px;padding:0 12px', text: 'Register again', onclick: function () {
+            if (confirm('Let ' + r.first + ' in again? The confirmation goes out on WhatsApp and by email, and logging in works again.')) api('admin/webinar', { id: r.id, action: 'restore' }).then(viewAdmin).catch(function (e) { alert(e.message); }); } }), ' ',
+          h('button', { class: 'spg-btn ghost', type: 'button', style: 'min-height:36px;padding:0 12px', text: 'Remove', onclick: function () {
+            if (confirm('Remove ' + r.first + ' (' + r.id + ') from the list for good? This cannot be undone. The same number and email can register again.')) api('admin/webinar', { id: r.id, action: 'remove' }).then(viewAdmin).catch(function (e) { alert(e.message); }); } })])
+        : null;
+      var pic = r.avatar ? h('img', { class: 'spg-wpic', alt: '', width: '44', height: '44', loading: 'lazy', src: r.avatar === 'photo' ? null : '/webinar/img/av-' + r.avatar + '.webp' }) : null;
+      if (r.avatar === 'photo') api('admin/webinar-picture?id=' + encodeURIComponent(r.id)).then(function (x) { if (x.photo) pic.src = x.photo; }).catch(function () {});
+      box.appendChild(h('div', { class: 'spg-li' }, [pic, h('div', { style: pic ? 'flex:1' : null }, [
         h('p', null, [h('span', { class: 'spg-chip ' + (r.status === 'paid' || r.status === 'registered' ? 'done' : 'pending'), text: names[r.status] || r.status }), ' ', h('b', { text: r.first + ' ' + r.last }),
           ' · ', h('a', { href: wa, target: '_blank', rel: 'noopener', style: 'color:inherit', text: r.phone })]),
         h('p', { class: 'w', text: [r.id, r.email, r.city, r.occupation, r.status !== 'registered' && r.fee ? '\u20B9' + r.fee : 'free', r.utr ? 'UPI ref ' + r.utr : '', r.source ? 'from ' + r.source : '', when(r.at), r.opened ? 'opened her joining link ' + when(r.opened) : ''].filter(Boolean).join(' · ') }),

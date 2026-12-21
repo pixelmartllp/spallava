@@ -1166,6 +1166,22 @@ microphone, `img/shashi-mic-{560,820,1087}.webp`, from
 - **Popup** `#yay` after registering (landing, and the homepage form, which goes there)
   points at About You: none of the first 7 registrations had filled it in.
 
+## 7w. Webinar profile, rejected registrations (21 Dec 2026)
+
+- **Profile card** (`website/landing/webinar/profile.js`, `window.SPProfile`):
+  shown above the About You form on the landing and in My Webinar. Live
+  percentage, six illustrated avatars (`img/av-w1..3`, `av-m1..3`), or her own
+  photo, resized in the browser to 320px. Gender sets a first avatar.
+- **Age group**, not age: 18-24, 25-30, 31-35, 36-40, 40+. An old page sending a
+  number is still mapped to a group.
+- `POST /webinar/picture {id,key,avatar|photo}`; photos are JPEG under 160 KB in
+  option `sp_wpic_<id>`, readable only by her and by admins
+  (`GET /admin/webinar-picture`), deleted with the registration.
+- **Rejected rows** have *Register again* (`restore`, sends the confirmation)
+  and *Remove* (`remove`, permanent; the number and email can register afresh).
+- The Zoom link and WhatsApp key fields in Admin no longer accept browser
+  autofill: his email and password had been filled into them.
+
 ## 8. Sharing
 
 There were **no Open Graph tags at all**, which is why WhatsApp showed no

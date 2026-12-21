@@ -197,6 +197,7 @@
   /* ---- about you: she is registered already, so leaving here loses nothing ---- */
   function showAbout() {
     $('about').hidden = false; step('about');
+    if (window.SPProfile && !showAbout.card) { showAbout.card = true; window.SPProfile.mount($('ab'), { id: REG.id, key: REG.key, first: REG.first, avatar: '', photo: '' }); }
     $('reg-eye').textContent = REG.paid ? '\u2713 Payment sent' : '\u2713 Registered';
     $('reg-h').textContent = REG.again ? 'You are already registered, ' + REG.first + '!' : REG.paid ? 'Thank you, ' + REG.first + '!' : 'You are registered, ' + REG.first + '!';
     $('reg-sub').textContent = REG.paid
@@ -249,9 +250,7 @@
     var d = { id: REG.id, key: REG.key, consent: ab.elements.consent.checked ? 1 : 0, topics: [] }, f = ab.elements, bad = null;
     ['age', 'gender', 'marital', 'children', 'city', 'occupation', 'about', 'concern', 'since', 'coached', 'change', 'question'].forEach(function (k) { d[k] = (f[k].value || '').trim(); });
     Array.prototype.forEach.call(ab.querySelectorAll('[name=topics]:checked'), function (c) { d.topics.push(c.value); });
-    var age = Number(d.age);
-    if (!age || age > 100) bad = ['age', 'Please enter your age in years.'];
-    else if (age < 18) bad = ['age', 'This webinar is for people who are 18 or older.'];
+    if (!d.age) bad = ['age', 'Please choose your age group.'];
     else if (!d.gender) bad = ['gender', 'Please choose your gender.'];
     else if (!d.marital) bad = ['marital', 'Please choose your marital status.'];
     else if (!d.city) bad = ['city', 'Please enter your city.'];

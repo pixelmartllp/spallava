@@ -240,3 +240,4 @@ html.lt .spdoor-door{border-color:#E2D6E4;background:#fff}
 .spdoor-door b,.spdoor-door small{display:block}.spdoor-door b{font-weight:800;font-size:1.05rem}.spdoor-door small{margin-top:3px;font-size:.86rem;line-height:1.45;color:#D8CCDF}html.lt .spdoor-door small{color:#3D2F45}
 @media (prefers-reduced-motion:no-preference){@keyframes spdoor{from{opacity:0;transform:translateY(22px)}to{opacity:1;transform:none}}.spdoor[open]{animation:spdoor .28s cubic-bezier(.2,.8,.2,1)}}
 .spdoor h2:focus{outline:0}
+.spg-wpic{flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover;background:#EADFF0}

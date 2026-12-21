@@ -1749,6 +1749,47 @@ See you inside: " . home_url( '/member-space/' ) );
 		return sp_g_err( 'sp_none', 'We could not find that registration. Please register again.', 404 );
 	} ) );
 
+	/* her picture: one of the ready-made avatars, or her own photo (made small in the browser).
+	   A photo is never a public file: it is kept as text and shown only to her and to an administrator. */
+	register_rest_route( $ns, '/webinar/picture', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
+		$id = strtoupper( sanitize_text_field( (string) $req->get_param( 'id' ) ) );
+		if ( '' === $id || ! hash_equals( sp_g_webinar_about_key( $id ), (string) $req->get_param( 'key' ) ) ) {
+			return sp_g_err( 'sp_none', 'We could not find that registration. Please register again.', 404 );
+		}
+		if ( ! sp_g_throttle( 'webpic', 40, HOUR_IN_SECONDS ) ) {
+			return sp_g_err( 'sp_slow', 'Too many tries from here. Please try again later.', 429 );
+		}
+		$avatar = (string) $req->get_param( 'avatar' );
+		$photo  = (string) $req->get_param( 'photo' );
+		if ( '' !== $photo ) {
+			$raw  = 0 === strpos( $photo, 'data:image/jpeg;base64,' ) && strlen( $photo ) < 160000 ? base64_decode( substr( $photo, 23 ), true ) : false;
+			$size = $raw ? @getimagesizefromstring( $raw ) : false;
+			if ( ! $size || IMAGETYPE_JPEG !== $size[2] || $size[0] > 640 || $size[1] > 640 ) {
+				return sp_g_err( 'sp_photo', 'We could not use that photo. Please try another one, or choose an avatar.' );
+			}
+			$avatar = 'photo';
+		} elseif ( ! in_array( $avatar, array( 'w1', 'w2', 'w3', 'm1', 'm2', 'm3' ), true ) ) {
+			return sp_g_err( 'sp_photo', 'Please choose a picture.' );
+		}
+		$all = get_option( 'sp_g_webinar_regs', array() );
+		foreach ( $all as &$r ) {
+			if ( $r['id'] === $id ) {
+				if ( 'photo' === $avatar ) {
+					update_option( 'sp_wpic_' . $id, 'data:image/jpeg;base64,' . base64_encode( $raw ), false );
+				} else {
+					delete_option( 'sp_wpic_' . $id );
+				}
+				$r['avatar'] = $avatar;
+				update_option( 'sp_g_webinar_regs', $all, false );
+				return array( 'ok' => true, 'avatar' => $avatar );
+			}
+		}
+		return sp_g_err( 'sp_none', 'We could not find that registration. Please register again.', 404 );
+	} ) );
+	register_rest_route( $ns, '/admin/webinar-picture', array( 'methods' => 'GET', 'permission_callback' => $admin, 'callback' => function ( $req ) {
+		return array( 'photo' => (string) get_option( 'sp_wpic_' . strtoupper( sanitize_text_field( (string) $req->get_param( 'id' ) ) ), '' ) );
+	} ) );
+
 	register_rest_route( $ns, '/webinar/paid', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
 		$id  = strtoupper( sanitize_text_field( (string) $req->get_param( 'id' ) ) );
 		$utr = preg_replace( '/[^A-Za-z0-9]/', '', (string) $req->get_param( 'utr' ) );
@@ -1782,6 +1823,44 @@ See you inside: " . home_url( '/member-space/' ) );
 		$id  = (string) $req->get_param( 'id' );
 		$act = (string) $req->get_param( 'action' );
 		$all = get_option( 'sp_g_webinar_regs', array() );
+		/* a rejected registration (owner, 21 Dec 2026): "remove" deletes it for good; "restore" lets her in
+		   again - registered while the webinar is free, else back to waiting for the payment */
+		if ( 'remove' === $act || 'restore' === $act ) {
+			foreach ( $all as $i => $r ) {
+				if ( $r['id'] !== $id ) {
+					continue;
+				}
+				if ( 'rejected' !== $r['status'] ) {
+					return sp_g_err( 'sp_state', 'Only a rejected registration can be changed this way.', 409 );
+				}
+				if ( 'remove' === $act ) {
+					array_splice( $all, $i, 1 );
+					update_option( 'sp_g_webinar_regs', $all, false );
+					delete_option( 'sp_wpic_' . $id );
+					return array( 'ok' => true, 'status' => 'removed' );
+				}
+				$w = sp_g_webinar();
+				if ( $r['webinar'] !== sp_g_webinar_key( $w ) ) {
+					return sp_g_err( 'sp_old', 'This was for an earlier webinar. She can register for the next one herself.', 409 );
+				}
+				foreach ( $all as $o ) {
+					if ( $o['id'] !== $id && 'rejected' !== $o['status'] && $o['webinar'] === $r['webinar']
+						&& ( $o['phone'] === $r['phone'] || strtolower( $o['email'] ) === strtolower( $r['email'] ) ) ) {
+						return sp_g_err( 'sp_twice', 'She already has a registration for this webinar (' . $o['id'] . '), so she can log in with it. You can remove this one.', 409 );
+					}
+				}
+				$r['status'] = $w['fee'] > 0 ? 'unpaid' : 'registered';
+				$r['fee']    = $w['fee'];
+				$r['utr']    = '';
+				unset( $r['closed'] );
+				$all[ $i ] = $r;
+				update_option( 'sp_g_webinar_regs', $all, false );
+				sp_g_webinar_send( $w['fee'] > 0 ? 'unpaid' : 'confirmed', $r, $w );
+				sp_g_webinar_mark( array( $r['id'] => array( 'sent' => $r['sent'], 'tok' => $r['tok'] ) ) );
+				return array( 'ok' => true, 'status' => $r['status'] );
+			}
+			return sp_g_err( 'sp_none', 'No such registration.', 404 );
+		}
 		foreach ( $all as &$r ) {
 			if ( $r['id'] === $id ) {
 				$r['status'] = 'paid' === $act ? 'paid' : ( 'reject' === $act ? 'rejected' : $r['status'] );
@@ -1992,7 +2071,7 @@ See you inside: " . home_url( '/member-space/' ) );
 
 	register_rest_route( $ns, '/admin/webinar.csv', array( 'methods' => 'GET', 'permission_callback' => $admin, 'callback' => function () {
 		$rows = array( array( 'ID', 'Webinar', 'First name', 'Last name', 'WhatsApp', 'Email', 'City', 'Occupation', 'Fee', 'Status', 'UPI ref', 'Came from', 'Registered',
-			'Age', 'Gender', 'Marital status', 'Children', 'Wants to work on', 'Since', 'Coached before', 'About her', 'What feels heaviest', 'What she wants to change', 'Question for Shashi' ) );
+			'Age group', 'Gender', 'Marital status', 'Children', 'Wants to work on', 'Since', 'Coached before', 'About her', 'What feels heaviest', 'What she wants to change', 'Question for Shashi' ) );
 		foreach ( get_option( 'sp_g_webinar_regs', array() ) as $r ) {
 			$a = isset( $r['about'] ) ? $r['about'] : array();
 			$g = function ( $k ) use ( $a ) {
@@ -2216,6 +2295,7 @@ function sp_g_webinar_about_key( $id ) {
 /** the choices; webinar/index.html shows the same words */
 function sp_g_webinar_choices() {
 	return array(
+		'age'      => array( '18-24', '25-30', '31-35', '36-40', '40+' ),
 		'gender'   => array( 'Woman', 'Man', 'Other', 'Prefer not to say' ),
 		'marital'  => array( 'Single', 'In a relationship', 'Engaged', 'Married', 'Separated', 'Divorced', 'Widowed', 'Prefer not to say' ),
 		'children' => array( 'None', '1', '2', '3 or more' ),
@@ -2228,12 +2308,15 @@ function sp_g_webinar_choices() {
 
 function sp_g_webinar_about( $req ) {
 	$c   = sp_g_webinar_choices();
-	$age = (int) $req->get_param( 'age' );
-	if ( $age < 1 || $age > 100 ) {
-		return sp_g_err( 'sp_age', 'Please enter your age in years.' );
+	$age = trim( (string) $req->get_param( 'age' ) );
+	if ( ctype_digit( $age ) && (int) $age <= 100 ) { // years, from a page opened before 21 Dec 2026
+		if ( (int) $age < 18 ) {
+			return sp_g_err( 'sp_age', 'This webinar is for people who are 18 or older.' );
+		}
+		$age = (int) $age <= 24 ? '18-24' : ( (int) $age <= 30 ? '25-30' : ( (int) $age <= 35 ? '31-35' : ( (int) $age <= 40 ? '36-40' : '40+' ) ) );
 	}
-	if ( $age < 18 ) {
-		return sp_g_err( 'sp_age', 'This webinar is for people who are 18 or older.' );
+	if ( ! in_array( $age, $c['age'], true ) ) {
+		return sp_g_err( 'sp_age', 'Please choose your age group.' );
 	}
 	$out = array( 'age' => $age );
 	foreach ( array( 'gender' => 'Please choose your gender.', 'marital' => 'Please choose your marital status.', 'children' => '', 'since' => '', 'coached' => '' ) as $k => $need ) {
@@ -2351,6 +2434,7 @@ function sp_g_webinar_mine( $who ) {
 		unset( $about['consent'], $about['at'] );
 		$next  = array( 'id' => $r['id'], 'in' => $in, 'status' => $r['status'], 'fee' => $in ? 0 : $w['fee'], 'first' => $r['first'], 'name' => trim( $r['first'] . ' ' . $r['last'] ),
 			'phone' => $r['phone'], 'email' => $r['email'], 'key' => sp_g_webinar_about_key( $r['id'] ), 'about' => $about ? $about : null, 'concern' => isset( $r['concern'] ) ? (string) $r['concern'] : '',
+			'avatar' => isset( $r['avatar'] ) ? $r['avatar'] : '', 'photo' => isset( $r['avatar'] ) && 'photo' === $r['avatar'] ? (string) get_option( 'sp_wpic_' . $r['id'], '' ) : '',
 			'title' => $w['title'], 'date' => $w['date'], 'time' => $w['time'], 'duration' => $w['duration'], 'start' => $start,
 			'opens' => $start ? $start - 30 * MINUTE_IN_SECONDS : 0, 'ends' => $start ? $start + ( sp_g_webinar_minutes( $w ) + 60 ) * MINUTE_IN_SECONDS : 0,
 			'join' => $in && ! empty( $r['tok'] ) ? sp_g_webinar_join_url( $r ) : '', 'gcal' => $in ? sp_g_gcal_url( $r, $w ) : '', 'community' => $in ? SP_G_WA_COMMUNITY : '' );
@@ -2963,6 +3047,11 @@ add_action( 'sp_g_retention', function () {
 		$left = array_values( array_filter( $list, $fn ) );
 		if ( count( $left ) !== count( $list ) ) {
 			update_option( $opt, $left, false );
+			if ( 'sp_g_webinar_regs' === $opt ) { // the photos go with their registrations
+				foreach ( array_diff( array_column( $list, 'id' ), array_column( $left, 'id' ) ) as $gone ) {
+					delete_option( 'sp_wpic_' . $gone );
+				}
+			}
 		}
 	}
 } );
