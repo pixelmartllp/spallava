@@ -169,7 +169,8 @@
           h('div', { class: 'stat' }, [h('span', { class: 'k', text: 'Missions done' }), h('b', { text: String(me.missions_done || 0) }), h('span', { class: 's', text: ms.total ? ms.done + ' of ' + ms.total + ' this month' : 'this month' })]),
           h('div', { class: 'stat' }, [h('span', { class: 'k', text: 'Brain Game' }), h('b', { text: String(iq.solved) }), h('span', { class: 's', text: 'questions solved' })])]),
         h('div', { class: 'grid g2' }, [
-          card('Next live class', null, [empty('video', 'No live class is scheduled yet', 'When Shashi schedules a live class or webinar for your membership, it appears here with a countdown and a Join button.', [
+          me.is_admin ? card('Zoom workspace', 'Start the webinar or a meeting, schedule one, and check your camera.', [h('div', { class: 'row' }, [h('a', { class: 'btn', href: link('live') }, [ic('video'), 'Open the workspace'])])], 'gold')
+          : card('Next live class', null, [empty('video', 'No live class is scheduled yet', 'When Shashi schedules a live class or webinar for your membership, it appears here with a countdown and a Join button.', [
             h('a', { class: 'btn ghost', href: MAIN + '/webinar/', target: '_blank', rel: 'noopener', text: 'Live webinar details' })])], 'gold'),
           card('Quick access', null, [h('div', { class: 'quick' }, [
             h('a', { href: link('assignments') }, [ic('clip'), 'This month’s missions']),
@@ -197,6 +198,7 @@
     },
 
     live: function () {
+      if (S.me.is_admin) return workspace();
       shell('live', 'Live Classes & Webinars', [card(null, null, [empty('video', 'No live classes scheduled yet', 'Live classes and webinars for your membership will be listed here with the date, time, a countdown and the Join buttons - in the Zoom app or right inside this portal.', [
         h('div', { class: 'row', style: 'justify-content:center' }, [h('a', { class: 'btn', href: MAIN + '/webinar/', target: '_blank', rel: 'noopener', text: 'Register for the live webinar' })])])])]);
     },
@@ -585,6 +587,16 @@
       return open ? payGate(open) : chooseGate('');
     }
     VIEWS[route()]();
+  }
+  /* admins only: the Zoom workspace, a file of its own so members never download it */
+  function workspace() {
+    var box = h('div', null, [h('p', { class: 'sub', text: 'Loading the workspace…' })]);
+    shell('live', 'Zoom workspace', [box]);
+    if (window.SPZoom) return window.SPZoom(box, h, ic, api, card);
+    var s = h('script', { src: 'zoom.js?v=1' });
+    s.onload = function () { window.SPZoom(box, h, ic, api, card); };
+    s.onerror = function () { box.textContent = 'The workspace could not load. Please refresh the page.'; };
+    document.head.appendChild(s);
   }
   /* she has paid: Shashi checks it and confirms the account - or could not */
   function waiting() {

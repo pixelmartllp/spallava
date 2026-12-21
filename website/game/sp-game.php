@@ -1999,6 +1999,11 @@ See you inside: " . home_url( '/member-space/' ) );
 		return array( 'ok' => true, 'on' => true, 'phone' => (string) $b['phone'], 'left' => (int) $b['left'], 'missing' => $missing );
 	} ) );
 
+	/* the Zoom workspace on the Member Portal's Live Classes page (owner, 21 Dec 2026), admins only.
+	   The list never carries a host link; that is fetched from Zoom when Start is pressed. */
+	register_rest_route( $ns, '/admin/zoom', array( 'methods' => 'GET', 'permission_callback' => $admin, 'callback' => 'sp_g_zoom_workspace' ) );
+	register_rest_route( $ns, '/admin/zoom/do', array( 'methods' => 'POST', 'permission_callback' => $admin, 'callback' => 'sp_g_zoom_workspace_do' ) );
+
 	/* create the Zoom meeting for the webinar now, or bring it in line with the page */
 	register_rest_route( $ns, '/admin/webinar-zoom', array( 'methods' => 'POST', 'permission_callback' => $admin, 'callback' => function () {
 		$z = sp_g_webinar_zoom_sync( true );
@@ -2930,6 +2935,115 @@ add_action( 'save_post_page', function ( $id, $post ) {
 		sp_g_webinar_zoom_sync();
 	}
 }, 20, 2 );
+
+/* ---- the Zoom workspace (Member Portal > Live Classes, admins only) ----
+   Meetings made there are kept in the option sp_g_zoom_meets, because our Zoom
+   app has no list scope. The webinar's own meeting is shown first and is not
+   in that option. A start_url lets its holder act as host: it is asked for
+   when Start is pressed, given to an admin only, and never stored. */
+
+function sp_g_zoom_meets() {
+	$l = array_values( array_filter( (array) get_option( 'sp_g_zoom_meets', array() ), function ( $m ) {
+		return ! empty( $m['id'] ) && $m['start'] + ( $m['minutes'] + 120 ) * MINUTE_IN_SECONDS > time();
+	} ) );
+	usort( $l, function ( $a, $b ) {
+		return $a['start'] - $b['start'];
+	} );
+	return $l;
+}
+
+/** 'free', 'paid' or '' when Zoom did not answer */
+function sp_g_zoom_plan() {
+	$p = get_transient( 'sp_g_zoom_plan' );
+	if ( ! $p ) {
+		$u = sp_g_zoom( 'GET', '/users/me' );
+		$p = is_wp_error( $u ) || empty( $u['type'] ) ? '' : ( 1 === (int) $u['type'] ? 'free' : 'paid' );
+		if ( $p ) {
+			set_transient( 'sp_g_zoom_plan', $p, 5 * MINUTE_IN_SECONDS );
+		}
+	}
+	return $p;
+}
+
+function sp_g_zoom_workspace() {
+	$w = sp_g_webinar();
+	$z = sp_g_webinar_zoom_current();
+	$s = (int) sp_g_webinar_start( $w );
+	$m = sp_g_webinar_minutes( $w );
+	$n = 0;
+	foreach ( (array) get_option( 'sp_g_webinar_regs', array() ) as $r ) {
+		$n += $r['webinar'] === sp_g_webinar_key( $w ) && in_array( $r['status'], array( 'registered', 'paid' ), true ) ? 1 : 0;
+	}
+	return array(
+		'ready'    => (bool) sp_g_zoom_ready(),
+		'plan'     => sp_g_zoom_ready() ? sp_g_zoom_plan() : '',
+		'webinar'  => $s && $s + ( $m + 60 ) * MINUTE_IN_SECONDS > time() ? array( 'title' => $w['title'], 'start' => $s, 'minutes' => $m, 'id' => $z ? $z['id'] : '', 'people' => $n ) : null,
+		'meetings' => sp_g_zoom_meets(),
+	);
+}
+
+function sp_g_zoom_workspace_do( $req ) {
+	$do   = (string) $req->get_param( 'action' );
+	$id   = preg_replace( '/\D/', '', (string) $req->get_param( 'id' ) );
+	$list = sp_g_zoom_meets();
+	$mine = in_array( $id, array_column( $list, 'id' ), true );
+	if ( 'start' === $do ) {
+		$z = sp_g_webinar_zoom_current();
+		if ( ! $id || ( ! $mine && ( ! $z || $z['id'] !== $id ) ) ) {
+			return sp_g_err( 'sp_none', 'That meeting is not in the list any more.', 404 );
+		}
+		$r = sp_g_zoom( 'GET', '/meetings/' . $id );
+		if ( is_wp_error( $r ) || empty( $r['start_url'] ) ) {
+			return sp_g_err( 'sp_zoom', is_wp_error( $r ) ? $r->get_error_message() : 'Zoom did not give a start link. Start it from Upcoming in the Zoom app.' );
+		}
+		return array( 'ok' => true, 'start_url' => $r['start_url'] );
+	}
+	if ( 'cancel' === $do ) {
+		if ( ! $mine ) {
+			return sp_g_err( 'sp_none', 'That meeting is not in the list any more.', 404 );
+		}
+		$gone = function ( $r ) {
+			$d = is_wp_error( $r ) ? $r->get_error_data() : null;
+			return ! empty( $d['status'] ) && 404 === (int) $d['status'];
+		};
+		$r = sp_g_zoom( 'DELETE', '/meetings/' . $id );
+		// our Zoom app has no delete scope: then see whether she has deleted it in Zoom herself
+		if ( is_wp_error( $r ) && ! $gone( $r ) && ! $gone( sp_g_zoom( 'GET', '/meetings/' . $id ) ) ) {
+			return sp_g_err( 'sp_zoom_cancel', 'Zoom does not let the website cancel meetings. Delete it in the Zoom app (Meetings, Upcoming), then press Cancel here again.' );
+		}
+		update_option( 'sp_g_zoom_meets', array_values( array_filter( $list, function ( $m ) use ( $id ) {
+			return $m['id'] !== $id;
+		} ) ), false );
+		return array( 'ok' => true );
+	}
+	if ( 'now' !== $do && 'schedule' !== $do ) {
+		return sp_g_err( 'sp_do', 'Unknown action.' );
+	}
+	$topic = trim( sanitize_text_field( (string) $req->get_param( 'topic' ) ) );
+	$topic = function_exists( 'mb_substr' ) ? mb_substr( $topic, 0, 150 ) : substr( $topic, 0, 150 );
+	$min   = max( 15, min( 300, (int) $req->get_param( 'minutes' ) ?: 60 ) );
+	$start = time();
+	$body  = array( 'topic' => '' !== $topic ? $topic : 'Session with Shashi Pallava', 'type' => 1, 'timezone' => 'Asia/Kolkata',
+		'settings' => array( 'host_video' => true, 'participant_video' => true, 'join_before_host' => false, 'waiting_room' => true, 'mute_upon_entry' => false, 'approval_type' => 2, 'auto_recording' => 'none' ) );
+	if ( 'schedule' === $do ) {
+		$t = DateTime::createFromFormat( '!Y-m-d\TH:i', (string) $req->get_param( 'start' ), new DateTimeZone( 'Asia/Kolkata' ) );
+		if ( ! $t || $t->getTimestamp() < time() ) {
+			return sp_g_err( 'sp_when', 'Choose a date and time in the future (Indian time).' );
+		}
+		if ( '' === $topic ) {
+			return sp_g_err( 'sp_topic', 'Give the meeting a name.' );
+		}
+		$start = $t->getTimestamp();
+		$body  = array_merge( $body, array( 'type' => 2, 'start_time' => gmdate( 'Y-m-d\TH:i:s\Z', $start ), 'duration' => $min ) );
+	}
+	$r = sp_g_zoom( 'POST', '/users/me/meetings', $body );
+	if ( is_wp_error( $r ) || empty( $r['id'] ) ) {
+		return sp_g_err( 'sp_zoom', is_wp_error( $r ) ? $r->get_error_message() : 'Zoom did not make the meeting. Please try again.' );
+	}
+	$list[] = array( 'id' => (string) $r['id'], 'topic' => $body['topic'], 'start' => $start, 'minutes' => $min, 'join_url' => (string) $r['join_url'], 'now' => 'now' === $do );
+	update_option( 'sp_g_zoom_meets', $list, false );
+	return array( 'ok' => true, 'id' => (string) $r['id'], 'start_url' => 'now' === $do ? (string) $r['start_url'] : '' );
+}
 
 /* ---- the webinar in her calendar (owner, 3 Dec 2026) ----
    The confirmation and the 24-hour reminder carry an iCalendar invite

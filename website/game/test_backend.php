@@ -37,7 +37,7 @@ function esc_html( $s ) { return htmlspecialchars( (string) $s, ENT_QUOTES, 'UTF
 function wp_update_post( $a ) { $GLOBALS['page']->post_content = $a['post_content']; return $a['ID']; }
 function get_transient( $k ) { return isset( $GLOBALS['tr'][ $k ] ) ? $GLOBALS['tr'][ $k ] : false; }
 function set_transient( $k, $v ) { $GLOBALS['tr'][ $k ] = $v; }
-class WP_Error { public $c; public $m; function __construct( $c, $m ) { $this->c = $c; $this->m = $m; } function get_error_code() { return $this->c; } function get_error_message() { return $this->m; } }
+class WP_Error { public $c; public $m; public $d; function __construct( $c, $m, $d = null ) { $this->c = $c; $this->m = $m; $this->d = $d; } function get_error_data() { return $this->d; } function get_error_code() { return $this->c; } function get_error_message() { return $this->m; } }
 class Req { public $p; function __construct( $p ) { $this->p = $p; } function get_param( $k ) { return isset( $this->p[ $k ] ) ? $this->p[ $k ] : null; } }
 if ( ! function_exists( 'sanitize_email' ) ) { function sanitize_email( $e ) { return trim( (string) $e ); } }
 if ( ! function_exists( 'is_email' ) ) { function is_email( $e ) { return (bool) filter_var( $e, FILTER_VALIDATE_EMAIL ); } }
@@ -289,6 +289,43 @@ ok( 'duration: 90 minutes', 90 === sp_g_webinar_minutes( array( 'duration' => '9
 ok( 'duration: 1 hour 30 minutes', 90 === sp_g_webinar_minutes( array( 'duration' => '1 hour 30 minutes' ) ) );
 ok( 'duration: 1.5 hours', 90 === sp_g_webinar_minutes( array( 'duration' => '1.5 hours' ) ) );
 ok( 'duration: empty means 90', 90 === sp_g_webinar_minutes( array( 'duration' => '' ) ) );
+// the Zoom workspace: Zoom is answered here, nothing leaves this machine
+if ( ! function_exists( 'wp_remote_retrieve_response_code' ) ) { function wp_remote_retrieve_response_code( $r ) { return isset( $r['code'] ) ? $r['code'] : 200; } }
+if ( ! function_exists( 'wp_remote_request' ) ) {
+	function wp_remote_request( $u, $a ) {
+		$GLOBALS['zm'][] = array( $a['method'], $u, isset( $a['body'] ) ? json_decode( $a['body'], true ) : null );
+		$c = 200;
+		$b = array( 'id' => 81234567890 + count( $GLOBALS['zm'] ), 'join_url' => 'https://zoom.us/j/1', 'start_url' => 'https://zoom.us/s/1?zak=SECRETZAK', 'type' => 1 );
+		if ( 'DELETE' === $a['method'] || ( 'GET' === $a['method'] && ! empty( $GLOBALS['zm_gone'] ) ) ) {
+			$c = 'DELETE' === $a['method'] ? 400 : 404;
+			$b = array( 'message' => 'does not contain scopes' );
+		}
+		return array( 'code' => $c, 'body' => json_encode( $b ) );
+	}
+}
+$zk = $GLOBALS['opts'];
+$GLOBALS['opts'] = array_merge( $GLOBALS['opts'], array( 'vczapi_oauth_account_id' => 'a', 'vczapi_oauth_client_id' => 'b', 'vczapi_oauth_client_secret' => 'c' ) );
+set_transient( 'sp_g_zoom_token', 'T', 600 );
+$ist  = function ( $s ) { return ( new DateTime( '@' . $s ) )->setTimezone( new DateTimeZone( 'Asia/Kolkata' ) )->format( 'Y-m-d\TH:i' ); };
+$zd   = function ( $p ) { return call( '/admin/zoom/do', $p ); };
+$soon = 60 * (int) ceil( ( time() + 86400 ) / 60 );
+ok( 'zoom: a past time is refused', is_wp_error( $zd( array( 'action' => 'schedule', 'topic' => 'X', 'start' => $ist( time() - 3600 ) ) ) ) );
+ok( 'zoom: a nonsense time is refused', is_wp_error( $zd( array( 'action' => 'schedule', 'topic' => 'X', 'start' => 'tomorrow' ) ) ) );
+$r = $zd( array( 'action' => 'schedule', 'topic' => 'Group class', 'start' => $ist( $soon ), 'minutes' => 45 ) );
+$l = end( $GLOBALS['zm'] );
+ok( 'zoom: scheduled at the Indian time given, with a waiting room', ! is_wp_error( $r ) && gmdate( 'Y-m-d\TH:i:s\Z', $soon ) === $l[2]['start_time'] && 45 === $l[2]['duration'] && true === $l[2]['settings']['waiting_room'] );
+$n = $zd( array( 'action' => 'now' ) );
+ok( 'zoom: an instant meeting gives the host link', ! empty( $n['start_url'] ) );
+$g = call( '/admin/zoom' );
+ok( 'zoom: both are listed, plan known; no host link in the list or stored', 2 === count( $g['meetings'] ) && 'free' === $g['plan'] && false === strpos( json_encode( array( $g, $GLOBALS['opts'] ) ), 'SECRETZAK' ) );
+$s = $zd( array( 'action' => 'start', 'id' => $r['id'] ) );
+ok( 'zoom: start works for a listed meeting only', ! empty( $s['start_url'] ) && is_wp_error( $zd( array( 'action' => 'start', 'id' => '5' ) ) ) );
+ok( 'zoom: cancel says to delete it in Zoom, and it stays listed', is_wp_error( $zd( array( 'action' => 'cancel', 'id' => $r['id'] ) ) ) && 2 === count( sp_g_zoom_meets() ) );
+$GLOBALS['zm_gone'] = 1;
+$zd( array( 'action' => 'cancel', 'id' => $r['id'] ) );
+ok( 'zoom: once deleted in Zoom, cancel takes it off the list', 1 === count( sp_g_zoom_meets() ) );
+unset( $GLOBALS['zm_gone'] );
+$GLOBALS['opts'] = $zk;
 // WhatsApp through piXelmart
 $keep = array( $GLOBALS['opts'], isset( $GLOBALS['page'] ) ? $GLOBALS['page'] : null );
 $GLOBALS['wa'] = array();

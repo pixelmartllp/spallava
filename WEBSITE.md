@@ -1182,6 +1182,23 @@ microphone, `img/shashi-mic-{560,820,1087}.webp`, from
 - The Zoom link and WhatsApp key fields in Admin no longer accept browser
   autofill: his email and password had been filled into them.
 
+## 7x. Zoom workspace in the Member Portal (21 Dec 2026)
+
+- **Where:** members.shashipallava.com -> Live Classes, administrators only;
+  members still see the "no live classes" page. `website/portal/zoom.js`, loaded
+  by `portal.js` for admins only. Deploy it with the other portal files.
+- **What:** start the webinar as host, meet now, schedule (IST), list with copy
+  link and WhatsApp share, camera and microphone check (picks an EMEET/PIXY
+  camera first; pan/tilt/zoom sliders only if the browser reports them - **not
+  yet tried with the real PIXY**), free-plan warning read from Zoom.
+- `GET /admin/zoom`, `POST /admin/zoom/do {action: start|now|schedule|cancel}`.
+  `start_url` makes its holder the host: fetched on Start, never stored or listed.
+  Meetings are kept in option `sp_g_zoom_meets` (the Zoom app has no list scope).
+- **Cancel** needs `meeting:delete:meeting:admin` on the Server-to-Server app.
+  Without it, delete the meeting in Zoom, then press Cancel to clear the row.
+- Meetings run in the Zoom app, not in the page: hosting in the browser needs a
+  ZAK and a role 1 signature and was judged too risky before the 24 Dec webinar.
+
 ## 8. Sharing
 
 There were **no Open Graph tags at all**, which is why WhatsApp showed no
