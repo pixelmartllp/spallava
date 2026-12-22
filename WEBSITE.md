@@ -902,7 +902,8 @@ plugin "video-conferencing-with-zoom-api" 4.7.0 stores them, we only read):
 - General app "Shashi Pallava Web" (user-managed, Meeting SDK on, unpublished,
   Development credentials) -> `vczapi_sdk_key` / `vczapi_sdk_secret_key`.
   Unpublished is fine: it joins meetings of its own account only.
-- Account is **Basic (free)** on 3 Dec 2026: meetings cut at 40 minutes,
+- **22 Dec 2026: moved to Shashi's own Zoom account (shashipallava@gmail.com, Pro, type 2)**; the owner made both apps again there and entered the keys. The webinar meeting was re-created on it (84529441559). Before switching accounts, delete the transients `sp_g_zoom_token` and `sp_g_zoom_plan`, then run `sp_g_webinar_zoom_sync( true )`. To check the Meeting SDK keys, join the meeting headless with a signature from `sp_g_zoom_sdk_sig()`: "waiting for host" means they are good, and error 3712 means the key and secret do not match.
+- Before that: the piXelmart account (Basic) on 3 Dec 2026: meetings cut at 40 minutes,
   participant reports need Pro. Owner told: buy Pro before a 90-minute webinar.
 
 **Meeting**: `sp_g_webinar_zoom_sync()` creates it (POST /users/me/meetings)
