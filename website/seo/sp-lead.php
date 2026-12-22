@@ -38,8 +38,8 @@ add_action( 'wp_footer', function () {
   border:1px solid rgba(251,189,35,.35);border-radius:20px;padding:26px 22px 20px;box-shadow:0 30px 80px -20px rgba(0,0,0,.8),0 0 60px -30px rgba(251,189,35,.6);
   font-family:"Archivo",-apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;text-align:left}
 .spx *{box-sizing:border-box}
-.spx-x{position:absolute;top:10px;right:10px;width:36px;height:36px;border:0;border-radius:10px;background:transparent;color:#A2A2AB;font-size:22px;line-height:1;cursor:pointer}
-.spx-x:hover{color:#FAFAFA;background:rgba(255,255,255,.06)}
+.spx-x{position:sticky;top:0;z-index:2;float:right;display:grid;place-items:center;width:40px;height:40px;margin:-12px -8px 0 8px;padding:0;border:1px solid #2A2A2E;border-radius:50%;background:#1C1C20;color:#FAFAFA;font-size:26px;line-height:1;cursor:pointer}
+.spx-x:hover{background:#2A2A2E}
 .spx-eye{display:inline-block;margin:0 0 10px;padding:5px 11px;border:1px solid rgba(251,189,35,.35);border-radius:999px;
   color:#FBBD23;font-size:.62rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
 .spx h2{margin:0 0 8px;font-size:1.45rem;line-height:1.2;font-weight:800;letter-spacing:-.01em;color:#FAFAFA}
@@ -79,11 +79,28 @@ add_action( 'wp_footer', function () {
 .spx-wrap.lt .spx input[type=text],.spx-wrap.lt .spx input[type=email],.spx-wrap.lt .spx input[type=tel],.spx-wrap.lt .spx select{background:#FFFDF9;border-color:#E4D4B6;color:#1E1912}
 .spx-wrap.lt .spx-go{background:linear-gradient(135deg,#F2D898,#C9A24D);color:#1E1912}
 .spx-wrap.lt .spx-ok a,.spx-wrap.lt .spx .spx-note a{color:#8A6212}
-.spx-wrap.lt .spx-x,.spx-wrap.lt .spx-later{color:#776955}
+.spx-wrap.lt .spx-later{color:#776955}.spx-wrap.lt .spx-x{background:#F5EEE2;border-color:#E4D4B6;color:#1E1912}
 .spx-wrap.lt .spx .spx-err{color:#B42318}
 .spx-wrap.lt .spx-wa{border-color:#E4D4B6;color:#1E1912}
 .spx-wrap.lt .spx-done .spx-tick{background:rgba(176,132,46,.14);color:#8A6212}
-@media (max-width:420px){.spx-two{grid-template-columns:1fr}.spx{padding:24px 18px 18px}.spx h2{font-size:1.3rem}}
+/* phones: a compact sheet from the bottom, the page still visible above it (owner, 22 Dec 2026) */
+@media (max-width:560px){
+  .spx-wrap{align-items:flex-end;padding:0}
+  .spx{max-width:none;max-height:min(82vh,82dvh);border-radius:22px 22px 0 0;border-bottom:0;padding:18px 16px calc(14px + env(safe-area-inset-bottom))}
+  .spx-wrap.on .spx{animation:spxUp .3s cubic-bezier(.2,.8,.2,1)}
+  .spx-eye{margin:0 0 6px;padding:4px 10px;font-size:.58rem}
+  .spx h2{margin:0 0 4px;font-size:1.12rem}
+  .spx p{margin:0 0 10px;font-size:.82rem;line-height:1.4}
+  .spx label{margin:0 0 8px}
+  .spx label>span{margin:0 0 3px;font-size:.64rem}
+  .spx input[type=text],.spx input[type=email],.spx input[type=tel],.spx select{height:42px;border-radius:10px;font-size:16px}
+  .spx-two{gap:8px}
+  .spx .spx-note{margin:2px 0 6px;font-size:.66rem;line-height:1.4}
+  .spx label.spx-ok{margin:4px 0 10px}.spx .spx-ok>span{font-size:.7rem;line-height:1.4}
+  .spx-go{min-height:46px}
+  .spx-later{margin-top:6px}
+}
+@keyframes spxUp{from{transform:translateY(40%)}to{transform:none}}
 </style>
 <div class="spx-wrap" id="spx" role="dialog" aria-modal="true" aria-labelledby="spx-t" hidden>
   <div class="spx">
@@ -93,11 +110,11 @@ add_action( 'wp_footer', function () {
       <h2 id="spx-t">Ready to feel like <span>yourself</span> again?</h2>
       <p>Leave your details and Shashi will send you the invite for her next live webinar.</p>
       <form novalidate>
-        <label><span>Your name</span><input type="text" name="name" autocomplete="name" required></label>
         <div class="spx-two">
+          <label><span>Your name</span><input type="text" name="name" autocomplete="name" required></label>
           <label><span>City</span><input type="text" name="city" autocomplete="address-level2" required></label>
-          <label><span>Email</span><input type="email" name="email" autocomplete="email" inputmode="email" required></label>
         </div>
+        <label><span>Email</span><input type="email" name="email" autocomplete="email" inputmode="email" required></label>
         <label><span>WhatsApp number</span>
           <span class="spx-row" style="display:flex;text-transform:none;letter-spacing:0">
             <select name="cc" aria-label="Country code">
