@@ -73,7 +73,7 @@
     });
   } else { document.documentElement.classList.remove('js'); }
 
-  /* registered: every Join now button opens her own page instead */
+  /* registered: every Register button opens her own page instead */
   function mine(token) {
     if (token) { try { localStorage.setItem('sp-webinar-token', token); } catch (x) {} }
     document.querySelectorAll('[data-go]').forEach(function (a) {
@@ -93,15 +93,19 @@
     $('f-dur').textContent = w.duration || '';
     if (w.start !== undefined) START = Number(w.start) || 0;
     tick();
+    /* free: "Register FREE" with the usual price struck through; paid: "Register Now" and the price */
+    document.querySelectorAll('[data-go]').forEach(function (a) {
+      if (a.getAttribute('href') !== '/webinar/my/') a.querySelector('[data-t]').textContent = W.fee > 0 ? 'Register Now' : 'Register FREE';
+    });
     document.querySelectorAll('[data-fee]').forEach(function (b) {
       b.textContent = '';
-      if (!W.fee && W.usual) { var s = document.createElement('s'); s.textContent = inr(W.usual); b.appendChild(s); b.appendChild(document.createTextNode(' ')); }
-      b.appendChild(document.createTextNode(W.fee > 0 ? inr(W.fee) : 'Free'));
+      if (W.fee > 0) { b.textContent = inr(W.fee); }
+      else if (W.usual) { var s = document.createElement('s'); s.textContent = inr(W.usual); b.appendChild(s); }
     });
     $('w-offer').hidden = W.fee > 0; $('w-offer').textContent = W.usual ? 'Free for a limited time' : 'Free to join';
     $('st-pay').hidden = !(W.fee > 0); step(STEP);
     if (!REG) { $('reg-sub').textContent = W.fee > 0 ? 'Fill this in, pay ' + inr(W.fee) + ' by UPI, and your Zoom link comes on WhatsApp.' : 'Fill this in, and your Zoom link comes on WhatsApp.'; }
-    $('faq-join').textContent = W.fee > 0 ? 'Press Join now, register, pay, and enter your UPI transaction ID. Shashi checks the payment.' : 'Press Join now and register.';
+    $('faq-join').textContent = W.fee > 0 ? 'Press Register Now, fill in the form, pay, and enter your UPI transaction ID. Shashi checks the payment.' : 'Press Register FREE and fill in the form.';
     resume();
   }).catch(function () {});
 
