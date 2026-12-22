@@ -1665,6 +1665,14 @@ See you inside: " . home_url( '/member-space/' ) );
 		if ( is_wp_error( $consent ) ) {
 			return $consent;
 		}
+		// age group and the biggest challenge, asked on the form since 22 Dec 2026 (a page opened before sends neither)
+		$choices   = sp_g_webinar_choices();
+		$age       = (string) $req->get_param( 'age' );
+		if ( '' !== $age && ! in_array( $age, $choices['age'], true ) ) {
+			return sp_g_err( 'sp_age', 'Please choose your age group.' );
+		}
+		$challenge = (string) $req->get_param( 'challenge' );
+		$challenge = in_array( $challenge, $choices['topics'], true ) ? $challenge : '';
 		// someone already registered gets her details back, never an error - checked before the rate limit
 		// (it has its own, wider limit, so nobody can run through a list of numbers)
 		if ( ! sp_g_throttle( 'webagain', 30, HOUR_IN_SECONDS ) ) {
@@ -1682,7 +1690,7 @@ See you inside: " . home_url( '/member-space/' ) );
 			'id' => 'W-' . strtoupper( wp_generate_password( 5, false ) ), 'webinar' => $w['title'] . ( $w['date'] ? ' - ' . $w['date'] : '' ),
 			'first' => $prof['first'], 'last' => $prof['last'], 'phone' => $phone, 'email' => $email,
 			'city' => substr( sanitize_text_field( (string) $req->get_param( 'city' ) ), 0, 60 ),
-			'occupation' => $prof['occupation'], 'concern' => $prof['concern'],
+			'occupation' => $prof['occupation'], 'concern' => $prof['concern'], 'age' => $age, 'challenge' => $challenge,
 			'fee' => $w['fee'], 'status' => $w['fee'] > 0 ? 'unpaid' : 'registered', 'utr' => '',
 			'source' => substr( sanitize_text_field( (string) $req->get_param( 'source' ) ), 0, 120 ),
 			'uid' => get_current_user_id(), 'at' => time(), 'consent' => $consent,
@@ -1696,6 +1704,7 @@ See you inside: " . home_url( '/member-space/' ) );
 				implode( "\n", array( 'New registration from the webinar page.', '', 'Webinar: ' . $row['webinar'],
 					'Name: ' . $prof['first'] . ' ' . $prof['last'], 'WhatsApp: ' . $phone . ' - https://wa.me/' . preg_replace( '/\D/', '', $phone ),
 					'Email: ' . ( $email ? $email : '-' ), 'City: ' . ( $row['city'] ? $row['city'] : '-' ), 'Occupation: ' . ( $row['occupation'] ? $row['occupation'] : '-' ),
+					'Age group: ' . ( $age ? $age : '-' ), 'Biggest challenge: ' . ( $challenge ? $challenge : '-' ),
 					'Fee: ' . ( $row['fee'] > 0 ? 'Rs ' . $row['fee'] . ' - waiting for payment' : 'free' ), 'Came from: ' . ( $row['source'] ? $row['source'] : '-' ),
 					$row['concern'] ? "\nWhat she is going through (confidential):\n" . $row['concern'] : '', '', 'All registrations: ' . 'https://members.shashipallava.com/#/admin-webinar' ) ),
 				array( 'Content-Type: text/plain; charset=UTF-8' ) );
@@ -2081,8 +2090,12 @@ See you inside: " . home_url( '/member-space/' ) );
 			'Age group', 'Gender', 'Marital status', 'Children', 'Wants to work on', 'Since', 'Coached before', 'About her', 'What feels heaviest', 'What she wants to change', 'Question for Shashi' ) );
 		foreach ( get_option( 'sp_g_webinar_regs', array() ) as $r ) {
 			$a = isset( $r['about'] ) ? $r['about'] : array();
-			$g = function ( $k ) use ( $a ) {
-				return isset( $a[ $k ] ) ? ( is_array( $a[ $k ] ) ? implode( ', ', $a[ $k ] ) : $a[ $k ] ) : '';
+			$g = function ( $k ) use ( $a, $r ) {
+				if ( empty( $a[ $k ] ) ) { // before the profile: what the registration form asked
+					$k = array( 'age' => 'age', 'topics' => 'challenge' )[ $k ] ?? '';
+					return $k && ! empty( $r[ $k ] ) ? $r[ $k ] : '';
+				}
+				return is_array( $a[ $k ] ) ? implode( ', ', $a[ $k ] ) : $a[ $k ];
 			};
 			$rows[] = array( $r['id'], $r['webinar'], $r['first'], $r['last'], ltrim( $r['phone'], '+' ), $r['email'], $r['city'], $r['occupation'],
 				$r['fee'], $r['status'], $r['utr'], $r['source'], wp_date( 'Y-m-d H:i', $r['at'] ),

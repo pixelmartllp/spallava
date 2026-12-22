@@ -90,12 +90,20 @@
     if (w.title) { all('[data-title]', w.title); document.title = w.title + ' - Live webinar with Shashi Pallava'; }
     if (w.date) all('[data-date]', w.date);
     if (w.time) all('[data-time]', w.time);
+    // "11:00 AM - 1:00 PM IST" from the start and the length (the creative shows the range)
+    var mins = 0, du = String(w.duration || '').toLowerCase(), hm = du.match(/([\d.]+)\s*h/), mm = du.match(/([\d.]+)\s*m(?!o)/);
+    if (hm) mins += parseFloat(hm[1]) * 60; if (mm) mins += parseFloat(mm[1]);
+    if (w.start && mins) {
+      var t = function (s) { return new Date(s * 1000).toLocaleTimeString('en-US', { timeZone: 'Asia/Kolkata', hour: 'numeric', minute: '2-digit' }); };
+      all('[data-span]', t(Number(w.start)) + ' \u2013 ' + t(Number(w.start) + mins * 60) + ' IST');
+    } else if (w.time) all('[data-span]', w.time);
+    all('[data-feetxt]', w.fee > 0 ? inr(w.fee) : 'FREE');
     $('f-dur').textContent = w.duration || '';
     if (w.start !== undefined) START = Number(w.start) || 0;
     tick();
     /* free: "Register FREE" with the usual price struck through; paid: "Register Now" and the price */
     document.querySelectorAll('[data-go]').forEach(function (a) {
-      if (a.getAttribute('href') !== '/webinar/my/') a.querySelector('[data-t]').textContent = W.fee > 0 ? 'Register Now' : 'Register FREE';
+      if (W.fee > 0 && a.getAttribute('href') !== '/webinar/my/') a.querySelector('[data-t]').textContent = 'Register Now';
     });
     document.querySelectorAll('[data-fee]').forEach(function (b) {
       b.textContent = '';
@@ -104,7 +112,8 @@
     });
     $('w-offer').hidden = W.fee > 0; $('w-offer').textContent = W.usual ? 'Free for a limited time' : 'Free to join';
     $('st-pay').hidden = !(W.fee > 0); step(STEP);
-    if (!REG) { $('reg-sub').textContent = W.fee > 0 ? 'Fill this in, pay ' + inr(W.fee) + ' by UPI, and your Zoom link comes on WhatsApp.' : 'Fill this in, and your Zoom link comes on WhatsApp.'; }
+    if (!REG) { $('reg-sub').textContent = W.fee > 0 ? 'Fill this in, pay ' + inr(W.fee) + ' by UPI, and your Zoom link comes on WhatsApp.' : 'Take the first step towards a healthier relationship mindset. Fill in your details below to secure your free registration.'; }
+    if (W.fee > 0) { $('reg-h').textContent = 'Reserve your webinar seat'; $('reg-btn').textContent = 'Register Now'; }
     $('faq-join').textContent = W.fee > 0 ? 'Press Register Now, fill in the form, pay, and enter your UPI transaction ID. Shashi checks the payment.' : 'Press Register FREE and fill in the form.';
     resume();
   }).catch(function () {});
@@ -125,13 +134,14 @@
   form.addEventListener('submit', function (e) {
     e.preventDefault();
     var d = {};
-    ['name', 'cc', 'phone', 'email', 'hp_x7'].forEach(function (k) { d[k] = (form.elements[k].value || '').trim(); });
+    ['name', 'cc', 'phone', 'email', 'age', 'challenge', 'hp_x7'].forEach(function (k) { d[k] = (form.elements[k].value || '').trim(); });
     d.consent = form.elements.consent.checked ? 1 : 0;
     d.source = source();
     var bad = '';
     if (d.name.length < 2) bad = 'Please enter your name.';
     else if (d.phone.replace(/\D/g, '').length < 6) bad = 'Please enter your mobile number.';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) bad = 'Please enter your email address - your joining link comes there.';
+    else if (!d.age) bad = 'Please choose your age group.';
     else if (!d.consent) bad = 'Please tick the box to agree - we need your consent to register you.';
     if (bad) { msg.textContent = bad; return; }
     msg.textContent = ''; btn.disabled = true; btn.textContent = 'Saving…';
@@ -139,11 +149,15 @@
       REG = { id: r.id, fee: r.fee, first: r.first || d.name.split(/\s+/)[0], phone: '+' + d.cc + ' ' + d.phone, key: r.key, paid: r.status === 'payment_sent' || r.status === 'paid', w: W.title + W.date, again: !!r.again };
       keep(); mine(r.token);
       form.hidden = true;
+      // what she chose here is already filled in on About You
+      var ab = $('ab').elements;
+      if (d.age && !ab.age.value) ab.age.value = d.age;
+      if (d.challenge) Array.prototype.forEach.call($('ab').querySelectorAll('[name=topics]'), function (c) { if (c.value === d.challenge) c.checked = true; });
       if (r.again) { REG.yay = true; } else { track('Lead', { content_name: W.title, value: r.fee || 0, currency: 'INR' }); }
       // already registered: her details, never an error. With the about form still empty (and the key) she can fill it in
       if (r.again && (r.about || !r.key) && !(r.fee > 0 && !REG.paid)) { showAlready(r); return; }
       if (r.fee > 0 && !REG.paid) { showPay(); } else { showAbout(); }
-    }).catch(function (x) { msg.textContent = x.message; btn.disabled = false; btn.textContent = 'Register now'; });
+    }).catch(function (x) { msg.textContent = x.message; btn.disabled = false; btn.textContent = W.fee > 0 ? 'Register Now' : 'Register FREE Now'; });
   });
 
   /* the heading of the new step at the top of the screen; a second time once the phone's keyboard has gone */

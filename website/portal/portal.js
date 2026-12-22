@@ -615,7 +615,7 @@
   function adminPage(r) {
     var box = h('div', null, [h('p', { class: 'sub', text: 'Loading…' })]);
     shell(r, ADMIN.filter(function (a) { return a[0] === r; })[0][1], [box]);
-    lazy(box, 'SPAdmin', 'admin.js?v=1', function () { window.SPAdmin(box, h, api, r.replace(/^admin-?/, '') || 'overview'); });
+    lazy(box, 'SPAdmin', 'admin.js?v=2', function () { window.SPAdmin(box, h, api, r.replace(/^admin-?/, '') || 'overview'); });
   }
   /* she has paid: Shashi checks it and confirms the account - or could not */
   function waiting() {

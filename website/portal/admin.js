@@ -302,7 +302,7 @@
         box.appendChild(h('div', { class: 'spg-li' }, [pic, h('div', { style: pic ? 'flex:1' : null }, [
           h('p', null, [h('span', { class: 'spg-chip ' + (r.status === 'paid' || r.status === 'registered' ? 'done' : 'pending'), text: names[r.status] || r.status }), ' ', h('b', { text: r.first + ' ' + r.last }),
             ' · ', h('a', { href: wa, target: '_blank', rel: 'noopener', style: 'color:inherit', text: r.phone })]),
-          h('p', { class: 'w', text: [r.id, r.email, r.city, r.occupation, r.status !== 'registered' && r.fee ? '\u20B9' + r.fee : 'free', r.utr ? 'UPI ref ' + r.utr : '', r.source ? 'from ' + r.source : '', when(r.at), r.opened ? 'opened their joining link ' + when(r.opened) : ''].filter(Boolean).join(' · ') }),
+          h('p', { class: 'w', text: [r.id, r.email, r.city, r.occupation, r.age && !(r.about && r.about.age) ? 'age ' + r.age : '', r.challenge ? 'biggest challenge: ' + r.challenge : '', r.status !== 'registered' && r.fee ? '\u20B9' + r.fee : 'free', r.utr ? 'UPI ref ' + r.utr : '', r.source ? 'from ' + r.source : '', when(r.at), r.opened ? 'opened their joining link ' + when(r.opened) : ''].filter(Boolean).join(' · ') }),
           r.concern ? h('p', { class: 'w', html: '<b>Confidential:</b> ' }, [document.createTextNode(r.concern)]) : null,
           aboutBox(r.about)]), acts]));
       });

@@ -184,6 +184,14 @@ ok( 'webinar needs consent', call( '/webinar/register', array_merge( $wr, array(
 $r = call( '/webinar/register', array_merge( $wr, array( 'first_name' => '', 'last_name' => '', 'name' => 'Asha', 'website' => 'shashipallava.com' ) ) );
 ok( 'one name is enough, and a browser that fills "website" is not a bot', is_array( $r ) && 'Asha' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['first'] );
 ok( 'free webinar: registered straight away', is_array( $r ) && 'registered' === $r['status'] && 0 === $r['fee'] );
+ok( 'a registration from an older page has no age group or challenge', '' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['age'] && '' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['challenge'] );
+ok( 'registration: an age group from the list only', call( '/webinar/register', array_merge( $wr, array( 'phone' => '9814012399', 'email' => 'z@example.com', 'age' => '50-60' ) ) ) instanceof WP_Error );
+$keep_regs = $GLOBALS['opts']['sp_g_webinar_regs'];
+$rc = call( '/webinar/register', array_merge( $wr, array( 'phone' => '9814012398', 'email' => 'y@example.com', 'age' => '31-35', 'challenge' => 'Setting boundaries' ) ) );
+ok( 'registration keeps the age group and the biggest challenge, and tells Shashi', is_array( $rc ) && '31-35' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['age'] && 'Setting boundaries' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['challenge'] && false !== strpos( implode( ' ', array_column( $GLOBALS['mails'], 2 ) ), 'Biggest challenge: Setting boundaries' ) );
+$rc2 = call( '/webinar/register', array_merge( $wr, array( 'phone' => '9814012397', 'email' => 'x@example.com', 'challenge' => 'made up' ) ) );
+ok( 'an unknown challenge is dropped', is_array( $rc2 ) && '' === $GLOBALS['opts']['sp_g_webinar_regs'][0]['challenge'] );
+$GLOBALS['opts']['sp_g_webinar_regs'] = $keep_regs;
 $again = call( '/webinar/register', $wr );
 ok( 'the same number and email again: one registration', $again['id'] === $r['id'] && 1 === count( $GLOBALS['opts']['sp_g_webinar_regs'] ) );
 $ab = array( 'id' => $r['id'], 'key' => $r['key'], 'age' => '34', 'gender' => 'Woman', 'marital' => 'Married', 'city' => 'Mohali', 'occupation' => 'Teacher', 'topics' => array( 'Overthinking', 'made up' ), 'children' => 'nine', 'about' => 'Two kids.', 'consent' => 1 );
