@@ -896,13 +896,13 @@ title/description no longer say Silver/Gold/Platinum. Generator:
 plugin "video-conferencing-with-zoom-api" 4.7.0 stores them, we only read):
 - Server-to-Server OAuth app "Shashi Pallava" (options `vczapi_oauth_*`):
   scopes meeting write/update/read/invitation/registrant/past_meeting, report
-  participants/history, user read - all `:admin`. **No delete or list scope**
-  (add `meeting:delete:meeting:admin` / `meeting:read:list_meetings:admin` if
-  ever needed). Our own token cache: transient `sp_g_zoom_token`.
+  participants/history, user read - all `:admin`. Since 22 Dec 2026 (Shashi's
+  account) it also has `meeting:delete:meeting:admin`, so portal Cancel works;
+  still no `meeting:read:list_meetings:admin`. Our own token cache: transient `sp_g_zoom_token`.
 - General app "Shashi Pallava Web" (user-managed, Meeting SDK on, unpublished,
   Development credentials) -> `vczapi_sdk_key` / `vczapi_sdk_secret_key`.
   Unpublished is fine: it joins meetings of its own account only.
-- **22 Dec 2026: moved to Shashi's own Zoom account (shashipallava@gmail.com, Pro, type 2)**; the owner made both apps again there and entered the keys. The webinar meeting was re-created on it (84529441559). Before switching accounts, delete the transients `sp_g_zoom_token` and `sp_g_zoom_plan`, then run `sp_g_webinar_zoom_sync( true )`. To check the Meeting SDK keys, join the meeting headless with a signature from `sp_g_zoom_sdk_sig()`: "waiting for host" means they are good, and error 3712 means the key and secret do not match.
+- **22 Dec 2026: moved to Shashi's own Zoom account (shashipallava@gmail.com, Pro, type 2)**; the owner made both apps again there and entered the keys. The webinar meeting was re-created on it (84529441559). Before switching accounts, delete the transients `sp_g_zoom_token` and `sp_g_zoom_plan`, then run `sp_g_webinar_zoom_sync( true )`. To check the Meeting SDK keys, join the meeting headless with a signature from `sp_g_zoom_sdk_sig()`: "waiting for host" means they are good, and error 3712 means the key and secret do not match. Checked 22 Dec 2026 on Shashi's "Shashi Pallava General App" (Development keys, Embed > Meeting SDK on): the first keys entered were another app's (3712); after re-entering them a headless join reached "Waiting for the host" on 84529441559.
 - Before that: the piXelmart account (Basic) on 3 Dec 2026: meetings cut at 40 minutes,
   participant reports need Pro. Owner told: buy Pro before a 90-minute webinar.
 
@@ -1217,6 +1217,28 @@ microphone, `img/shashi-mic-{560,820,1087}.webp`, from
   (the status on screen); if it changed meanwhile the server answers 409.
   Nobody is messaged. The joining link, login and photo go with it.
 - Deploy the portal files before `push_game.py` when both change.
+
+## 7z. "Complete your profile" message and link (23 Dec 2026)
+
+Owner: someone who registers gets a message (already true: `confirmed` by email
+and WhatsApp, then the community invitation), and someone who has not filled
+in the profile gets a message with a link.
+- **Link**: `/webinar/my/?p=<reg id>.<sp_g_webinar_my_key()>#about` (HMAC, 24
+  chars, separate from the joining token). `POST /webinar/login/link {p}`
+  returns a 30-day session + My Webinar; `my.js` stores it, clears the address
+  bar and opens the profile form. Personal, like the joining link.
+- **When**: the five-minute tick (`sp_g_webinar_profile_nudge()`), once, to a
+  registered/paid row of the current webinar with no `about`, 30 minutes after
+  registering, never in the last hour before the start. Email always; the
+  confirmation email also carries the link.
+- **WhatsApp** trigger `webinar_profile` (First name, Webinar, Profile link).
+  Needs a template of that name on Shashi's number: piXelmart repo
+  `tools/wa_templates_webinar.php` has it (added 23 Dec, run with `send` on
+  pixelmart.in). Until piXelmart's status call says it is ready
+  (`sp_g_wa_ready()`, checked hourly, option `sp_g_wa_otp.ready`), only the
+  email goes; after that the WhatsApp follows for those still without a
+  profile (3 tries at most, `sent.profile.tries`).
+- First run, 23 Dec: 6 of 9 registrations had no profile; 6 emails sent.
 
 ## 8. Sharing
 

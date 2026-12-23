@@ -211,5 +211,14 @@
     if (t) api('/mine', { token: t, logout: 1 }).catch(function () {});
     login(false);
   });
-  if (token()) load(); else login(false);
+  /* the link in the "complete your profile" message (?p=ID.key) logs her in without a code, then opens the form */
+  var link = new URLSearchParams(location.search).get('p');
+  if (link) {
+    try { history.replaceState(null, '', location.pathname); } catch (e) {}
+    api('/login/link', { p: link }).then(function (j) {
+      token(j.token); home(j);
+      var panel = app.querySelector('#about');
+      if (panel && j.next && !j.next.about) edit(j.next, panel); else if (panel) panel.scrollIntoView({ block: 'start' });
+    }).catch(function (x) { if (token()) load(); else login(false, x.message); });
+  } else if (token()) load(); else login(false);
 })();

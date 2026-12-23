@@ -433,7 +433,18 @@ function sp_g_otp_wa_check() {
 	}
 }
 function sp_g_otp_wa_note( $b ) {
-	update_option( 'sp_g_wa_otp', array( 'ok' => isset( $b['triggers']['login_otp'] ) && '' === (string) $b['triggers']['login_otp'], 'at' => time() ), true );
+	$ready = array();
+	foreach ( ( isset( $b['triggers'] ) && is_array( $b['triggers'] ) ? $b['triggers'] : array() ) as $k => $v ) {
+		if ( '' === (string) $v ) {
+			$ready[] = $k;
+		}
+	}
+	update_option( 'sp_g_wa_otp', array( 'ok' => in_array( 'login_otp', $ready, true ), 'ready' => $ready, 'at' => time() ), true );
+}
+/** piXelmart said, within the hour, that this trigger has an approved template */
+function sp_g_wa_ready( $trigger ) {
+	$s = get_option( 'sp_g_wa_otp', array() );
+	return sp_g_whatsapp_on() && ! empty( $s['ready'] ) && in_array( $trigger, $s['ready'], true );
 }
 
 /** every account with this number */
@@ -1632,6 +1643,25 @@ See you inside: " . home_url( '/member-space/' ) );
 		$who = sp_g_webinar_who( $req );
 		return is_wp_error( $who ) ? $who : sp_g_webinar_login_verify( $who, preg_replace( '/\D/', '', (string) $req->get_param( 'code' ) ) );
 	} ) );
+	/* the link in the "complete your profile" message: it opens My Webinar for that registration
+	   without a code (owner, 23 Dec 2026). The link is personal, like the joining link. */
+	register_rest_route( $ns, '/webinar/login/link', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
+		$p  = explode( '.', (string) $req->get_param( 'p' ) );
+		$id = strtoupper( sanitize_text_field( $p[0] ) );
+		if ( ! sp_g_throttle( 'weblink', 30, HOUR_IN_SECONDS ) ) {
+			return sp_g_err( 'sp_slow', 'Too many tries from here. Please try again later.', 429 );
+		}
+		if ( 2 !== count( $p ) || '' === $id || ! hash_equals( sp_g_webinar_my_key( $id ), (string) $p[1] ) ) {
+			return sp_g_err( 'sp_login', 'This link did not work. Please log in with your WhatsApp number.', 401 );
+		}
+		foreach ( get_option( 'sp_g_webinar_regs', array() ) as $r ) {
+			if ( $r['id'] === $id ) {
+				$who = array( 'id', $id );
+				return array( 'token' => sp_g_webinar_session( $who ) ) + sp_g_webinar_mine( $who );
+			}
+		}
+		return sp_g_err( 'sp_login', 'This link did not work. Please log in with your WhatsApp number.', 401 );
+	} ) );
 	register_rest_route( $ns, '/webinar/mine', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
 		$key = 'sp_wses_' . hash( 'sha256', (string) $req->get_param( 'token' ) );
 		$who = strlen( (string) $req->get_param( 'token' ) ) === 40 ? get_transient( $key ) : false;
@@ -2312,6 +2342,14 @@ function sp_g_webinar_about_key( $id ) {
 	return substr( hash_hmac( 'sha256', 'webinar-about-' . $id, wp_salt( 'auth' ) ), 0, 24 );
 }
 
+/** her own link to My Webinar's profile, no code needed (/webinar/login/link) */
+function sp_g_webinar_my_key( $id ) {
+	return substr( hash_hmac( 'sha256', 'webinar-my-' . $id, wp_salt( 'auth' ) ), 0, 24 );
+}
+function sp_g_webinar_profile_url( $r ) {
+	return home_url( '/webinar/my/?p=' . $r['id'] . '.' . sp_g_webinar_my_key( $r['id'] ) . '#about' );
+}
+
 /** the choices; webinar/index.html shows the same words */
 function sp_g_webinar_choices() {
 	return array(
@@ -2611,6 +2649,7 @@ function sp_g_whatsapp_triggers() {
 		'webinar_1h'        => array( 'First name', 'Webinar', 'Time', 'Joining link' ),
 		'webinar_10m'       => array( 'First name', 'Webinar', 'Joining link' ),
 		'webinar_community' => array( 'First name', 'Community link' ),
+		'webinar_profile'   => array( 'First name', 'Webinar', 'Profile link' ),
 	);
 }
 
@@ -2626,6 +2665,7 @@ function sp_g_webinar_wa_row( $kind, $r, $w ) {
 		'1h'        => array( $r['first'], $w['title'], $w['time'] ? $w['time'] : $when, $link ),
 		'10m'       => array( $r['first'], $w['title'], $link ),
 		'community' => array( $r['first'], SP_G_WA_COMMUNITY ),
+		'profile'   => array( $r['first'], $w['title'], sp_g_webinar_profile_url( $r ) ),
 	);
 	return array( 'to' => $r['phone'], 'values' => $vals[ $kind ], 'ref' => 'webinar-' . $r['id'] . '-' . $kind );
 }
@@ -2670,6 +2710,10 @@ function sp_g_webinar_message( $kind, $r, $w ) {
 		case '1h':
 			return array( 'Starting in 1 hour: ' . $w['title'], $hi . $w['title'] . ' starts in one hour' . ( $w['time'] ? ' (' . $w['time'] . ')' : '' ) . ".\n\n"
 				. ( $link ? 'Your joining link: ' . $link . "\n\nIt opens 30 minutes before the start. On a laptop you can join right in the browser; on a phone, the Zoom app is smoothest - the page has a button for both." : 'Your joining link comes before we start.' ) . $help );
+		case 'profile':
+			return array( 'One step left: your profile for ' . $w['title'], $hi . 'Thank you for registering for ' . $w['title'] . ( $when ? ' on ' . $when : '' ) . ".\n\n"
+				. "Before the session, Shashi would like to know a little about you - what feels heaviest right now, and the one question you want to ask her live. It takes about two minutes, and only Shashi reads it.\n\n"
+				. 'Complete your profile: ' . sp_g_webinar_profile_url( $r ) . "\n\nThe link opens your page directly, no code needed. It is only for you, so please do not share it." . $help );
 		case '10m':
 			return array( 'Starting in 10 minutes: ' . $w['title'], $hi . 'We are about to begin - ' . $w['title'] . " starts in ten minutes.\n\n"
 				. ( $link ? 'Join now: ' . $link : 'Message Shashi on WhatsApp for the link: https://wa.me/919876732099' ) . "\n\nSee you inside." );
@@ -2767,6 +2811,9 @@ function sp_g_webinar_tick( $now = null ) {
 		// marked one by one: if this run is cut short, the next one carries on from here
 		sp_g_webinar_mark( array( $r['id'] => array( 'sent' => array( $kind => $r['sent'][ $kind ] ), 'tok' => $r['tok'] ) ) );
 	}
+	if ( $real ) {
+		sp_g_webinar_profile_nudge( $all, $w, $key, $start, $now );
+	}
 	if ( $invite ) {
 		$rows = array();
 		foreach ( $invite as $i => $r ) {
@@ -2780,6 +2827,44 @@ function sp_g_webinar_tick( $now = null ) {
 	}
 	return $sent;
 }
+/** "complete your profile" (owner, 23 Dec 2026): once, by email and WhatsApp, to a confirmed
+    registration with no profile, 30 minutes after registering, never in the last hour. A WhatsApp
+    that could not go (no approved template yet) is sent later, when piXelmart says it is ready. */
+function sp_g_webinar_profile_nudge( $all, $w, $key, $start, $now ) {
+	if ( $now > $start - HOUR_IN_SECONDS ) {
+		return;
+	}
+	$wa_ok = sp_g_wa_ready( 'webinar_profile' );
+	$todo  = array();
+	foreach ( $all as $r ) {
+		if ( $r['webinar'] !== $key || ! in_array( $r['status'], array( 'registered', 'paid' ), true ) || ! empty( $r['about'] )
+			|| ( ! empty( $r['at'] ) && $now - $r['at'] < 30 * MINUTE_IN_SECONDS ) ) {
+			continue;
+		}
+		$s = isset( $r['sent']['profile'] ) ? $r['sent']['profile'] : null;
+		if ( ! $s || ( $wa_ok && empty( $s['wa'] ) && ( isset( $s['tries'] ) ? $s['tries'] : 0 ) < 3 ) ) {
+			$todo[] = $r;
+		}
+		if ( count( $todo ) >= 20 ) {
+			break; // the rest in the next run
+		}
+	}
+	foreach ( $todo as $r ) {
+		if ( empty( $r['tok'] ) ) {
+			$r['tok'] = wp_generate_password( 24, false );
+		}
+		$wa = $wa_ok ? sp_g_whatsapp( 'webinar_profile', array( $r['id'] => sp_g_webinar_wa_row( 'profile', $r, $w ) ) )[ $r['id'] ] : false;
+		if ( empty( $r['sent']['profile'] ) ) {
+			unset( $r['sent']['profile'] );
+			sp_g_webinar_send( 'profile', $r, $w, $wa );
+		} else {
+			$r['sent']['profile']['wa']    = (bool) $wa;
+			$r['sent']['profile']['tries'] = ( isset( $r['sent']['profile']['tries'] ) ? $r['sent']['profile']['tries'] : 0 ) + 1;
+		}
+		sp_g_webinar_mark( array( $r['id'] => array( 'sent' => array( 'profile' => $r['sent']['profile'] ), 'tok' => $r['tok'] ) ) );
+	}
+}
+
 add_filter( 'cron_schedules', function ( $s ) {
 	$s['sp_five'] = array( 'interval' => 5 * MINUTE_IN_SECONDS, 'display' => 'Every 5 minutes' );
 	return $s;
@@ -2804,6 +2889,7 @@ function sp_g_webinar_confirm_text( $first, $w, $r = null ) {
 		. ( $w['duration'] ? 'It runs for ' . $w['duration'] . ".\n\n" : '' )
 		. ( $join ? 'Your personal joining link: ' . $join . "\nIt opens 30 minutes before we start - in your browser or the Zoom app. It is only for you.\n\n" : '' )
 		. ( $r && sp_g_gcal_url( $r, $w ) ? 'Add it to your Google Calendar: ' . sp_g_gcal_url( $r, $w ) . "\n(The invite attached to this email does the same in Gmail, Apple and Outlook calendars.)\n\n" : '' )
+		. ( $r && ! empty( $r['id'] ) && empty( $r['about'] ) ? 'One more step: tell Shashi a little about yourself, so she can prepare for you (about two minutes, confidential): ' . sp_g_webinar_profile_url( $r ) . "\n\n" : '' )
 		. "You will get reminders 24 hours, 1 hour and 10 minutes before, with the joining link. Keep this email - and if you have a question, simply reply to it.\n\n"
 		. 'See you there: ' . home_url( '/webinar/' );
 }

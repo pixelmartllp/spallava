@@ -355,7 +355,7 @@ ok( 'no key: emails go, nothing is asked of piXelmart', 1 === count( $GLOBALS['m
 ok( 'a wrong-looking key is refused', call( '/admin/whatsapp', array( 'key' => 'abc' ) ) instanceof WP_Error && array() === $GLOBALS['wa'] );
 $key = 'pmwa_' . str_repeat( 'k', 40 );
 $r = call( '/admin/whatsapp', array( 'key' => $key ) );
-ok( 'the key is checked, kept, the triggers announced and the missing ones named', 8 === count( $GLOBALS['wa'][0][1]['triggers'] ) && is_array( $r ) && sp_g_whatsapp_on() && 7 === count( $r['missing'] ) && ! isset( $r['key'] ) );
+ok( 'the key is checked, kept, the triggers announced and the missing ones named', 9 === count( $GLOBALS['wa'][0][1]['triggers'] ) && is_array( $r ) && sp_g_whatsapp_on() && 8 === count( $r['missing'] ) && ! isset( $r['key'] ) );
 
 $GLOBALS['wa'] = array(); $GLOBALS['mails'] = array();
 $all = array();
@@ -375,13 +375,36 @@ sp_g_webinar_tick();
 ok( '... the next run sends nothing again', array() === $GLOBALS['wa'] && array() === $GLOBALS['mails'] );
 
 $at( 3 * DAY_IN_SECONDS );
-$GLOBALS['opts']['sp_g_webinar_regs'] = array( $reg( 'W-A', '+91 9812345678', 'paid', array( 'confirmed' => array( 'at' => 1 ) ) ), $reg( 'W-B', '+91 9812345678', 'paid', array( 'confirmed' => array( 'at' => 1 ) ) ), $reg( 'W-C', '+91 9812345679', 'unpaid', array( 'unpaid' => array( 'at' => 1 ) ) ) );
+$GLOBALS['opts']['sp_g_webinar_regs'] = array_map( function ( $r ) { return $r + array( 'about' => array( 'age' => '25-30' ) ); }, array( $reg( 'W-A', '+91 9812345678', 'paid', array( 'confirmed' => array( 'at' => 1 ) ) ), $reg( 'W-B', '+91 9812345678', 'paid', array( 'confirmed' => array( 'at' => 1 ) ) ), $reg( 'W-C', '+91 9812345679', 'unpaid', array( 'unpaid' => array( 'at' => 1 ) ) ) ) );
 $GLOBALS['wa'] = array(); $GLOBALS['mails'] = array();
 sp_g_webinar_tick();
 $s = $sends();
 ok( 'community: one invitation for a number, confirmed people only, no email', 1 === count( $s ) && 'webinar_community' === $s[0][1]['trigger'] && 1 === count( $s[0][1]['rows'] ) && 2 === count( $s[0][1]['rows'][0]['values'] ) && array() === $GLOBALS['mails'] );
 sp_g_webinar_tick();
 ok( '... and never again', 1 === count( $sends() ) );
+
+// "complete your profile" (23 Dec 2026)
+$fresh = $reg( 'W-R', '+91 9812300003', 'paid', array() ); $fresh['at'] = time() - 600;
+$GLOBALS['opts']['sp_g_webinar_regs'] = array( $reg( 'W-P', '+91 9812300001', 'paid', array() ), $reg( 'W-Q', '+91 9812300002', 'paid', array() ) + array( 'about' => array( 'age' => '25-30' ) ),
+	$fresh, $reg( 'W-S', '+91 9812300004', 'unpaid', array() ) );
+sp_g_otp_wa_note( array( 'triggers' => array( 'login_otp' => '', 'webinar_profile' => 'no template' ) ) );
+$GLOBALS['wa'] = array(); $GLOBALS['mails'] = array();
+sp_g_webinar_tick();
+$m = $GLOBALS['mails'];
+ok( 'profile: one email, to the confirmed one with no profile who registered over 30 minutes ago', 1 === count( $m ) && false !== strpos( json_encode( $m ), 'w-p@example.com' ) && false !== strpos( json_encode( $m ), 'webinar\\/my\\/?p=W-P.' ) );
+ok( '... no WhatsApp while piXelmart has no template for it', ! array_filter( $sends(), function ( $c ) { return 'webinar_profile' === $c[1]['trigger']; } ) );
+sp_g_otp_wa_note( array( 'triggers' => array( 'login_otp' => '', 'webinar_profile' => '' ) ) );
+$GLOBALS['wa'] = array(); $GLOBALS['mails'] = array();
+sp_g_webinar_tick();
+$s = array_values( array_filter( $sends(), function ( $c ) { return 'webinar_profile' === $c[1]['trigger']; } ) );
+ok( '... once the template is approved, the WhatsApp follows, without a second email', 1 === count( $s ) && 3 === count( $s[0][1]['rows'][0]['values'] ) && 'webinar-W-P-profile' === $s[0][1]['rows'][0]['ref'] && array() === $GLOBALS['mails'] );
+$GLOBALS['wa'] = array(); $GLOBALS['mails'] = array();
+sp_g_webinar_tick();
+ok( '... and nothing more after that', ! array_filter( $sends(), function ( $c ) { return 'webinar_profile' === $c[1]['trigger']; } ) && array() === $GLOBALS['mails'] );
+$p = 'W-P.' . sp_g_webinar_my_key( 'W-P' );
+$x = call( '/webinar/login/link', array( 'p' => $p ) );
+ok( 'profile link: opens My Webinar for that registration, with a session', is_array( $x ) && 40 === strlen( $x['token'] ) && 'W-P' === $x['next']['id'] );
+ok( '... a changed key, or another id with this key, opens nothing', call( '/webinar/login/link', array( 'p' => 'W-P.' . str_repeat( 'a', 24 ) ) ) instanceof WP_Error && call( '/webinar/login/link', array( 'p' => 'W-Q.' . sp_g_webinar_my_key( 'W-P' ) ) ) instanceof WP_Error );
 
 $row = $reg( 'W-D', '+91 9812345670', 'paid', array() );
 $GLOBALS['wa'] = array(); $GLOBALS['wa_down'] = 1;
