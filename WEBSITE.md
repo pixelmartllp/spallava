@@ -1373,3 +1373,11 @@ The purple-kurta photo (`Sample/Shashi Pallava Purple Kurta.jpg`) is now the onl
 - WP media 720 `2026/12/shashi-pallava-headshot-purple.jpg` (640x640): home "About the Coach", the assistant head, blog author box, SP SEO snippet (6) schema image.
 - Programme pages 700-703 all use `program-unlocking-power.jpg` (the same photo, 800x1000).
 - Edited in place on live page 4, pages 701-703, templates home/single/archive/page and snippet 6; local copies of sp-seo.php, assistant.html and single.body.html follow.
+
+### 7ac. Programme page: One-to-One on top, no prices on the cards (26 Dec 2026)
+Owner's brief: prices show only after "I Want to Know More"; Personal Breakthrough on top as a wide band, the three
+memberships in one row under it; status pills One-to-One Open, Silver Open, Gold Closed, Diamond Locked.
+- Page 595 edited live; `website/pages/programme.html` is now the live copy (the old local file was stale).
+- The pills are plain labels: every "I Want to Know More" still opens its page, where the fee is shown.
+- The detail pages 700-703 lost their 01-04 numbers; 700 says "Silver Membership". "Starter" is still the name
+  elsewhere (home, About, membership, member-space, join-now, blog post 674, the portal and the backend).
