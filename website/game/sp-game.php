@@ -1626,7 +1626,7 @@ See you inside: " . home_url( '/member-space/' ) );
 	   paid in Admin, which emails the confirmation. */
 	register_rest_route( $ns, '/webinar', array( 'methods' => 'GET', 'permission_callback' => $open, 'callback' => function () {
 		$w = sp_g_webinar();
-		return $w + array( 'start' => sp_g_webinar_start( $w ) );
+		return $w + array( 'start' => sp_g_webinar_start( $w ), 'phonepe' => sp_g_pp_ready() );
 	} ) );
 
 	/* My Webinar (/webinar/my/): people who registered see their joining link and their
@@ -3287,3 +3287,303 @@ add_action( 'admin_init', function () {
 	wp_safe_redirect( home_url( '/#play' ) );
 	exit;
 } );
+
+
+/* ---- PhonePe online payment for the webinar (owner, 26 Dec 2026) ----
+   PhonePe Standard Checkout v2 (OAuth). The keys are typed by the owner in the Member
+   Portal admin (Webinar -> PhonePe), never in code. Until they are there, the landing page
+   offers only the UPI QR. A payment is trusted only after PhonePe's own order-status API
+   says COMPLETED for the full fee: the redirect back and the webhook are just reasons to
+   ask. Option sp_g_phonepe {client_id, client_secret, client_version, env, wh_user, wh_pass}. */
+
+function sp_g_pp_conf() {
+	$c = get_option( 'sp_g_phonepe', array() );
+	return ( is_array( $c ) ? $c : array() ) + array( 'client_id' => '', 'client_secret' => '', 'client_version' => '1', 'env' => 'prod', 'wh_user' => '', 'wh_pass' => '' );
+}
+
+function sp_g_pp_ready() {
+	$c = sp_g_pp_conf();
+	return '' !== $c['client_id'] && '' !== $c['client_secret'];
+}
+
+function sp_g_pp_base( $what ) {
+	$uat = 'uat' === sp_g_pp_conf()['env'];
+	if ( 'token' === $what ) {
+		return $uat ? 'https://api-preprod.phonepe.com/apis/pg-sandbox/v1/oauth/token' : 'https://api.phonepe.com/apis/identity-manager/v1/oauth/token';
+	}
+	return $uat ? 'https://api-preprod.phonepe.com/apis/pg-sandbox/checkout/v2' : 'https://api.phonepe.com/apis/pg/checkout/v2';
+}
+
+function sp_g_pp_token( $fresh = false ) {
+	$c   = sp_g_pp_conf();
+	$key = 'sp_g_pp_token_' . md5( $c['env'] . $c['client_id'] );
+	$t   = $fresh ? false : get_transient( $key );
+	if ( $t ) {
+		return $t;
+	}
+	$r = wp_remote_post( sp_g_pp_base( 'token' ), array( 'timeout' => 20,
+		'headers' => array( 'Content-Type' => 'application/x-www-form-urlencoded' ),
+		'body'    => array( 'client_id' => $c['client_id'], 'client_version' => $c['client_version'], 'client_secret' => $c['client_secret'], 'grant_type' => 'client_credentials' ) ) );
+	if ( is_wp_error( $r ) ) {
+		return $r;
+	}
+	$b = json_decode( wp_remote_retrieve_body( $r ), true );
+	if ( empty( $b['access_token'] ) ) {
+		return new WP_Error( 'sp_pp_auth', 'PhonePe did not accept the keys (HTTP ' . wp_remote_retrieve_response_code( $r ) . ').' );
+	}
+	$life = ! empty( $b['expires_at'] ) ? (int) $b['expires_at'] - time() - 120 : 600;
+	set_transient( $key, $b['access_token'], max( 60, min( $life, DAY_IN_SECONDS ) ) );
+	return $b['access_token'];
+}
+
+/** one call to PhonePe; a 401 gets one retry with a fresh token */
+function sp_g_pp( $method, $path, $body = null, $retry = true ) {
+	if ( ! sp_g_pp_ready() ) {
+		return new WP_Error( 'sp_pp_keys', 'Online payment is not switched on yet. Please pay with the UPI QR.' );
+	}
+	$tok = sp_g_pp_token( ! $retry );
+	if ( is_wp_error( $tok ) ) {
+		return $tok;
+	}
+	$args = array( 'method' => $method, 'timeout' => 25, 'headers' => array( 'Authorization' => 'O-Bearer ' . $tok, 'Content-Type' => 'application/json' ) );
+	if ( null !== $body ) {
+		$args['body'] = wp_json_encode( $body );
+	}
+	$r = wp_remote_request( sp_g_pp_base( 'api' ) . $path, $args );
+	if ( is_wp_error( $r ) ) {
+		return $r;
+	}
+	$code = (int) wp_remote_retrieve_response_code( $r );
+	$b    = json_decode( wp_remote_retrieve_body( $r ), true );
+	if ( 401 === $code && $retry ) {
+		return sp_g_pp( $method, $path, $body, false );
+	}
+	if ( $code >= 300 || ! is_array( $b ) ) {
+		return new WP_Error( 'sp_pp', 'PhonePe: ' . ( is_array( $b ) && isset( $b['message'] ) ? $b['message'] : 'error ' . $code ), array( 'status' => 502, 'pp' => is_array( $b ) && isset( $b['code'] ) ? $b['code'] : '' ) );
+	}
+	return $b;
+}
+
+/** the registration with this id and its about-key, or an error */
+function sp_g_pp_reg( $id, $key ) {
+	$id = strtoupper( sanitize_text_field( (string) $id ) );
+	if ( '' === $id || ! hash_equals( sp_g_webinar_about_key( $id ), (string) $key ) ) {
+		return sp_g_err( 'sp_none', 'We could not find that registration. Please register again.', 404 );
+	}
+	wp_cache_delete( 'sp_g_webinar_regs', 'options' );
+	foreach ( get_option( 'sp_g_webinar_regs', array() ) as $r ) {
+		if ( $r['id'] === $id ) {
+			return $r;
+		}
+	}
+	return sp_g_err( 'sp_none', 'We could not find that registration. Please register again.', 404 );
+}
+
+/** start a PhonePe payment for an unpaid registration of the current webinar */
+function sp_g_pp_start( $r ) {
+	$w = sp_g_webinar();
+	if ( 'paid' === $r['status'] ) {
+		return array( 'ok' => true, 'status' => 'paid' );
+	}
+	if ( $r['webinar'] !== sp_g_webinar_key( $w ) || ! in_array( $r['status'], array( 'unpaid', 'payment_sent' ), true ) || ! ( $w['fee'] > 0 ) ) {
+		return sp_g_err( 'sp_state', 'This registration does not need a payment now. Please refresh the page.', 409 );
+	}
+	if ( ! sp_g_throttle( 'ppstart', 12, HOUR_IN_SECONDS ) ) {
+		return sp_g_err( 'sp_slow', 'Too many tries from here. Please pay with the UPI QR instead.', 429 );
+	}
+	$order = 'SPW-' . $r['id'] . '-' . strtoupper( base_convert( (string) time(), 10, 36 ) . wp_generate_password( 3, false ) ); // [A-Z0-9-], unique, well under 63
+	$res   = sp_g_pp( 'POST', '/pay', array(
+		'merchantOrderId' => $order,
+		'amount'          => (int) $w['fee'] * 100,
+		'expireAfter'     => 1200,
+		'metaInfo'        => array( 'udf1' => $r['id'], 'udf2' => substr( $r['webinar'], 0, 200 ) ),
+		'paymentFlow'     => array( 'type' => 'PG_CHECKOUT', 'message' => 'Webinar seat ' . $r['id'],
+			'merchantUrls' => array( 'redirectUrl' => home_url( '/webinar/?pp=' . rawurlencode( $r['id'] ) . '#register' ) ) ),
+	) );
+	if ( is_wp_error( $res ) ) {
+		return $res;
+	}
+	if ( empty( $res['redirectUrl'] ) || ! preg_match( '#^https://[a-z0-9.-]*phonepe\.com/#i', $res['redirectUrl'] ) ) {
+		return sp_g_err( 'sp_pp', 'PhonePe did not open a payment page. Please pay with the UPI QR instead.', 502 );
+	}
+	sp_g_pp_set( $r['id'], array( 'pp' => $order, 'pp_at' => time(), 'fee' => (int) $w['fee'] ) );
+	return array( 'ok' => true, 'url' => $res['redirectUrl'], 'order' => $order );
+}
+
+/** write fields onto one registration, from a fresh read */
+function sp_g_pp_set( $id, $fields ) {
+	wp_cache_delete( 'sp_g_webinar_regs', 'options' );
+	$all = get_option( 'sp_g_webinar_regs', array() );
+	foreach ( $all as &$x ) {
+		if ( $x['id'] === $id ) {
+			$x = array_merge( $x, $fields );
+			$out = $x;
+		}
+	}
+	unset( $x );
+	update_option( 'sp_g_webinar_regs', $all, false );
+	return isset( $out ) ? $out : null;
+}
+
+/** ask PhonePe about the registration's latest order; marks it paid when PhonePe says COMPLETED
+    for the whole fee. Returns {status: paid | pending | failed | none} */
+function sp_g_pp_check( $r ) {
+	if ( 'paid' === $r['status'] ) {
+		return array( 'ok' => true, 'status' => 'paid' );
+	}
+	if ( empty( $r['pp'] ) ) {
+		return array( 'ok' => true, 'status' => 'none' );
+	}
+	$s = sp_g_pp( 'GET', '/order/' . rawurlencode( $r['pp'] ) . '/status?details=false' );
+	if ( is_wp_error( $s ) ) {
+		$d = $s->get_error_data();
+		return is_array( $d ) && 'INVALID_MERCHANT_ORDER_ID' === $d['pp'] ? array( 'ok' => true, 'status' => 'none' ) : $s;
+	}
+	$state = isset( $s['state'] ) ? strtoupper( (string) $s['state'] ) : '';
+	if ( 'COMPLETED' === $state ) {
+		$want = (int) $r['fee'] * 100;
+		if ( (int) $s['amount'] < $want ) {
+			return array( 'ok' => true, 'status' => 'pending', 'note' => 'amount' );
+		}
+		$txn = isset( $s['paymentDetails'][0]['transactionId'] ) ? (string) $s['paymentDetails'][0]['transactionId'] : (string) ( isset( $s['orderId'] ) ? $s['orderId'] : '' );
+		sp_g_pp_paid( $r['id'], $r['pp'], $txn, isset( $s['paymentDetails'][0]['paymentMode'] ) ? (string) $s['paymentDetails'][0]['paymentMode'] : '' );
+		return array( 'ok' => true, 'status' => 'paid' );
+	}
+	if ( 'FAILED' === $state ) {
+		sp_g_pp_set( $r['id'], array( 'pp_failed' => $r['pp'] ) );
+		return array( 'ok' => true, 'status' => 'failed' );
+	}
+	return array( 'ok' => true, 'status' => 'pending' );
+}
+
+/** mark paid once (the redirect, the webhook and the tick can all arrive) and send the confirmation */
+function sp_g_pp_paid( $id, $order, $txn, $mode ) {
+	if ( ! add_option( 'sp_pp_lock_' . $id, time(), '', false ) ) {
+		$t = (int) get_option( 'sp_pp_lock_' . $id );
+		if ( $t > time() - 120 ) {
+			return false; // someone else is marking it right now
+		}
+		update_option( 'sp_pp_lock_' . $id, time(), false );
+	}
+	wp_cache_delete( 'sp_g_webinar_regs', 'options' );
+	$all  = get_option( 'sp_g_webinar_regs', array() );
+	$done = false;
+	foreach ( $all as &$r ) {
+		if ( $r['id'] !== $id || 'paid' === $r['status'] ) {
+			continue;
+		}
+		$r['status']  = 'paid';
+		$r['utr']     = substr( preg_replace( '/[^A-Za-z0-9_-]/', '', $txn ), 0, 40 );
+		$r['via']     = 'phonepe' . ( $mode ? ' ' . strtolower( $mode ) : '' );
+		$r['pp']      = $order;
+		$r['paid_at'] = time();
+		$r['closed']  = time();
+		update_option( 'sp_g_webinar_regs', $all, false );
+		$w = sp_g_webinar();
+		sp_g_webinar_send( 'confirmed', $r, $w );
+		sp_g_webinar_mark( array( $r['id'] => array( 'sent' => $r['sent'], 'tok' => $r['tok'] ) ) );
+		wp_mail( sp_g_conf()['notify'], 'Webinar paid online ' . $id . ': ' . $r['first'] . ' ' . $r['last'],
+			implode( "\n", array( $r['first'] . ' ' . $r['last'] . ' paid Rs ' . $r['fee'] . ' by PhonePe for ' . $r['webinar'] . '.', '',
+				'PhonePe order: ' . $order, 'Transaction: ' . ( $txn ? $txn : '-' ), 'WhatsApp: ' . $r['phone'], '',
+				'Nothing to do - the seat is confirmed and the Zoom link has gone out.', 'All registrations: https://members.shashipallava.com/#/admin-webinar' ) ),
+			array( 'Content-Type: text/plain; charset=UTF-8' ) );
+		$done = true;
+		break;
+	}
+	unset( $r );
+	delete_option( 'sp_pp_lock_' . $id );
+	if ( $done ) {
+		sp_g_webinar_tick(); // paid inside the last day: the reminder already due goes now
+	}
+	return $done;
+}
+
+/** every five minutes: orders started in the last 2 hours whose buyer never came back */
+function sp_g_pp_sweep() {
+	if ( ! sp_g_pp_ready() ) {
+		return;
+	}
+	$n = 0;
+	foreach ( get_option( 'sp_g_webinar_regs', array() ) as $r ) {
+		if ( $n >= 10 || empty( $r['pp'] ) || 'paid' === $r['status'] || ( isset( $r['pp_failed'] ) && $r['pp_failed'] === $r['pp'] )
+			|| (int) ( isset( $r['pp_at'] ) ? $r['pp_at'] : 0 ) < time() - 2 * HOUR_IN_SECONDS || ! in_array( $r['status'], array( 'unpaid', 'payment_sent' ), true ) ) {
+			continue;
+		}
+		$n++;
+		sp_g_pp_check( $r );
+	}
+}
+add_action( 'sp_g_webinar_tick', 'sp_g_pp_sweep' );
+
+add_action( 'rest_api_init', function () {
+	$ns    = 'sp/v1';
+	$open  = '__return_true';
+	$admin = function () {
+		return sp_g_is_admin();
+	};
+	register_rest_route( $ns, '/webinar/phonepe', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
+		$r = sp_g_pp_reg( $req->get_param( 'id' ), $req->get_param( 'key' ) );
+		return is_wp_error( $r ) ? $r : sp_g_pp_start( $r );
+	} ) );
+	register_rest_route( $ns, '/webinar/phonepe/check', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
+		if ( ! sp_g_throttle( 'ppcheck', 60, HOUR_IN_SECONDS ) ) {
+			return sp_g_err( 'sp_slow', 'Too many tries from here. Please wait a minute.', 429 );
+		}
+		$r = sp_g_pp_reg( $req->get_param( 'id' ), $req->get_param( 'key' ) );
+		return is_wp_error( $r ) ? $r : sp_g_pp_check( $r );
+	} ) );
+	/* PhonePe's server-to-server callback. Whatever it says, the order is looked up again with
+	   the status API before anything changes, so a forged call cannot mark anyone paid. */
+	register_rest_route( $ns, '/phonepe/webhook', array( 'methods' => 'POST', 'permission_callback' => $open, 'callback' => function ( $req ) {
+		$c = sp_g_pp_conf();
+		if ( '' !== $c['wh_user'] ) {
+			$got  = strtolower( trim( preg_replace( '/^(sha256|basic|bearer)\s+/i', '', (string) $req->get_header( 'authorization' ) ) ) );
+			$want = hash( 'sha256', $c['wh_user'] . ':' . $c['wh_pass'] );
+			if ( ! hash_equals( $want, $got ) ) {
+				return new WP_REST_Response( array( 'ok' => false ), 401 );
+			}
+		}
+		$b     = json_decode( $req->get_body(), true );
+		$order = is_array( $b ) && isset( $b['payload']['merchantOrderId'] ) ? (string) $b['payload']['merchantOrderId'] : '';
+		if ( preg_match( '/^SPW-(W-[A-Z0-9]{5})-[A-Z0-9]+$/', $order, $m ) ) {
+			foreach ( get_option( 'sp_g_webinar_regs', array() ) as $r ) {
+				if ( $r['id'] === $m[1] && isset( $r['pp'] ) && $r['pp'] === $order ) {
+					sp_g_pp_check( $r );
+					break;
+				}
+			}
+		}
+		return array( 'ok' => true );
+	} ) );
+	/* admin: the keys. The secret and the webhook password are never sent back. */
+	register_rest_route( $ns, '/admin/phonepe', array( 'methods' => array( 'GET', 'POST' ), 'permission_callback' => $admin, 'callback' => function ( $req ) {
+		$c = sp_g_pp_conf();
+		if ( 'POST' === $req->get_method() ) {
+			foreach ( array( 'client_id', 'client_secret', 'client_version', 'wh_user', 'wh_pass' ) as $k ) {
+				$v = trim( (string) $req->get_param( $k ) );
+				if ( '' !== $v || 'client_id' === $k || 'wh_user' === $k ) { // empty secret = keep the saved one
+					$c[ $k ] = substr( sanitize_text_field( $v ), 0, 200 );
+				}
+			}
+			$c['env'] = 'uat' === $req->get_param( 'env' ) ? 'uat' : 'prod';
+			if ( '' === $c['client_id'] ) {
+				$c['client_secret'] = '';
+			}
+			update_option( 'sp_g_phonepe', $c, false );
+			if ( sp_g_pp_ready() ) {
+				$t = sp_g_pp_token( true );
+				if ( is_wp_error( $t ) ) {
+					return array( 'ok' => false, 'error' => $t->get_error_message() ) + sp_g_pp_public();
+				}
+			}
+		}
+		return array( 'ok' => true ) + sp_g_pp_public();
+	} ) );
+} );
+
+function sp_g_pp_public() {
+	$c = sp_g_pp_conf();
+	return array( 'ready' => sp_g_pp_ready(), 'env' => $c['env'], 'client_id' => $c['client_id'], 'client_version' => $c['client_version'],
+		'has_secret' => '' !== $c['client_secret'], 'wh_user' => $c['wh_user'], 'has_wh_pass' => '' !== $c['wh_pass'],
+		'webhook' => rest_url( 'sp/v1/phonepe/webhook' ) );
+}

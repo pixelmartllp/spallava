@@ -1240,6 +1240,45 @@ in the profile gets a message with a link.
   profile (3 tries at most, `sent.profile.tries`).
 - First run, 23 Dec: 6 of 9 registrations had no profile; 6 emails sent.
 
+## 7aa. Masterclass 9 Jan 2027, ₹499, cart and PhonePe (26 Dec 2026)
+
+Owner: next webinar Saturday 9 January 2027, 8-10 PM IST, ₹499, with "add to cart
+and pay now" and two ways to pay - PhonePe and Pay with QR - and his new copy
+("You were two when you fell in love... did WE become just YOU?") and the photo of
+Shashi in the purple kurta (`Sample/Shashi Pallava Purple Kurta.jpg`,
+`img/shashi-purple-{560,820,938}.webp`).
+
+- **Webinar**: started with Admin's *new* mode: title `Did “WE” Become Just “YOU”?`,
+  2 hours. Zoom meeting 85235668369 was made by itself. Fee back to 499 with
+  `webinar_fee.py 499 --confirm` (it no longer touches /programme/, whose webinar
+  card was removed on 18 Dec - the stale pair made the whole script refuse).
+- **Landing** (`landing/webinar/index.html`, `webinar.js?v=17`): every CTA is
+  "Book My Seat ₹499" and puts the seat in the cart (localStorage `sp-webinar-cart`,
+  header cart badge, Meta `AddToCart`). Cart: item, total, **Pay Now** -> the details
+  form with "How would you like to pay?" (PhonePe only when configured, QR always)
+  -> PhonePe: `POST /webinar/phonepe` and a redirect to PhonePe's page; QR: the old
+  UPI step. Back from PhonePe on `/webinar/?pp=<reg id>`, the page polls
+  `/webinar/phonepe/check` (up to ~30 s) and fires `Purchase` when paid.
+- **The About Shashi line on the live page had been hand-edited** to "I hold an MCA...
+  India, the UAE, Australia and the US" (no Kurukshetra, no piXelmart). The repo had
+  the older text; the new page keeps the live wording. Check live before pushing a page.
+- **PhonePe** (`sp-game.php`, end of file): Standard Checkout v2, OAuth
+  (`/apis/identity-manager/v1/oauth/token`, `/apis/pg/checkout/v2/pay`,
+  `/order/{id}/status`; sandbox `api-preprod.../pg-sandbox`). No WooCommerce - the
+  PhonePe *plugin* and WooCommerce stay installed and inactive. Keys: Member Portal ->
+  Admin -> Webinar -> **Online payment** (`/admin/phonepe`, option `sp_g_phonepe`; the
+  secret and webhook password never come back). **Paid is decided only by PhonePe's
+  status API** saying COMPLETED for the full fee - the redirect, the webhook
+  (`/sp/v1/phonepe/webhook`, SHA256(user:pass) checked when set) and the five-minute
+  sweep (`sp_g_pp_sweep`, orders under 2 h old) only ask it. `sp_g_pp_paid()` marks
+  once (option lock), sends `confirmed`, emails Shashi "nothing to do". Registration
+  fields: `pp` (order), `pp_at`, `pp_failed`, `via` ("phonepe upi_qr" etc.), `utr` =
+  PhonePe transaction id. Tests: `php website/game/test_phonepe.php` (offline).
+- **Not done - waiting on the owner**: PhonePe Business keys (Client ID, Secret,
+  Version) in Admin, and the webhook set in the PhonePe dashboard. Until then the page
+  offers only the QR. Untested against real PhonePe: the first live payment is the test.
+- Backups of the replaced files: `~/sp-backups/webinar-20261226/` on the server.
+
 ## 8. Sharing
 
 There were **no Open Graph tags at all**, which is why WhatsApp showed no

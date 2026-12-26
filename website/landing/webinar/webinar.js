@@ -1,4 +1,5 @@
-/* Webinar landing - registration, UPI payment when the webinar has a fee, then a
+/* Webinar landing - cart, registration, payment (PhonePe or UPI QR) when the webinar
+ * has a fee, then a
  * second form about the person. "Fee: Free for a limited time (usually 499)" on
  * the details page shows the usual fee struck out and skips the payment.
  * Details (title, date, time, duration, fee) come from the page
@@ -10,7 +11,9 @@
   'use strict';
   var META_PIXEL_ID = '855731983067648'; // "New Pixels", ad account piXelmart5 (owner, 19 Dec 2026)
   var API = '/wp-json/sp/v1/';
-  var W = { title: '', fee: 0, usual: 0, upi: 'shashipallav@ybl', payee: 'Shashi Pallava', whatsapp: '919876732099' };
+  var W = { title: '', fee: 0, usual: 0, upi: 'shashipallav@ybl', payee: 'Shashi Pallava', whatsapp: '919876732099', phonepe: false };
+  var PP = new URLSearchParams(location.search).get('pp'); // back from PhonePe with this registration
+  if (PP && history.replaceState) history.replaceState(null, '', location.pathname + '#register');
   var REG = null, STEP = 'reg';
   var $ = function (id) { return document.getElementById(id); };
   var START = Number($('clock').getAttribute('data-start')) || 0;
@@ -82,6 +85,7 @@
       a.querySelector('[data-fee]').hidden = true;
     });
     $('already').hidden = true;
+    $('shop').classList.add('paying'); $('cart').hidden = true; $('cart-n').hidden = true;
   }
 
   /* ---- the webinar's details ---- */
@@ -101,9 +105,9 @@
     $('f-dur').textContent = w.duration || '';
     if (w.start !== undefined) START = Number(w.start) || 0;
     tick();
-    /* free: "Register FREE" with the usual price struck through; paid: "Register Now" and the price */
+    /* paid: "Book My Seat" and the price; free: "Register FREE" with the usual price struck through */
     document.querySelectorAll('[data-go]').forEach(function (a) {
-      if (W.fee > 0 && a.getAttribute('href') !== '/webinar/my/') a.querySelector('[data-t]').textContent = 'Register Now';
+      if (!(W.fee > 0) && a.getAttribute('href') !== '/webinar/my/') a.querySelector('[data-t]').textContent = 'Register FREE';
     });
     document.querySelectorAll('[data-fee]').forEach(function (b) {
       b.textContent = '';
@@ -112,9 +116,16 @@
     });
     $('w-offer').hidden = W.fee > 0; $('w-offer').textContent = W.usual ? 'Free for a limited time' : 'Free to join';
     $('st-pay').hidden = !(W.fee > 0); step(STEP);
-    if (!REG) { $('reg-sub').textContent = W.fee > 0 ? 'Fill this in, pay ' + inr(W.fee) + ' by UPI, and your Zoom link comes on WhatsApp.' : 'Take the first step towards a healthier relationship mindset. Fill in your details below to secure your free registration.'; }
-    if (W.fee > 0) { $('reg-h').textContent = 'Reserve your webinar seat'; $('reg-btn').textContent = 'Register Now'; }
-    $('faq-join').textContent = W.fee > 0 ? 'Press Register Now, fill in the form, pay, and enter your UPI transaction ID. Shashi checks the payment.' : 'Press Register FREE and fill in the form.';
+    $('pm-pp').hidden = !W.phonepe; $('pay-pp').hidden = !W.phonepe;
+    var pick = $('reg').querySelector('[name=pm][value=' + (W.phonepe ? 'phonepe' : 'qr') + ']'); if (pick) pick.checked = true;
+    $('paym').hidden = !(W.fee > 0); document.querySelector('.paytot').hidden = !(W.fee > 0);
+    if (!W.phonepe) $('faq-join').textContent = 'Scan the QR with any UPI app (GPay, PhonePe, Paytm) and enter the transaction ID - Shashi checks it and confirms your seat.';
+    if (!(W.fee > 0)) {
+      $('reg-btn').textContent = 'Register FREE Now'; $('add-cart').lastChild.textContent = 'Add to cart - FREE';
+      if (!REG) $('reg-sub').textContent = 'Add it to your cart and fill in your details. Your Zoom link comes on WhatsApp and by email.';
+    }
+    btnText();
+    cartShow();
     resume();
   }).catch(function () {});
 
@@ -137,11 +148,13 @@
     ['name', 'cc', 'phone', 'email', 'age', 'challenge', 'hp_x7'].forEach(function (k) { d[k] = (form.elements[k].value || '').trim(); });
     d.consent = form.elements.consent.checked ? 1 : 0;
     d.source = source();
+    var pmEl = form.querySelector('[name=pm]:checked'), pm = pmEl ? pmEl.value : '';
     var bad = '';
     if (d.name.length < 2) bad = 'Please enter your name.';
     else if (d.phone.replace(/\D/g, '').length < 6) bad = 'Please enter your mobile number.';
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email)) bad = 'Please enter your email address - your joining link comes there.';
     else if (!d.age) bad = 'Please choose your age group.';
+    else if (W.fee > 0 && !pm) bad = 'Please choose how you would like to pay.';
     else if (!d.consent) bad = 'Please tick the box to agree - we need your consent to register you.';
     if (bad) { msg.textContent = bad; return; }
     msg.textContent = ''; btn.disabled = true; btn.textContent = 'Saving…';
@@ -156,9 +169,82 @@
       if (r.again) { REG.yay = true; } else { track('Lead', { content_name: W.title, value: r.fee || 0, currency: 'INR' }); }
       // already registered: her details, never an error. With the about form still empty (and the key) she can fill it in
       if (r.again && (r.about || !r.key) && !(r.fee > 0 && !REG.paid)) { showAlready(r); return; }
-      if (r.fee > 0 && !REG.paid) { showPay(); } else { showAbout(); }
-    }).catch(function (x) { msg.textContent = x.message; btn.disabled = false; btn.textContent = W.fee > 0 ? 'Register Now' : 'Register FREE Now'; });
+      if (r.fee > 0 && !REG.paid) { if (pm === 'phonepe' && W.phonepe) { goPhonePe(); } else { showPay(); } } else { showAbout(); }
+    }).catch(function (x) { msg.textContent = x.message; btn.disabled = false; btnText(); });
   });
+  function btnText() { btn.textContent = W.fee > 0 ? 'Pay ' + inr(W.fee) : 'Register FREE Now'; }
+
+  /* ---- the cart: one seat; kept for this webinar on this phone ---- */
+  var shop = $('shop');
+  function cartKey() { return 'sp-webinar-cart'; }
+  function inCart() { try { return localStorage.getItem(cartKey()) === W.title + W.date; } catch (x) { return false; } }
+  function cartShow() {
+    var on = inCart() || !form.hidden;
+    shop.classList.toggle('in', on); $('cart').hidden = !on || shop.classList.contains('paying');
+    $('cart-n').hidden = !on || !!REG;
+  }
+  function addCart(open) {
+    var first = !inCart();
+    try { localStorage.setItem(cartKey(), W.title + W.date); } catch (x) {}
+    cartShow();
+    if (first) track('AddToCart', { content_name: W.title, value: W.fee || 0, currency: 'INR' });
+    if (open) checkout();
+  }
+  function checkout() {
+    if (REG) return;
+    shop.classList.add('in', 'paying'); $('cart').hidden = true;
+    form.hidden = false; $('steps').hidden = false;
+    $('reg-h').textContent = 'Checkout';
+    $('reg-sub').textContent = W.fee > 0 ? 'Fill in your details and choose how to pay. Your Zoom link comes on WhatsApp and by email.' : 'Fill in your details. Your Zoom link comes on WhatsApp and by email.';
+    setTimeout(function () { form.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, 60);
+    setTimeout(function () { var n = form.elements.name; if (n && !n.value) n.focus({ preventScroll: true }); }, 500);
+  }
+  $('add-cart').addEventListener('click', function () { addCart(false); setTimeout(function () { $('cart').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60); });
+  $('pay-now').addEventListener('click', function () { addCart(true); });
+  $('cart-rm').addEventListener('click', function () { try { localStorage.removeItem(cartKey()); } catch (x) {} cartShow(); });
+  $('cart-ic').addEventListener('click', function () { if (inCart() && !REG) setTimeout(function () { $('cart').scrollIntoView({ behavior: 'smooth', block: 'center' }); }, 60); });
+  document.querySelectorAll('[data-go]').forEach(function (a) {
+    a.addEventListener('click', function () { if (a.getAttribute('href') !== '/webinar/my/') addCart(false); });
+  });
+
+  /* ---- PhonePe: the server opens the payment, PhonePe sends her back here with ?pp=<id>,
+     and the server asks PhonePe whether it went through. Nothing here decides "paid". ---- */
+  function ppShow(h, p, stop) {
+    ['pay', 'about', 'done'].forEach(function (k) { $(k).hidden = true; });
+    form.hidden = true; $('steps').hidden = false;
+    $('ppwait').hidden = false; $('ppwait').classList.toggle('stop', !!stop);
+    $('ppw-h').textContent = h; $('ppw-p').textContent = p; $('ppw-act').hidden = !stop;
+    step('pay');
+  }
+  function goPhonePe() {
+    REG.pp = 1; keep();
+    ppShow('Opening PhonePe…', 'You will pay ' + inr(REG.fee) + ' on PhonePe’s secure page, then come back here.');
+    toTop();
+    api('webinar/phonepe', { id: REG.id, key: REG.key }).then(function (r) {
+      if (r.status === 'paid') { REG.paid = REG.ok = true; keep(); $('ppwait').hidden = true; showAbout(); return; }
+      track('InitiateCheckout', { content_name: W.title, value: REG.fee, currency: 'INR' });
+      location.href = r.url;
+    }).catch(function (x) { ppShow('PhonePe did not open', x.message + ' You can try again, or pay with the QR.', true); });
+  }
+  function checkPP(n) {
+    n = n || 0;
+    if (!n) ppShow('Checking your payment…', 'This takes a few seconds. Please don’t close this page.');
+    api('webinar/phonepe/check', { id: REG.id, key: REG.key }).then(function (r) {
+      if (r.status === 'paid') {
+        REG.paid = REG.ok = true; keep();
+        try { localStorage.removeItem(cartKey()); } catch (x) {}
+        track('Purchase', { content_name: W.title, value: REG.fee, currency: 'INR' });
+        $('ppwait').hidden = true; showAbout(); return;
+      }
+      if (r.status === 'failed') { ppShow('The payment did not go through', 'PhonePe says this payment was not completed. You can try again, or pay with the QR.', true); return; }
+      if (r.status === 'pending' && n < 9) { setTimeout(function () { checkPP(n + 1); }, 3000); return; }
+      if (r.status === 'none') { $('ppwait').hidden = true; showPay(); return; }
+      ppShow('PhonePe is still confirming', 'If your payment went through, your seat is confirmed automatically within a few minutes and your Zoom link comes on WhatsApp and by email. Not paid yet? Try again, or pay with the QR.', true);
+    }).catch(function (x) { ppShow('We could not check the payment', x.message, true); });
+  }
+  $('ppw-again').addEventListener('click', goPhonePe);
+  $('pay-pp').addEventListener('click', function () { $('pay').hidden = true; goPhonePe(); });
+  $('ppw-qr').addEventListener('click', function () { $('ppwait').hidden = true; showPay(); });
 
   /* the heading of the new step at the top of the screen; a second time once the phone's keyboard has gone */
   function toTop() {
@@ -186,11 +272,12 @@
       if (window.QRCode) { new window.QRCode($('qr'), { text: upi, width: 200, height: 200, correctLevel: window.QRCode.CorrectLevel.M }); }
       else { $('qr').textContent = 'Use the button or the UPI ID'; }
     }
+    $('ppwait').hidden = true; form.hidden = true;
     $('pay').hidden = false; step('pay');
     $('reg-h').textContent = 'Almost there, ' + REG.first;
     $('reg-sub').textContent = 'Pay, and your Zoom link comes on WhatsApp.';
     toTop();
-    track('InitiateCheckout', { content_name: W.title, value: REG.fee, currency: 'INR' });
+    if (!showPay.told) { showPay.told = true; track('InitiateCheckout', { content_name: W.title, value: REG.fee, currency: 'INR' }); }
   }
   var paid = $('paid'), pmsg = paid.querySelector('.msg');
   paid.addEventListener('submit', function (e) {
@@ -216,9 +303,9 @@
   function showAbout() {
     $('about').hidden = false; step('about');
     if (window.SPProfile && !showAbout.card) { showAbout.card = true; window.SPProfile.mount($('ab'), { id: REG.id, key: REG.key, first: REG.first, avatar: '', photo: '' }); }
-    $('reg-eye').textContent = REG.paid ? '\u2713 Payment sent' : '\u2713 Registered';
+    $('reg-eye').textContent = REG.ok ? '\u2713 Paid' : REG.paid ? '\u2713 Payment sent' : '\u2713 Registered';
     $('reg-h').textContent = REG.again ? 'You are already registered, ' + REG.first + '!' : REG.paid ? 'Thank you, ' + REG.first + '!' : 'You are registered, ' + REG.first + '!';
-    $('reg-sub').textContent = REG.paid
+    $('reg-sub').textContent = REG.ok ? 'Your payment is received and your seat is confirmed. Your Zoom link is on its way on WhatsApp' + (REG.phone ? ' at ' + REG.phone : '') + ' and by email.' : REG.paid
       ? 'Shashi checks your payment, then your Zoom link comes on WhatsApp and by email.'
       : 'Your personal Zoom link is on its way on WhatsApp' + (REG.phone ? ' at ' + REG.phone : '') + ', and by email.';
     if (REG.again) $('reg-sub').textContent = 'Your seat is kept and your Zoom link comes on WhatsApp and by email. One thing is left: tell Shashi a little about you.';
@@ -233,7 +320,7 @@
     var d = $('yay');
     if (!d || !d.showModal) return;
     $('yay-h').textContent = (REG.paid ? 'Thank you, ' : 'You are registered, ') + REG.first + '!';
-    $('yay-p').textContent = REG.paid
+    $('yay-p').textContent = REG.ok ? 'Your payment is received and your seat is confirmed. Your Zoom link is on its way on WhatsApp' + (REG.phone ? ' at ' + REG.phone : '') + ' and by email.' : REG.paid
       ? 'Shashi checks your payment, then your Zoom link comes on WhatsApp and by email.'
       : 'Your personal Zoom link is on its way on WhatsApp' + (REG.phone ? ' at ' + REG.phone : '') + ' and by email.';
     $('yay-k').textContent = (W.fee > 0 ? 'Step 3 of 4' : 'Step 2 of 3') + ' \u00B7 about 2 minutes';
@@ -284,7 +371,7 @@
   function showDone() {
     REG.done = true; keep();
     $('done-h').textContent = 'Thank you, ' + REG.first + '!';
-    $('done-p').textContent = REG.paid
+    $('done-p').textContent = REG.ok ? 'Your seat is confirmed. Your personal Zoom link comes on WhatsApp' + (REG.phone ? ' at ' + REG.phone : '') + ' and by email. We send it again 24 hours, 1 hour and 10 minutes before we start. Your registration: ' + REG.id + '.' : REG.paid
       ? 'Shashi checks your payment, then your personal Zoom link comes on WhatsApp' + (REG.phone ? ' at ' + REG.phone : '') + ' and by email. We send it again 24 hours, 1 hour and 10 minutes before we start. Your registration: ' + REG.id + '.'
       : 'Your personal Zoom link comes on WhatsApp' + (REG.phone ? ' at ' + REG.phone : '') + ' and by email. We send it again 24 hours, 1 hour and 10 minutes before we start. Your registration: ' + REG.id + '.';
     $('done-wa').href = 'https://wa.me/' + W.whatsapp + '?text=' + encodeURIComponent('Hi Shashi, I just registered for the webinar (' + REG.id + ').');
@@ -301,11 +388,12 @@
     var saved = null;
     try { saved = JSON.parse(localStorage.getItem('sp-webinar-reg') || 'null'); } catch (x) {}
     if (REG || !saved || !saved.id || (saved.w && saved.w !== W.title + W.date)) return;
-    if (saved.done) { mine(); $('sticky').hidden = true; return; }
+    var back = PP && PP === saved.id && saved.key && !saved.ok;
+    if (saved.done && !back) { mine(); $('sticky').hidden = true; return; }
     var owes = saved.fee > 0 && !saved.paid;
-    if (owes ? !(W.fee > 0) : !saved.key) return;
-    REG = saved; form.hidden = true; mine();
-    if (owes) { showPay(); } else { showAbout(); }
+    if (!back && (owes ? !(W.fee > 0) : !saved.key)) return;
+    REG = saved; form.hidden = true; mine(); $('sticky').hidden = true;
+    if (back || (owes && saved.pp && W.phonepe)) { checkPP(); } else if (owes) { showPay(); } else { showAbout(); }
   }
 
   /* the sticky button steps aside once the form is on screen */

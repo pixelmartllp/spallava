@@ -84,7 +84,8 @@
             body.appendChild(webinarTop(o));
             var parts = { people: ['Registrations', function () { return sec('Registrations', webinarBox(o.webinar_regs || [], o.webinar_n || 0, o.webinar_key)); }],
               details: ['Webinar details', function () { return sec('Webinar details', detailsBox(o), 'change it, or start the next one'); }],
-              link: ['Zoom, reminders, WhatsApp', function () { return sec('Zoom, reminders and WhatsApp', linkBox(o)); }] };
+              link: ['Zoom, reminders, WhatsApp', function () { return sec('Zoom, reminders and WhatsApp', linkBox(o)); }],
+              pay: ['Online payment', function () { return sec('Online payment (PhonePe)', ppBox(), 'the UPI QR always works too'); }] };
             var bar = h('div', { class: 'spg-atabs', role: 'tablist' }), hold = h('div');
             var part = function (k) {
               partNow = k; hold.textContent = ''; hold.appendChild(parts[k][1]());
@@ -212,6 +213,33 @@
         h('div', { class: 'spg-memf' }, [inp, save, msg]),
         waBox(o.whatsapp || {})]);
     }
+    /* PhonePe Payment Gateway keys (PhonePe Business dashboard > Developer Settings). The secret
+       and the webhook password are never sent back; leave them empty to keep the saved ones. */
+    function ppBox() {
+      var box = h('div', null, [h('p', { class: 'w', text: 'Loading…' })]);
+      var f = function (name, ph, secret) { return h('input', { type: 'text', name: 'sp-pp-' + name, autocomplete: 'off', spellcheck: 'false', placeholder: ph, style: secret ? '-webkit-text-security:disc' : null, 'aria-label': ph }); };
+      api('admin/phonepe').then(function (c) {
+        var id = f('id', 'Client ID'), sec2 = f('sec', c.has_secret ? 'Client Secret (saved - leave empty to keep)' : 'Client Secret', true), ver = f('ver', 'Client Version (usually 1)');
+        var wu = f('wu', 'Webhook username'), wp = f('wp', c.has_wh_pass ? 'Webhook password (saved - leave empty to keep)' : 'Webhook password', true);
+        var env = h('select', { 'aria-label': 'Mode' }, [h('option', { value: 'prod', text: 'Live (real money)' }), h('option', { value: 'uat', text: 'Test (PhonePe sandbox)' })]);
+        id.value = c.client_id || ''; ver.value = c.client_version || '1'; wu.value = c.wh_user || ''; env.value = c.env || 'prod';
+        var msg = h('p', { class: 'w', role: 'status', style: 'margin:8px 0 0' });
+        var save = h('button', { class: 'btn', type: 'button', style: 'min-height:38px;padding:0 14px', text: 'Save and check', onclick: function () {
+          save.disabled = true; msg.textContent = 'Checking with PhonePe…';
+          api('admin/phonepe', { client_id: id.value.trim(), client_secret: sec2.value.trim(), client_version: ver.value.trim(), env: env.value, wh_user: wu.value.trim(), wh_pass: wp.value.trim() })
+            .then(function (r) { save.disabled = false; sec2.value = ''; wp.value = '';
+              msg.textContent = r.error ? r.error : r.ready ? 'Connected ✓ PhonePe accepted the keys (' + (r.env === 'uat' ? 'test mode' : 'live') + '). The webinar page now offers "Pay with PhonePe".' : 'Removed. The webinar page offers only the UPI QR.'; })
+            .catch(function (e) { save.disabled = false; msg.textContent = e.message; });
+        } });
+        box.textContent = '';
+        [h('p', { class: 'lede', text: c.ready ? 'PhonePe is connected (' + (c.env === 'uat' ? 'test mode' : 'live') + ', Client ID ' + c.client_id + '). People can pay by UPI, card or net banking and their seat is confirmed automatically.' : 'Not connected yet - the webinar page offers only the UPI QR. Get the keys in the PhonePe Business dashboard › Developer Settings › API Keys and enter them here.' }),
+          h('div', { class: 'spg-memf', style: 'flex-wrap:wrap;gap:8px' }, [id, sec2, ver, env]),
+          h('p', { class: 'w', style: 'margin:12px 0 6px', text: 'Webhook (recommended): in the PhonePe dashboard › Developer Settings › Webhook, enter this URL and a username and password of your choice, then type the same username and password here. Events: checkout.order.completed and checkout.order.failed.' }),
+          h('p', { class: 'w', style: 'margin:0 0 6px;word-break:break-all' }, [h('b', { text: c.webhook })]),
+          h('div', { class: 'spg-memf', style: 'flex-wrap:wrap;gap:8px' }, [wu, wp, save]), msg].forEach(function (x) { box.appendChild(x); });
+      }).catch(function (e) { box.textContent = e.message; });
+      return box;
+    }
     /* WhatsApp through piXelmart: the key is checked before it is saved, and is never shown again */
     function waBox(wa) {
       var msg = h('p', { class: 'w', style: 'margin:6px 0 0' });
@@ -302,7 +330,7 @@
         box.appendChild(h('div', { class: 'spg-li' }, [pic, h('div', { style: pic ? 'flex:1' : null }, [
           h('p', null, [h('span', { class: 'spg-chip ' + (r.status === 'paid' || r.status === 'registered' ? 'done' : 'pending'), text: names[r.status] || r.status }), ' ', h('b', { text: r.first + ' ' + r.last }),
             ' · ', h('a', { href: wa, target: '_blank', rel: 'noopener', style: 'color:inherit', text: r.phone })]),
-          h('p', { class: 'w', text: [r.id, r.email, r.city, r.occupation, r.age && !(r.about && r.about.age) ? 'age ' + r.age : '', r.challenge ? 'biggest challenge: ' + r.challenge : '', r.status !== 'registered' && r.fee ? '\u20B9' + r.fee : 'free', r.utr ? 'UPI ref ' + r.utr : '', r.source ? 'from ' + r.source : '', when(r.at), r.opened ? 'opened their joining link ' + when(r.opened) : ''].filter(Boolean).join(' · ') }),
+          h('p', { class: 'w', text: [r.id, r.email, r.city, r.occupation, r.age && !(r.about && r.about.age) ? 'age ' + r.age : '', r.challenge ? 'biggest challenge: ' + r.challenge : '', r.status !== 'registered' && r.fee ? '\u20B9' + r.fee : 'free', r.utr ? (/^phonepe/.test(r.via || '') ? 'paid by PhonePe, ref ' : 'UPI ref ') + r.utr : '', r.source ? 'from ' + r.source : '', when(r.at), r.opened ? 'opened their joining link ' + when(r.opened) : ''].filter(Boolean).join(' · ') }),
           r.concern ? h('p', { class: 'w', html: '<b>Confidential:</b> ' }, [document.createTextNode(r.concern)]) : null,
           aboutBox(r.about)]), acts]));
       });

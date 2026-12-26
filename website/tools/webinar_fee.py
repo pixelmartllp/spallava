@@ -30,13 +30,14 @@ HOME = [
     ("Fill this in, then pay ₹499 by UPI on the next screen to confirm your seat. Your personal joining link comes by email before we start.",
      "Fill this in, and your personal Zoom link comes on WhatsApp and by email."),
 ]
+# /programme/ has had no webinar card since 18 Dec 2026, so it is no longer changed here
 PROGRAMME = [("₹499 <small>· live session</small>", "<s>₹499</s> Free <small>· for a limited time</small>")]
 ABOUT = [("<strong>Live Webinar - ₹499.</strong>", "<strong>Live Webinar - free for a limited time (usually ₹499).</strong>")]
 LANDING = [('data-fee>₹499</span>', 'data-fee><s>₹499</s> Free</span>')]
 
-LIVE = [("pages/76", DETAILS), ("pages/4", HOME + ASSISTANT), ("pages/595", PROGRAMME), ("pages/363", ABOUT)] + [
+LIVE = [("pages/76", DETAILS), ("pages/4", HOME + ASSISTANT), ("pages/363", ABOUT)] + [
     (f"templates/twentytwentyfive//{n}", ASSISTANT) for n in ("home", "single", "archive", "page")]
-FILES = [("assistant/assistant.html", ASSISTANT), ("pages/programme.html", PROGRAMME), ("pages/about.html", ABOUT), ("landing/webinar/index.html", LANDING)]
+FILES = [("assistant/assistant.html", ASSISTANT), ("pages/about.html", ABOUT), ("landing/webinar/index.html", LANDING)]
 
 
 def main() -> int:
