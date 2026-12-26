@@ -35,7 +35,7 @@ function sp_seo_facts() {
 		'region'   => 'Punjab',
 		'url'      => home_url( '/' ),
 		'about'    => home_url( '/about-shashi-pallava/' ),
-		'image'    => 'https://shashipallava.com/wp-content/uploads/2026/09/shashi-pallava-headshot.jpg',
+		'image'    => 'https://shashipallava.com/wp-content/uploads/2026/12/shashi-pallava-headshot-purple.jpg',
 		'logo'     => 'https://shashipallava.com/wp-content/uploads/2026/10/sp-icon-rrr-512.png',
 		'phone'    => '+91-98767-32099',
 		'email'    => 'shashipallava@gmail.com',

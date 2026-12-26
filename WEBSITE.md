@@ -1366,3 +1366,10 @@ program it is an ordinary number. Settled — do not raise it again.
   `BRAND_TAGLINE` is *Life & Relationship Coach*. He has been told; do not
   change any of them silently.
 - **SuperPWA brand fields** - see §9, still set by hand.
+
+### 7ab. One photo of Shashi everywhere (26 Dec 2026)
+The purple-kurta photo (`Sample/Shashi Pallava Purple Kurta.jpg`) is now the only photo of Shashi on the site.
+- WP media 719 `2026/12/shashi-pallava-hero-purple.jpg` (938x1248): home hero, About page featured image.
+- WP media 720 `2026/12/shashi-pallava-headshot-purple.jpg` (640x640): home "About the Coach", the assistant head, blog author box, SP SEO snippet (6) schema image.
+- Programme pages 700-703 all use `program-unlocking-power.jpg` (the same photo, 800x1000).
+- Edited in place on live page 4, pages 701-703, templates home/single/archive/page and snippet 6; local copies of sp-seo.php, assistant.html and single.body.html follow.
