@@ -383,7 +383,7 @@ paint();
         <div class="st2"><label>Age group *<select name="age" required><option value="">Choose</option><option>18-24</option><option>25-30</option><option>31-35</option><option>36-40</option><option>40+</option></select></label><label>Biggest relationship challenge <i class="opt">(optional)</i><select name="challenge"><option value="">Choose</option><option>Overthinking</option><option>Confidence and self-worth</option><option>Stress and worry</option><option>Relationships</option><option>Communication</option><option>Setting boundaries</option><option>Life direction</option></select></label></div>
         <fieldset class="paym" id="paym"><legend>How would you like to pay? *</legend>
           <label class="pm" id="pm-pp" hidden><input type="radio" name="pm" value="phonepe"><span><b>PhonePe</b><i>UPI, debit or credit card, net banking. Seat confirmed instantly.</i></span><em class="pp-logo">PhonePe</em></label>
-          <label class="pm"><input type="radio" name="pm" value="qr"><span><b>Pay with QR</b><i>Scan with any UPI app (GPay, PhonePe, Paytm), then enter the transaction ID.</i></span><em class="qr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM6.5 6.5h1v1h-1zM16.5 6.5h1v1h-1zM6.5 16.5h1v1h-1z"/></svg></em></label>
+          <label class="pm"><input type="radio" name="pm" value="qr"><span><b>Pay with UPI QR</b><i>Secure checkout: scan with any UPI app (GPay, PhonePe, Paytm), then enter the transaction ID.</i></span><em class="qr-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 14h2v2h-2zM14 18h2v2h-2zM18 18h2v2h-2zM6.5 6.5h1v1h-1zM16.5 6.5h1v1h-1zM6.5 16.5h1v1h-1z"/></svg></em></label>
         </fieldset>
         <input class="hp" type="text" name="hp_x7" tabindex="-1" autocomplete="off" aria-hidden="true">
         <label class="ok"><input type="checkbox" name="consent" value="1"><span>I am 18 or older, and I agree that Shashi Pallava may use these details to register me for this masterclass and contact me about it on WhatsApp and email, as set out in the <a href="/policy/" target="_blank" rel="noopener">privacy notice</a>. *</span></label>
@@ -406,6 +406,11 @@ paint();
       <div id="pay" class="step" hidden>
         <h3>Pay <span id="pay-amt"></span> to confirm your seat</h3>
         <p class="lede">Your registration <b id="pay-id"></b> is saved. Pay by UPI with any app - GPay, PhonePe, Paytm or your bank.</p>
+        <div id="pay-new" hidden>
+          <a class="btn wide" id="pay-go" href="#">Pay <span data-feetxt>₹499</span> with UPI QR</a>
+          <p class="small">Opens our secure checkout. Scan the QR with any UPI app (GPay, PhonePe, Paytm or your bank), then enter the 12-digit transaction ID.</p>
+        </div>
+        <div id="pay-old">
         <div class="paygrid">
           <div class="qr"><div id="qr" aria-label="UPI QR code"></div><p class="small">Scan with any UPI app</p></div>
           <div>
@@ -419,6 +424,7 @@ paint();
           <button class="btn wide" type="submit">Send my Zoom link</button>
           <p class="msg" role="alert"></p>
         </form>
+        </div>
         <button class="btn wide ghost" type="button" id="pay-pp" hidden>Pay with PhonePe instead</button>
         <p class="small">Prefer WhatsApp? <a id="pay-wa" href="#" target="_blank" rel="noopener">Send the payment screenshot to Shashi</a>.</p>
       </div>
@@ -538,7 +544,7 @@ paint();
 <dialog class="m-modal" id="vm" aria-label="Video"><div class="box"><button class="x" type="button" data-close aria-label="Close video">&times;</button><div class="vb"></div></div></dialog>
 
 <script src="profile.js?v=1"></script>
-<script src="webinar.js?v=18" onerror="document.documentElement.classList.remove('js')"></script>
+<script src="webinar.js?v=19" onerror="document.documentElement.classList.remove('js')"></script>
 <script src="mc.js?v=2" defer></script>
 </body>
 </html>

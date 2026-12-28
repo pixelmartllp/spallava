@@ -171,7 +171,7 @@
     if (bad) { msg.textContent = bad; return; }
     msg.textContent = ''; btn.disabled = true; btn.textContent = 'Saving…';
     api('webinar/register', d).then(function (r) {
-      REG = { id: r.id, fee: r.fee, first: r.first || d.name.split(/\s+/)[0], phone: '+' + d.cc + ' ' + d.phone, key: r.key, paid: r.status === 'payment_sent' || r.status === 'paid', w: W.title + W.date, again: !!r.again };
+      REG = { id: r.id, fee: r.fee, first: r.first || d.name.split(/\s+/)[0], phone: '+' + d.cc + ' ' + d.phone, key: r.key, name: d.name, email: d.email, cc: d.cc, p: d.phone, paid: r.status === 'payment_sent' || r.status === 'paid', w: W.title + W.date, again: !!r.again };
       keep(); mine(r.token);
       form.hidden = true;
       // what she chose here is already filled in on About You
@@ -181,7 +181,7 @@
       if (r.again) { REG.yay = true; } else { track('Lead', { content_name: W.title, value: r.fee || 0, currency: 'INR' }); }
       // already registered: her details, never an error. With the about form still empty (and the key) she can fill it in
       if (r.again && (r.about || !r.key) && !(r.fee > 0 && !REG.paid)) { showAlready(r); return; }
-      if (r.fee > 0 && !REG.paid) { if (pm === 'phonepe' && W.phonepe) { goPhonePe(); } else { showPay(); } } else { showAbout(); }
+      if (r.fee > 0 && !REG.paid) { if (pm === 'phonepe' && W.phonepe) { goPhonePe(); } else { showPay(); if (REG.key) location.href = buyUrl(); } } else { showAbout(); }
     }).catch(function (x) { msg.textContent = x.message; btn.disabled = false; btnText(); });
   });
   function btnText() { btn.textContent = W.fee > 0 ? 'Pay ' + inr(W.fee) : 'Register FREE Now'; }
@@ -268,7 +268,26 @@
   function keep() { try { localStorage.setItem('sp-webinar-reg', JSON.stringify(REG)); } catch (x) {} }
 
   /* ---- pay by UPI ---- */
+  /* 29 Dec 2026: UPI QR payments go through WooCommerce (plugin "UPI QR Code Payment Gateway").
+     The checkout ties the order to this registration; the old on-page QR stays only as a fallback
+     for a registration without its key. */
+  function buyUrl() {
+    var e = encodeURIComponent;
+    return '/?sp_buy=webinar-seat&ref=' + e(REG.id) + '&k=' + e(REG.key) + '&n=' + e(REG.name || REG.first || '') + '&e=' + e(REG.email || '') + '&p=' + e(REG.p || '') + '&cc=' + e(REG.cc || '');
+  }
   function showPay() {
+    if (REG.key && $('pay-go')) {
+      $('pay-go').href = buyUrl();
+      $('pay-new').hidden = false; $('pay-old').hidden = true;
+      $('pay-amt').textContent = inr(REG.fee); $('pay-id').textContent = REG.id;
+      $('pay-wa').href = 'https://wa.me/' + W.whatsapp + '?text=' + encodeURIComponent('Hi Shashi, I want to pay ' + inr(REG.fee) + ' for the webinar. My registration is ' + REG.id + '.');
+      $('ppwait').hidden = true; form.hidden = true;
+      $('pay').hidden = false; step('pay');
+      $('reg-h').textContent = 'Almost there, ' + REG.first;
+      $('reg-sub').textContent = 'Pay, and your Zoom link comes on WhatsApp.';
+      toTop();
+      return;
+    }
     var upi = 'upi://pay?pa=' + W.upi + '&pn=' + encodeURIComponent(W.payee) + '&am=' + REG.fee + '&cu=INR&tn=' + encodeURIComponent('Webinar ' + REG.id);
     $('pay-amt').textContent = inr(REG.fee);
     $('pay-id').textContent = REG.id;

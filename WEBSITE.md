@@ -1432,3 +1432,32 @@ Pixel 855731983067648 now gets the sale steps, not only PageView and Lead. Purch
   step, so its Purchase is only the "I have paid" click.
 - Logged-in members get no pixel at all (unchanged), so the Member Portal sends nothing.
 - Backups of pages 595/704/705 and snippet 6 before this change: `~/sp-backups/pixel-20261229/` on the server.
+
+### 7ag. All payments through WooCommerce + "UPI QR Code Payment Gateway" (29 Dec 2026)
+
+Owner's request: "Pay with QR wala payment method plugin laga do instead of UPI payment" - plugin
+**UPI QR Code Payment Gateway for WooCommerce** (slug `upi-qr-code-payment-for-woocommerce`, gateway id `wc-upi`).
+He was told it is still QR + 12-digit UTR + Shashi checks the bank by hand (no automatic verification), and chose it.
+
+- **WooCommerce is active now** (it was installed-off). Coming-soon mode is OFF (`woocommerce_coming_soon = no`) - a new
+  WooCommerce turns it on and would hide the whole site. INR, India only, guest checkout, no coupons/tax/shipping,
+  only `wc-upi` enabled. Merchant code `mc_code = 0000` (shashipallav@ybl is a personal UPI ID; the plugin's 8931 can
+  make apps refuse). Screenshot upload optional, UTR required. New/cancelled/failed order emails go to `sp_g_conf()['notify']`.
+- Hidden virtual products, one per order: `webinar-seat` (756, price taken from the registration), `one-to-one` (757,
+  ₹4,999), `unlocking-power` (758, ₹9,999), `revive-rise-relive` (759, ₹999). Checkout (750) and cart (749) pages use the
+  classic shortcodes; the `page-checkout` and `order-confirmation` templates are **copies of the site's `page` template**
+  - if the page template's header/footer changes, copy it to these two again.
+- **Snippet 9 "SP Woo bridge"** = `website/woo/sp-woo.php`. `/?sp_buy=<sku>&ref=&k=&n=&e=&p=&cc=&slot=` empties the cart,
+  adds the product with its reference, pre-fills name/WhatsApp/email and opens the checkout. A webinar seat needs the
+  registration's key (`sp_g_pp_reg`), else it goes back to /webinar/. Cart, shop and product pages redirect away.
+- Webinar registration follows the order: UTR submitted (order On hold, hook `upiwc_after_payment_verify`) ->
+  registration `payment_sent` with the UTR; order marked **Processing or Completed** -> registration `paid`, and the
+  confirmation, Zoom link and reminders go out exactly as from Admin > Webinar > paid. **Confirm webinar payments in
+  WooCommerce > Orders**: marking paid in the Admin portal confirms the seat but leaves the order On hold.
+- Pages: /webinar/ (`webinar.js` v19: "Pay with UPI QR" goes to the checkout; the old on-page QR is only a fallback for a
+  registration without a key), /book-session/ 705 (after the details form -> checkout with booking id + slot),
+  /join-now/?plan=starter 704 (button to checkout; Gold/Diamond keep the bank-details form), /programme/ 595 (button).
+  PhonePe on the webinar page is unchanged (still waits for keys). Member Portal upgrades still use their own QR.
+- Pixel: AddToCart on our pages, InitiateCheckout when the checkout opens, Purchase on the thank-you page once the UTR is
+  in (eventID `wc-<order>`).
+- Backups: DB before WooCommerce, the setup script and pages 595/704/705 before the switch in `~/sp-backups/woo-20261229/`.
