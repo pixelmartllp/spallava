@@ -446,3 +446,11 @@ html.lt .mc .m-age .yr{background:linear-gradient(115deg,#8A4B10,#B8741F);-webki
 .m-vid .cap b{font-size:1.15rem}.m-vid .cap span{font-size:.76rem}
 }
 @media (min-width:860px){.mc .m-strip ul{max-width:1240px}.mc .m-strip b{white-space:nowrap}}@media (min-width:860px) and (max-width:1199px){.mc .m-strip b{font-size:.9rem}}
+/* cart card copy (Jan 2027) */
+.mc .item .it-d{margin-top:10px;font-size:.86rem;font-weight:700;color:var(--fg);line-height:1.4}
+.mc .item .it-l{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:4px}
+.mc .item .it-l li{position:relative;padding-left:22px;font-size:.84rem;line-height:1.4;color:var(--dim)}
+.mc .item .it-l li::before{content:"";position:absolute;left:2px;top:.32em;width:12px;height:7px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+.mc .item{align-items:start}
+@media(max-width:559px){.mc .item .it-d,.mc .item .it-l{grid-column:1/3}}
+.mc .it-w .nw{white-space:nowrap}

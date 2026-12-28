@@ -1461,3 +1461,22 @@ He was told it is still QR + 12-digit UTR + Shashi checks the bank by hand (no a
 - Pixel: AddToCart on our pages, InitiateCheckout when the checkout opens, Purchase on the thank-you page once the UTR is
   in (eventID `wc-<order>`).
 - Backups: DB before WooCommerce, the setup script and pages 595/704/705 before the switch in `~/sp-backups/woo-20261229/`.
+
+### 7ah. /webinar/ all English, two sessions, cart copy (29 Dec 2026)
+
+- Every Hindi line on /webinar/ was replaced with English, including the hero h1
+  ("Care for your relationships... without losing your Inner Peace."), the og tags and the two
+  `p.hil` lines on the register card. `lang="hi"` is gone. Backup of the source before this:
+  `~/sp-backups/jan27-english/webinar-index.html` on the server.
+- The masterclass runs in **two sessions, one registration covers both**: Saturday 9 Jan 2027,
+  8-10 PM IST and Sunday 10 Jan 2027, 11 AM-1 PM IST (owner, 29 Dec). `webinar.js` only knows the
+  page-76 event (Day 1), so every date spot on the page is now **static text** without
+  `data-date` / `data-span`: hero, gold strip, register details, cart card, sticky bar, FAQ, meta
+  description. `#f-dur` is kept (hidden) because webinar.js writes to it.
+- Page 76 was not changed: its title/date feed `sp_g_webinar_key`, the Zoom meeting and the ICS.
+  Confirmation, reminders and the Zoom link therefore cover **Saturday only**; the Sunday link has
+  to be sent by hand (or a second meeting set up) until the plugin learns about two sessions.
+- Cart card: thumbnail `img/shashi-cart-252.webp` (head to wristwatch crop of the purple photo),
+  plus "Register for the live masterclass with Shashi Pallava to:" and three ticks.
+- Page 703 /personal-breakthrough/ now uses `2026/12/shashi-pallava-hero-purple.jpg`
+  (backup `~/sp-backups/jan27-english/p703_backup_before_pic.html`).
