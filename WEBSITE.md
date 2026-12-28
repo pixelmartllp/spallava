@@ -1382,3 +1382,11 @@ memberships in one row under it; status pills One-to-One Open, Silver Open, Gold
 - The detail pages 700-703 lost their 01-04 numbers; 700 says "Silver Membership". "Starter" is still the name
   elsewhere (home, About, membership, member-space, join-now, blog post 674, the portal and the backend).
 - 28 Dec 2026, owner: home "About the Coach" circle is back on the red-kurta `2026/12/shashi-pallava-headshot-red.jpg` (900x900). Keep it there.
+
+### 7ad. Dark mode in plum, magenta and gold (28 Dec 2026)
+Owner's mock-up: deep plum to magenta background, a faint lotus outline on the right, gold light waves at the bottom.
+- Lives in the SP SEO snippet (6), inside the `sp-ink` style block, as `html:not(.lt)` rules: it re-sets the dark tokens
+  (`.sp`, `.sms`, `.spa`, `.spg`, `:root`) and paints the background once on `body` (fixed), with `.sp`, `.sms`, `.spg` and
+  `.wp-site-blocks` transparent so it shows through. Lotus and waves are inline SVG data URIs.
+- Light mode and the black-and-gold buttons are untouched. The phone status bar colour in dark is now #2E0A28.
+- Not covered: /webinar/ pages and the Member Portal carry their own CSS.
