@@ -1370,7 +1370,7 @@ program it is an ordinary number. Settled — do not raise it again.
 ### 7ab. One photo of Shashi everywhere (26 Dec 2026)
 The purple-kurta photo (`Sample/Shashi Pallava Purple Kurta.jpg`) is now the only photo of Shashi on the site.
 - WP media 719 `2026/12/shashi-pallava-hero-purple.jpg` (938x1248): home hero, About page featured image.
-- WP media 720 `2026/12/shashi-pallava-headshot-purple.jpg` (640x640): home "About the Coach", the assistant head, blog author box, SP SEO snippet (6) schema image.
+- WP media 720 `2026/12/shashi-pallava-headshot-purple.jpg` (640x640): the assistant head, blog author box, SP SEO snippet (6) schema image.
 - Programme pages 700-703 all use `program-unlocking-power.jpg` (the same photo, 800x1000).
 - Edited in place on live page 4, pages 701-703, templates home/single/archive/page and snippet 6; local copies of sp-seo.php, assistant.html and single.body.html follow.
 
@@ -1381,3 +1381,4 @@ memberships in one row under it; status pills One-to-One Open, Silver Open, Gold
 - The pills are plain labels: every "I Want to Know More" still opens its page, where the fee is shown.
 - The detail pages 700-703 lost their 01-04 numbers; 700 says "Silver Membership". "Starter" is still the name
   elsewhere (home, About, membership, member-space, join-now, blog post 674, the portal and the backend).
+- 28 Dec 2026, owner: home "About the Coach" circle is back on the red-kurta `2026/12/shashi-pallava-headshot-red.jpg` (900x900). Keep it there.
