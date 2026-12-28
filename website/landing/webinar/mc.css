@@ -422,3 +422,27 @@ html.lt .mc .m-age .yr{background:linear-gradient(115deg,#8A4B10,#B8741F);-webki
 @media (min-width:900px){.m-hero h1{font-size:clamp(2rem,min(3.1vw,6.2svh),3.2rem)}}
 @media (min-width:900px) and (max-height:700px){.m-hero .m-p.d3{display:none}.m-hero .m-badge{margin-top:0}}
 @media (min-width:1000px) and (max-width:1199px){.m-nav{display:none!important}}
+/* 29 Dec: date strip highlighted in gold */
+.mc .m-strip{position:relative;z-index:1;background:linear-gradient(115deg,#D99B43 0%,#F9D278 48%,#E8AD4F 100%);border-block:0;box-shadow:0 18px 50px -18px rgba(217,155,67,.65),0 -1px 0 rgba(255,236,190,.6) inset}
+.mc .m-strip li{border-color:rgba(46,10,40,.18)!important}
+.mc .m-strip small{color:#7A1F5C;letter-spacing:.18em}
+.mc .m-strip b{color:#2E0A28;font-weight:800}
+@media (min-width:860px){.mc .m-strip li{padding:22px 14px}.mc .m-strip small{font-size:.68rem}.mc .m-strip b{font-size:1.12rem;margin-top:9px}}
+/* 29 Dec mobile: no repeat of the date box, one CTA in the hero */
+@media (max-width:899px){.m-hero .m-when,.m-hero .m-ctas .btn2{display:none}}
+/* 29 Dec mobile gallery: even 2-column grid, portrait tiles */
+@media (max-width:859px){
+.m-gal button,.m-gal button:first-child,.m-gal button:last-child{grid-column:auto!important;grid-row:auto!important;aspect-ratio:3/4!important}
+.m-gal button img{object-position:50% 18%}
+.m-gal button span{font-size:.72rem;padding:22px 10px 8px}
+/* video: play button and title along the bottom, face kept clear */
+.m-vids .m-vid:only-child{flex-basis:100%}
+.m-vid{aspect-ratio:4/5;border-radius:22px}
+.m-vid img{object-position:46% 30%}
+.m-vid::after{background:linear-gradient(180deg,transparent 55%,rgba(20,2,17,.92))}
+.m-vid .play{left:18px;top:auto;bottom:20px;transform:none;width:56px;height:56px;box-shadow:0 0 0 7px rgba(242,190,89,.2),0 12px 26px -8px rgba(0,0,0,.6)}
+.m-vid .play svg{width:22px;height:22px}
+.m-vid .cap{left:90px;right:16px;bottom:18px}
+.m-vid .cap b{font-size:1.15rem}.m-vid .cap span{font-size:.76rem}
+}
+@media (min-width:860px){.mc .m-strip ul{max-width:1240px}.mc .m-strip b{white-space:nowrap}}@media (min-width:860px) and (max-width:1199px){.mc .m-strip b{font-size:.9rem}}
