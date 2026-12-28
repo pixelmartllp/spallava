@@ -20,7 +20,19 @@
   function all(sel, text) { document.querySelectorAll(sel).forEach(function (e) { e.textContent = text; }); }
 
   /* ---- Meta Pixel (only when an ID is set) ---- */
-  function track(ev, data) { if (window.fbq) { window.fbq('track', ev, data || {}); } }
+  /* Meta events (29 Dec): every money event carries the product; Purchase goes once per registration
+     (eventID + a flag), whichever way she paid - PhonePe confirmed, or UPI with her transaction ID */
+  function track(ev, data) {
+    if (!window.fbq) return;
+    data = data || {};
+    if (data.value !== undefined) { data.content_type = 'product'; data.content_ids = ['webinar']; data.num_items = 1; }
+    if (ev === 'Purchase') {
+      var id = 'webinar-' + (REG && REG.id || W.title + W.date);
+      try { if (localStorage.getItem('sp-px-' + id)) return; localStorage.setItem('sp-px-' + id, '1'); } catch (x) {}
+      window.fbq('track', ev, data, { eventID: id }); return;
+    }
+    window.fbq('track', ev, data);
+  }
   if (META_PIXEL_ID) {
     !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
       if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = '2.0'; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v;
@@ -287,6 +299,7 @@
     var b = paid.querySelector('button'); b.disabled = true; pmsg.textContent = '';
     api('webinar/paid', { id: REG.id, utr: utr }).then(function () {
       track('AddPaymentInfo', { content_name: W.title, value: REG.fee, currency: 'INR' });
+      track('Purchase', { content_name: W.title, value: REG.fee, currency: 'INR' });
       $('pay').hidden = true;
       REG.paid = true; keep();
       if (REG.key) { showAbout(); } else { showDone(); }

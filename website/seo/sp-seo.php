@@ -213,6 +213,12 @@ add_action( 'wp_head', function () {
 		return;
 	}
 	echo "\n<script id=\"sp-meta-pixel\">!function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');fbq('init','" . SP_META_PIXEL . "');fbq('track','PageView');</script>\n"; // phpcs:ignore
+	/* 29 Dec 2026: money events from the site's own pay pages. spPx(event, {name, value, sku}, id).
+	   Purchase goes once per order: eventID plus a flag in this browser. data-px="AddToCart,InitiateCheckout"
+	   on a link sends those on click (data-px-name / -value / -sku / -id). */
+	echo <<<'PX'
+<script id="sp-px">window.spPx=function(ev,d,id){if(!window.fbq)return;d=d||{};var o={content_name:d.name||'',content_type:'product',content_ids:[d.sku||d.name||''],value:Number(d.value)||0,currency:'INR',num_items:1};if(ev==='Purchase'){var k='sp-px-'+(id||o.content_ids[0]);try{if(localStorage.getItem(k))return;localStorage.setItem(k,'1')}catch(x){}fbq('track',ev,o,{eventID:k});return}if(ev==='Lead'){delete o.num_items}fbq('track',ev,o)};document.addEventListener('click',function(e){var a=e.target.closest&&e.target.closest('[data-px]');if(!a)return;a.getAttribute('data-px').split(',').forEach(function(ev){spPx(ev.trim(),{name:a.getAttribute('data-px-name'),value:a.getAttribute('data-px-value'),sku:a.getAttribute('data-px-sku')},a.getAttribute('data-px-id'))})},true);</script>
+PX;
 }, 5 );
 
 /* /llms.txt - a plain introduction for AI crawlers, rebuilt on every request */

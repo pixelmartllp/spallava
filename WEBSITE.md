@@ -1412,3 +1412,23 @@ the website's light and dark themes (same `sp-mode` key and `html.lt` class as t
 - Story pictures (`mc-silence`, `mc-imagine`, `mc-film`) are frames from the brand film;
   `vid/about-film-720.mp4` is the brand film at 720p.
 - Live backup of the old page: `~/sp-backups/webinar-20261228/index.html` on the server.
+
+### 7af. Meta pixel on the money steps (29 Dec 2026)
+
+Pixel 855731983067648 now gets the sale steps, not only PageView and Lead. Purchase goes once per order
+(an `eventID` plus a `sp-px-<id>` flag in the browser), so a double click or a reload does not count twice.
+
+| Where | AddToCart | InitiateCheckout | Purchase |
+|---|---|---|---|
+| /webinar/ (`webinar.js` v18) | Add to cart / Pay Now | the pay step | PhonePe confirmed, **or** UPI transaction ID sent |
+| /book-session/ (page 705), ₹4,999 | "Book This Slot" | details saved | UPI transaction ID sent |
+| /join-now/?plan= (page 704) | page opens on a plan | same | UPI transaction ID sent (Silver); Gold/Diamond send Lead |
+| /programme/ (page 595), ₹999 | "Pay ₹999 in your UPI app" | same click | "I have paid, send screenshot" click |
+
+- Site-wide helper `window.spPx(event, {name, value, sku}, id)` lives in snippet 6 (`website/seo/sp-seo.php`, the
+  `sp-px` script after the pixel). A link can fire events with `data-px="AddToCart,InitiateCheckout"` plus
+  `data-px-name/-value/-sku/-id`. Pages 704 and 705 call `spPx` next to their GA `track()`.
+- UPI Purchase is the customer's claim (with her UTR), sent before Shashi checks the bank. Programme's ₹999 has no UTR
+  step, so its Purchase is only the "I have paid" click.
+- Logged-in members get no pixel at all (unchanged), so the Member Portal sends nothing.
+- Backups of pages 595/704/705 and snippet 6 before this change: session scratchpad, `*_backup_20261229.*`.
