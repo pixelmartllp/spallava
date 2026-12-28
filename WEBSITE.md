@@ -1390,3 +1390,25 @@ Owner's mock-up: deep plum to magenta background, a faint lotus outline on the r
   `.wp-site-blocks` transparent so it shows through. Lotus and waves are inline SVG data URIs.
 - Light mode and the black-and-gold buttons are untouched. The phone status bar colour in dark is now #2E0A28.
 - Not covered: /webinar/ pages and the Member Portal carry their own CSS.
+
+### 7ae. /webinar/ rebuilt as the masterclass landing page (28 Dec 2026)
+
+Built from the owner's brief "Sample landing Page Text.txt" (kept untracked in the repo root):
+"Personal Relationship, Stress & Overthinking Masterclass", Hindi hero, 24 sections, gold CTAs,
+the website's light and dark themes (same `sp-mode` key and `html.lt` class as the rest of the site).
+
+- Files: `website/landing/webinar/index.html` (markup, CSS inlined by `build_webinar.py`),
+  `mc.css` (all `m-*` styles; `@@BG@@` is replaced from `mc-bg.txt`, the site's dark background),
+  `mc.js` (theme toggle, sticky bar, one-open accordions, P.E.A.C.E. tabs, gallery lightbox,
+  video modal). Photos and videos are the `GALLERY` / `VIDEOS` arrays at the top of `mc.js`;
+  add real event photos and clips there.
+- The register block (`#shop` to `#already`) and the `yay` dialog are byte-for-byte the old page's, so
+  `webinar.js` (v17: cart, Pay Now, UPI QR, PhonePe) is untouched. `my/index.html` is unchanged.
+- The event record (page 76) still has the title `Did "WE" Become Just "YOU"?`. It was NOT renamed:
+  that title is part of `sp_g_webinar_key()`, which ties together registrations, the Zoom meeting and the
+  calendar UID. So the page fixes its own name: the cart card's `<h3>` has no `data-title`, and
+  `mc.js` keeps the browser tab on `<title data-keep data-t=...>` after `webinar.js` renames it.
+  Emails and WhatsApp messages still use the page-76 title.
+- Story pictures (`mc-silence`, `mc-imagine`, `mc-film`) are frames from the brand film;
+  `vid/about-film-720.mp4` is the brand film at 720p.
+- Live backup of the old page: `~/sp-backups/webinar-20261228/index.html` on the server.
