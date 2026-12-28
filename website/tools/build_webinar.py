@@ -19,7 +19,11 @@ def squeeze(text):
 # /webinar/ also gets mc.css (the masterclass page, 28 Dec 2026), with the website's lotus and
 # gold-wave background from mc-bg.txt; /webinar/my/ keeps landing.css alone.
 mc = squeeze((ROOT / "mc.css").read_text(encoding="utf-8")).replace("@@BG@@", (ROOT / "mc-bg.txt").read_text(encoding="utf-8").strip())
-for page, sheet in (("index.html", css + mc), ("my/index.html", css)):
+# /webinar/ is set in Outfit (owner, 29 Dec 2026): landing.css's own Playfair / Montserrat stacks are
+# pointed at mc.css's --sans there, so no rule on that page falls back to the old faces.
+web = re.sub(r'"(?:Playfair Display",PF,Georgia,serif|Montserrat",MF,sans-serif)', "var(--sans)", css)
+web = re.sub(r'@font-face\{font-family:"(?:Playfair Display|PF)"[^}]*\}', "", web)
+for page, sheet in (("index.html", web + mc), ("my/index.html", css)):
     f = ROOT / page
     html, n = re.subn(r'(<style id="css">).*?(</style>)', lambda m, s=sheet: m[1] + s + m[2], f.read_text(encoding="utf-8"), flags=re.S)
     assert n == 1, page

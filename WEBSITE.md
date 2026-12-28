@@ -1480,3 +1480,14 @@ He was told it is still QR + 12-digit UTR + Shashi checks the bank by hand (no a
   plus "Register for the live masterclass with Shashi Pallava to:" and three ticks.
 - Page 703 /personal-breakthrough/ now uses `2026/12/shashi-pallava-hero-purple.jpg`
   (backup `~/sp-backups/jan27-english/p703_backup_before_pic.html`).
+
+### 7ai. /webinar/ set in Outfit, DigiClick-style type (29 Dec 2026)
+
+- Owner pointed at digiclick.com: "aisa font and size use karo". Their stack is **Outfit** (OFL) with
+  Tailwind sizes: h1 44/56/68px ExtraBold, leading .95, tracking -.035em; h2 48/60px; lede 18-20px;
+  11px uppercase eyebrows at 3px tracking.
+- `fonts/outfit.woff2` (Google Fonts latin, variable 300-900) + `fonts/OFL-outfit.txt`. mc.css points
+  `--serif` and `--sans` at Outfit; `build_webinar.py` rewrites landing.css's own Playfair/Montserrat
+  stacks to `var(--sans)` for /webinar/ only (/webinar/my/ unchanged). Outfit has no ₹, so the rupee
+  falls through to Montserrat (`mont-rs.woff2`).
+- Only /webinar/ uses it so far. The rest of the site is still Playfair + Montserrat.
