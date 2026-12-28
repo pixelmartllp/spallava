@@ -1431,4 +1431,4 @@ Pixel 855731983067648 now gets the sale steps, not only PageView and Lead. Purch
 - UPI Purchase is the customer's claim (with her UTR), sent before Shashi checks the bank. Programme's ₹999 has no UTR
   step, so its Purchase is only the "I have paid" click.
 - Logged-in members get no pixel at all (unchanged), so the Member Portal sends nothing.
-- Backups of pages 595/704/705 and snippet 6 before this change: session scratchpad, `*_backup_20261229.*`.
+- Backups of pages 595/704/705 and snippet 6 before this change: `~/sp-backups/pixel-20261229/` on the server.
