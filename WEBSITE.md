@@ -1491,3 +1491,13 @@ He was told it is still QR + 12-digit UTR + Shashi checks the bank by hand (no a
   stacks to `var(--sans)` for /webinar/ only (/webinar/my/ unchanged). Outfit has no ₹, so the rupee
   falls through to Montserrat (`mont-rs.woff2`).
 - Only /webinar/ uses it so far. The rest of the site is still Playfair + Montserrat.
+
+### 7aj. /webinar/ layout audit + sticky "Register Now" (29 Dec 2026)
+
+- Buttons now inherit the page font (gallery and film captions had fallen back to Arial).
+- Eyebrows get line-height 1.5 and fit one line on phones; accordion body lines up under its title.
+- Gold strip: date and time are separate nowrap spans, stacked on phones, one line with a dot on desktop.
+- Phones: icon cards ("Does this happen", "Takeaways") put the icon beside the title; register
+  sessions run full width; the cart copy spans the whole card above the price.
+- Sticky bar now reads **Register Now** and shows on desktop too, as a floating pill (it was phone-only).
+  It still appears after the hero and steps aside at the register form.
