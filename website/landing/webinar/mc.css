@@ -370,3 +370,19 @@ html.lt .mc .m-age .yr{background:linear-gradient(115deg,#8A4B10,#B8741F);-webki
 .m-end .site{justify-content:center}.m-end .site a{color:var(--gold,#F4C56C)}
 .mc .m-reg .tot dt,.mc .m-reg .sum .tot dd,.mc .m-reg .paytot{color:var(--fg)!important}
 @media (min-width:860px){.m-gal button:last-child{aspect-ratio:auto!important}}
+/* mobile first screen: headline + photo + name plate together (29 Dec) */
+@media (max-width:899px){
+.m-hero{padding-top:8px}
+.m-hero .m-badge{font-size:.66rem;padding:7px 12px}
+.m-hero h1{font-size:clamp(1.75rem,7.6vw,2.6rem);line-height:1.2;margin-top:12px!important}
+.m-hero h1 .l2{display:inline}.m-hero h1 .l2:first-of-type::before{content:" "}
+.m-hero h1 .l2:last-of-type{display:block}
+.m-hero .m-title{margin-top:10px!important;font-size:.72rem}
+.m-hero .m-p.d2{order:2;margin-top:18px!important}
+.m-hero .m-ph{margin:16px auto 0;width:min(80vw,330px)}
+.m-hero .m-arch{padding:5px}
+.m-hero .m-arch img{aspect-ratio:auto;height:clamp(240px,40svh,380px);object-position:50% 14%}
+.m-hero .m-plate{margin-top:-34px;width:92%;padding:10px 12px}
+.m-hero .m-plate b{font-size:.98rem}.m-hero .m-plate span{font-size:.72rem}
+}
+@media (max-width:380px){.m-hero .m-badge{letter-spacing:.08em;font-size:.6rem;white-space:nowrap}}
