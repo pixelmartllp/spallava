@@ -571,3 +571,12 @@ html.lt .mc .m-age .yr{background:linear-gradient(115deg,#8A4B10,#B8741F);-webki
 .mc .tx-get .it-l{list-style:none;padding:0;display:grid;gap:6px}
 .mc .tx-get .it-l li{position:relative;padding-left:24px;font-size:.88rem;line-height:1.4;color:var(--dim)}
 .mc .tx-get .it-l li::before{content:"";position:absolute;left:2px;top:.3em;width:12px;height:7px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}
+/* who should attend, 29 Dec 2026: longer cards with tags, intro and closing lines */
+.m-who-in{max-width:720px;margin:14px auto 0!important;text-align:center}
+.m-who-in b{display:block;margin-top:8px;color:var(--fg)}
+.m-who .m-age{display:flex;flex-direction:column;padding:30px 26px}
+.m-who .m-age p:not(.yr):not(.tg){font-size:1.04rem;line-height:1.6;color:var(--fg);margin-top:14px!important}
+.m-who .m-age .tg{margin-top:auto!important;padding-top:18px;font-size:.84rem;line-height:1.5;color:var(--muted)}
+.m-who-end{max-width:760px;margin:30px auto 0;padding-top:24px;border-top:1px solid var(--line);text-align:center}
+.m-who-end p:first-child{color:var(--accent);font-weight:600}
+.m-who-end p+p{margin-top:6px!important;font-size:1.08rem}

@@ -1279,6 +1279,17 @@ Shashi in the purple kurta (`Sample/Shashi Pallava Purple Kurta.jpg`,
   offers only the QR. Untested against real PhonePe: the first live payment is the test.
 - Backups of the replaced files: `~/sp-backups/webinar-20261226/` on the server.
 
+### 7ab. Webinar trims and the new "Who should attend" (29 Dec 2026)
+
+- Removed from /webinar/: "A moment to reflect" (story), "The unexpressed", and "What you will
+  learn". Nav/footer `#learn` links now point to `#peace` ("The Method").
+- "What you will learn" lives on a **private** WP page (id 772, `/webinar-learn-notes/`) for the
+  owner's own use - 404 to visitors, visible only when logged in as admin.
+- Audience text is "Women, 25-45" (strip and ticket). The new who section (`.m-who` in mc.css)
+  still has four age cards 20-30 / 30-40 / 40-50 / 50-60, copied from the owner's design.
+- Pay-step heading is "Complete Your Payment" (was "Almost there, <first name>"). webinar.js v20.
+- Backups: `~/sp-backups/jan27-english/*-before-who.*` on the server.
+
 ## 8. Sharing
 
 There were **no Open Graph tags at all**, which is why WhatsApp showed no

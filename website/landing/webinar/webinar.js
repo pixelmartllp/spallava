@@ -283,7 +283,7 @@
       $('pay-wa').href = 'https://wa.me/' + W.whatsapp + '?text=' + encodeURIComponent('Hi Shashi, I want to pay ' + inr(REG.fee) + ' for the webinar. My registration is ' + REG.id + '.');
       $('ppwait').hidden = true; form.hidden = true;
       $('pay').hidden = false; step('pay');
-      $('reg-h').textContent = 'Almost there, ' + REG.first;
+      $('reg-h').textContent = 'Complete Your Payment';
       $('reg-sub').textContent = 'Pay, and your Zoom link comes on WhatsApp.';
       toTop();
       return;
@@ -305,7 +305,7 @@
     }
     $('ppwait').hidden = true; form.hidden = true;
     $('pay').hidden = false; step('pay');
-    $('reg-h').textContent = 'Almost there, ' + REG.first;
+    $('reg-h').textContent = 'Complete Your Payment';
     $('reg-sub').textContent = 'Pay, and your Zoom link comes on WhatsApp.';
     toTop();
     if (!showPay.told) { showPay.told = true; track('InitiateCheckout', { content_name: W.title, value: REG.fee, currency: 'INR' }); }
