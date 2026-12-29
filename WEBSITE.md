@@ -1300,6 +1300,11 @@ Shashi in the purple kurta (`Sample/Shashi Pallava Purple Kurta.jpg`,
   poster `img/peace-poster.webp`); the heading text stays in a visually hidden `h2.m-sr`. Source and
   render commands: `website/tools/motion/peace/`. mc.js v4.
 - Backups: `~/sp-backups/jan27-english/*-before-short.*`.
+- Audit pass (same day): Meet Shashi lost the REVIVE/RISE/RELIVE boxes (repeated in Dear Women) and
+  the MCA / piXel Agentic AI line (off-topic for this audience). Phone cards made compact, small
+  labels raised to .7rem, footer links 40px tall. Dear Women's three words are a second HyperFrames
+  loop (`vid/rrr-864.mp4`, source `website/tools/motion/rrr/`). mc.js v5. Mobile page 12.8k -> 12.0k px.
+  Backups: `~/sp-backups/jan27-english/*-before-audit.*`.
 
 ## 8. Sharing
 

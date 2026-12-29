@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+@font-face { font-family: "Outfit"; src: url(outfit.woff2) format("woff2"); font-weight: 100 900; }
+html, body { margin: 0; background: #1A0416; }
+#root { position: relative; width: 1080px; height: 640px; overflow: hidden; font-family: "Outfit", sans-serif;
+  background: radial-gradient(700px 420px at 50% 46%, #4A1342 0%, #2E0A28 58%, #17031A 100%); }
+#glow { position: absolute; width: 700px; height: 700px; left: 190px; top: -40px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(190, 40, 140, .36), rgba(190, 40, 140, 0)); }
+#bokeh { position: absolute; inset: 0; }
+#bokeh i { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(249, 210, 120, .5), rgba(249, 210, 120, 0)); }
+.ring { position: absolute; left: 50%; top: 50%; width: 420px; height: 420px; margin: -210px 0 0 -210px; border-radius: 50%; border: 2px solid rgba(244, 197, 108, .5); opacity: 0; }
+.w { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; opacity: 0; }
+.w b { font-weight: 800; font-size: 190px; line-height: 1; letter-spacing: .04em; text-indent: .04em;
+  background: linear-gradient(115deg, #D99B43 0%, #F9D278 48%, #E8AD4F 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.w span { margin-top: 22px; font-size: 46px; font-weight: 500; color: #FFF8EE; }
+#row { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; }
+#row b { font-weight: 800; font-size: 124px; line-height: 1; letter-spacing: .03em; opacity: 0;
+  background: linear-gradient(115deg, #D99B43 0%, #F9D278 48%, #E8AD4F 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#row i { display: none; width: 18px; height: 18px; border-radius: 50%; background: #E9B9CA; opacity: 0; }
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="640" data-duration="9" data-fps="30">
+  <div id="glow"></div><div id="bokeh"></div>
+  <div class="ring"></div><div class="ring"></div><div class="ring"></div>
+  <div class="w"><b>REVIVE.</b><span>The woman within you.</span></div>
+  <div class="w"><b>RISE.</b><span>With clarity and confidence.</span></div>
+  <div class="w"><b>RELIVE.</b><span>With a voice that matters.</span></div>
+  <div id="row"><b>REVIVE</b><i></i><b>RISE</b><i></i><b>RELIVE</b></div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const T = 9, tl = gsap.timeline({ paused: true });
+  const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
+  const bk = $('#bokeh'), B = [];
+  for (let i = 0; i < 12; i++) { const e = document.createElement('i'), r = 30 + ((i * 41) % 60); e.style.width = e.style.height = r + 'px'; bk.appendChild(e);
+    B.push({ e, x: (i * 197) % 1020 + 20, y: (i * 131) % 580 + 20, ax: 18 + (i % 4) * 10, ay: 16 + (i % 3) * 10, k: 1 + (i % 2), p: i * .9, o: .2 + (i % 4) * .08 }); }
+  const P = { u: 0 }, paint = () => { const a = 2 * Math.PI * P.u;
+    B.forEach(b => { b.e.style.transform = `translate(${b.x + b.ax * Math.sin(a * b.k + b.p)}px, ${b.y + b.ay * Math.cos(a * b.k + b.p)}px)`; b.e.style.opacity = b.o * (.6 + .4 * Math.sin(a * 2 + b.p)); });
+    $('#glow').style.transform = `translate(${30 * Math.sin(a)}px, ${20 * Math.cos(a)}px) scale(${1 + .07 * Math.sin(a * 2)})`; };
+  paint(); tl.fromTo(P, { u: 0 }, { u: 1, duration: T, ease: 'none', onUpdate: paint, immediateRender: false }, 0);
+  const W = $$('.w'), R = $$('.ring');
+  W.forEach((w, i) => { const at = .35 + i * 1.95;
+    tl.fromTo(w, { opacity: 0, scale: .9, filter: 'blur(12px)' }, { opacity: 1, scale: 1, filter: 'blur(0px)', duration: .6, ease: 'power3.out' }, at);
+    tl.fromTo(w.querySelector('span'), { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .5, ease: 'power3.out' }, at + .25);
+    tl.fromTo(R[i], { opacity: 0, scale: .55 }, { opacity: .7, scale: .6, duration: .12, ease: 'none' }, at);
+    tl.fromTo(R[i], { opacity: .7, scale: .6 }, { opacity: 0, scale: 1.9, duration: 1.5, ease: 'power2.out', immediateRender: false }, at + .12);
+    tl.fromTo(w, { opacity: 1, scale: 1, filter: 'blur(0px)' }, { opacity: 0, scale: 1.06, filter: 'blur(8px)', duration: .4, ease: 'power2.in', immediateRender: false }, at + 1.55); });
+  const rb = $$('#row b'), ri = $$('#row i'), t3 = 6.25;
+  rb.forEach((b, i) => tl.fromTo(b, { opacity: 0, y: 40 }, { opacity: 1, y: 0, duration: .55, ease: 'power3.out' }, t3 + i * .18));
+  ri.forEach((d, i) => tl.fromTo(d, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: .35, ease: 'back.out(3)' }, t3 + .25 + i * .18));
+  rb.forEach((b, i) => tl.fromTo(b, { opacity: 1, y: 0 }, { opacity: 0, y: -24, duration: .4, ease: 'power2.in', immediateRender: false }, 8.45 + i * .03));
+  ri.forEach(d => tl.fromTo(d, { opacity: 1, scale: 1 }, { opacity: 0, scale: 0, duration: .3, immediateRender: false }, 8.45));
+  tl.set({}, {}, T);
+  window.__timelines["main"] = tl;
+</script>
+</body></html>
