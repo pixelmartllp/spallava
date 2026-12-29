@@ -124,3 +124,21 @@
   if (tt && window.MutationObserver) new MutationObserver(function () { if (document.title !== T0) document.title = T0; }).observe(tt, { childList: true });
   if (T0 && document.title !== T0) document.title = T0;
 })();
+
+/* "Reserve My Seat" / "Register Now": webinar.js has just put the seat in the cart, so bring the
+   whole ticket into view, Pay Now included, instead of stopping at the heading (29 Dec 2026). */
+(function () {
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a[href="#register"]');
+    var shop = document.getElementById('shop'), reg = document.getElementById('register');
+    if (!a || !shop || !reg || shop.offsetParent === null || shop.classList.contains('paying')) return;
+    e.preventDefault();
+    setTimeout(function () {
+      var bar = 72, y0 = window.scrollY;
+      var top = reg.getBoundingClientRect().top + y0 - bar;
+      var cardTop = shop.getBoundingClientRect().top + y0 - bar;
+      var end = shop.getBoundingClientRect().bottom + y0 - window.innerHeight + 20;
+      window.scrollTo({ top: end <= top ? top : Math.min(end, cardTop), behavior: 'smooth' });
+    }, 40);
+  });
+})();

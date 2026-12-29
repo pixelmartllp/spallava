@@ -515,3 +515,59 @@ html.lt .mc .m-age .yr{background:linear-gradient(115deg,#8A4B10,#B8741F);-webki
   .mc .m-lab::before,.mc .m-lab.c::after{width:12px}
   .mc .m-end .btn{font-size:.86rem;padding-left:16px;padding-right:12px;gap:8px}
 }
+
+/* ---- register as a ticket (29 Dec 2026) ---- */
+.mc .m-reg .wrap{text-align:center}
+.mc .m-reg .eyebrow{justify-content:center}
+.mc .m-reg #reg-sub{max-width:34em;margin:12px auto 0!important}
+.mc .m-reg .tix{position:relative;margin-top:28px;padding:0;text-align:left;overflow:hidden;border:1px solid var(--ring);
+  background:linear-gradient(180deg,rgba(255,255,255,.07),rgba(255,255,255,.02)),var(--card);box-shadow:0 30px 70px -30px rgba(0,0,0,.75),0 0 0 6px rgba(244,197,108,.06)}
+.mc .m-reg .tix::before{content:"";display:block;height:5px;background:var(--gold)}
+.mc .tix .item{padding:18px 20px 0;grid-template-columns:64px 1fr;align-items:center}
+.mc .tix .item img{width:64px;height:84px}
+.mc .tix .item .it-p{display:none}
+.mc .tix .item h3{font-size:1.15rem;line-height:1.2}
+.mc .tx-ses{list-style:none;margin:16px 20px 0;padding:0;display:grid;gap:10px}
+.mc .tx-ses li{display:grid;grid-template-columns:auto 1fr;column-gap:14px;align-items:center;padding:12px 14px;border-radius:16px;background:rgba(244,197,108,.08);border:1px solid rgba(244,197,108,.28)}
+.mc .tx-ses em{grid-row:span 2;font:800 .62rem/1 var(--sans);font-style:normal;letter-spacing:.14em;text-transform:uppercase;color:var(--on-gold);background:var(--gold);padding:8px 10px;border-radius:999px;white-space:nowrap}
+.mc .tx-ses b{font-size:1rem;color:var(--fg);line-height:1.25}
+.mc .tx-ses span{font-size:.9rem;color:var(--accent);font-weight:700}
+.mc .tx-meta{display:flex;flex-wrap:wrap;gap:6px 14px;margin:12px 20px 0!important;font-size:.82rem;font-weight:600;color:var(--muted)}
+.mc .tx-meta span{display:inline-flex;align-items:center;gap:6px}
+.mc .tx-meta span::before{content:"";width:6px;height:6px;border-radius:50%;background:var(--accent)}
+.mc .tx-get{margin:16px 20px 0}
+.mc .tx-get .it-d{margin:0!important;font-size:.92rem}
+.mc .tx-get .it-l{margin-top:8px}
+.mc .tx-tear{position:relative;height:28px;margin-top:14px}
+.mc .tx-tear::before{content:"";position:absolute;left:22px;right:22px;top:50%;border-top:2px dashed var(--line)}
+.mc .tx-buy{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center;padding:0 20px}
+.mc .tx-price{margin:0!important;line-height:1.1}
+.mc .tx-price small{display:block;font:700 .66rem/1 var(--sans);letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.mc .tx-price b{display:block;margin-top:4px;font-size:2rem;font-weight:800;letter-spacing:-.02em;color:var(--accent)}
+.mc .tx-price span{display:block;font-size:.74rem;color:var(--muted)}
+.mc .m-reg .shop.tix #add-cart{margin-top:0;min-height:56px;font-size:1.05rem}
+.mc .tx-safe{display:flex;align-items:center;justify-content:center;gap:6px;margin:14px 20px 18px!important;font-size:.76rem;color:var(--muted)}
+.mc .tx-safe .i{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2}
+.mc .tix .cart{margin:0 20px 18px}
+.mc .shop.tix.in .tx-buy,.mc .shop.tix.in .tx-safe,.mc .shop.tix.in .tx-get{display:none}
+.mc .shop.tix.paying .tx-ses,.mc .shop.tix.paying .tx-meta,.mc .shop.tix.paying .tx-get,.mc .shop.tix.paying .tx-tear,.mc .shop.tix.paying .tx-buy,.mc .shop.tix.paying .tx-safe{display:none}
+.mc .shop.tix.paying{padding:0 0 14px}
+@media (min-width:560px){
+  .mc .tix .item{padding:24px 28px 0;grid-template-columns:84px 1fr}
+  .mc .tix .item img{width:84px;height:112px}
+  .mc .tix .item h3{font-size:1.4rem}
+  .mc .tx-ses{grid-template-columns:1fr 1fr;margin:20px 28px 0}
+  .mc .tx-meta,.mc .tx-get,.mc .tx-safe{margin-left:28px!important;margin-right:28px!important}
+  .mc .tx-buy{padding:0 28px}
+  .mc .tix .cart{margin:0 28px 22px}
+}
+@media (max-width:420px){
+  .mc .m-reg{padding:56px 0 64px}
+  .mc .m-reg h2{font-size:2.1rem}
+  .mc .tx-get .it-l li{font-size:.82rem}
+}
+.mc .tix .cart{border-top:0!important;padding-top:0!important;margin-top:0!important}
+.mc .tx-get .it-d{font-weight:700;color:var(--fg)}
+.mc .tx-get .it-l{list-style:none;padding:0;display:grid;gap:6px}
+.mc .tx-get .it-l li{position:relative;padding-left:24px;font-size:.88rem;line-height:1.4;color:var(--dim)}
+.mc .tx-get .it-l li::before{content:"";position:absolute;left:2px;top:.3em;width:12px;height:7px;border-left:2px solid var(--accent);border-bottom:2px solid var(--accent);transform:rotate(-45deg)}

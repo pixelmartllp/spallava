@@ -1501,3 +1501,18 @@ He was told it is still QR + 12-digit UTR + Shashi checks the bank by hand (no a
   sessions run full width; the cart copy spans the whole card above the price.
 - Sticky bar now reads **Register Now** and shows on desktop too, as a floating pill (it was phone-only).
   It still appears after the hero and steps aside at the register form.
+
+### 7ak. /webinar/ owner edits: ticket-style register, section moves (29 Dec 2026)
+
+- "An ordinary motivational session" -> "Other ordinary motivational sessions"; "Learning Takeaways"
+  -> "What You Learn"; "Dear Lady..." -> "Dear Women...".
+- The "Imagine This..." section is removed (owner).
+- The closing section (Dear Women, Revive/Rise/Relive, countdown, CTA) now sits **just above the
+  register section** instead of at the very end, so its CTA leads straight into the ticket.
+- Register is now a ticket card: photo + title, Day 1 / Day 2 rows, Zoom / host / audience line,
+  the three benefits, a dashed tear, then Total ₹499 + Add to cart and a secure-checkout line. The old
+  `det4` boxes are gone. `.shop.in` hides benefits and the buy row (cart + Pay Now show instead);
+  `.shop.paying` hides everything but the header.
+- mc.js (v3): any `a[href="#register"]` click scrolls so the whole ticket, **Pay Now included**, is on
+  screen (owner: the CTA was off-screen on phones after tapping Reserve My Seat). webinar.js has
+  already added the seat to the cart on that click.
