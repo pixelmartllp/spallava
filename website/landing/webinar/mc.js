@@ -142,3 +142,18 @@
     }, 40);
   });
 })();
+
+/* HyperFrames motion loops: load and play only while on screen; reduced motion keeps the poster */
+(function () {
+  var vs = document.querySelectorAll('.m-mo video[data-src]');
+  if (!vs.length || !('IntersectionObserver' in window)) return;
+  if (window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  var io = new IntersectionObserver(function (es) {
+    es.forEach(function (e) {
+      var v = e.target;
+      if (e.isIntersecting) { if (!v.src) v.src = v.getAttribute('data-src'); var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+      else if (v.src) v.pause();
+    });
+  }, { threshold: 0.25 });
+  vs.forEach(function (v) { io.observe(v); });
+})();

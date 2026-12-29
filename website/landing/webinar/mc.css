@@ -580,3 +580,8 @@ html.lt .mc .m-age .yr{background:linear-gradient(115deg,#8A4B10,#B8741F);-webki
 .m-who-end{max-width:760px;margin:30px auto 0;padding-top:24px;border-top:1px solid var(--line);text-align:center}
 .m-who-end p:first-child{color:var(--accent);font-weight:600}
 .m-who-end p+p{margin-top:6px!important;font-size:1.08rem}
+
+/* HyperFrames motion loops (29 Dec 2026): rendered video, plays only while on screen, a still for reduced motion */
+.m-sr{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.m-mo{max-width:560px;margin:0 auto;border-radius:26px;overflow:hidden;aspect-ratio:1;background:#2E0A28 url(/webinar/img/peace-poster.webp) center/cover;box-shadow:0 30px 80px -40px rgba(10,0,10,.95),0 0 0 1px rgba(244,197,108,.25)}
+.m-mo video{display:block;width:100%;height:100%;object-fit:cover}

@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<script src="https://cdn.jsdelivr.net/npm/gsap@3.14.2/dist/gsap.min.js"></script>
+<style>
+@font-face { font-family: "Outfit"; src: url(outfit.woff2) format("woff2"); font-weight: 100 900; }
+html, body { margin: 0; background: #1A0416; }
+#root { position: relative; width: 1080px; height: 1080px; overflow: hidden; font-family: "Outfit", sans-serif;
+  background: radial-gradient(760px 620px at 50% 44%, #4A1342 0%, #2E0A28 55%, #17031A 100%); }
+#glow { position: absolute; width: 900px; height: 900px; left: 90px; top: 40px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(190, 40, 140, .38), rgba(190, 40, 140, 0)); }
+#bokeh { position: absolute; inset: 0; }
+#bokeh i { position: absolute; border-radius: 50%; background: radial-gradient(closest-side, rgba(249, 210, 120, .55), rgba(249, 210, 120, 0)); }
+#frame { position: absolute; inset: 38px; border: 2px solid rgba(244, 197, 108, .28); border-radius: 44px; }
+#lab { position: absolute; top: 200px; width: 100%; text-align: center; color: #F4C56C; font-weight: 600;
+  font-size: 28px; letter-spacing: .42em; text-indent: .42em; }
+#row { isolation: isolate; position: absolute; top: 262px; left: 0; width: 100%; height: 230px; display: flex; justify-content: center; align-items: flex-end; gap: 8px; }
+.L { position: relative; font-weight: 800; font-size: 210px; line-height: 1; letter-spacing: 0;
+  background: linear-gradient(115deg, #D99B43 0%, #F9D278 48%, #E8AD4F 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.L b { position: absolute; z-index: -1; left: 50%; top: 55%; width: 260px; height: 260px; margin: -130px 0 0 -130px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(233, 60, 160, .55), rgba(233, 60, 160, 0)); opacity: 0; }
+.dot { width: 22px; height: 22px; border-radius: 50%; background: #E9B9CA; margin: 0 4px 30px; }
+#line { position: absolute; top: 520px; left: 190px; width: 700px; height: 3px; border-radius: 2px;
+  background: linear-gradient(90deg, rgba(244,197,108,0), #F4C56C 20%, #F9D278 50%, #F4C56C 80%, rgba(244,197,108,0)); transform-origin: 50% 50%; }
+#sub { position: absolute; top: 552px; width: 100%; text-align: center; color: #F0E2EA; font-weight: 500; font-size: 30px; letter-spacing: .2em; text-indent: .2em; }
+.st { position: absolute; top: 650px; left: 110px; width: 860px; text-align: center; }
+.st .n { color: #F4C56C; font-weight: 700; font-size: 30px; letter-spacing: .3em; text-indent: .3em; }
+.st h3 { margin: 14px 0 0; color: #FFF8EE; font-weight: 700; font-size: 60px; line-height: 1.05; letter-spacing: -.01em; }
+.st p { margin: 18px 0 0; color: #D2BCCB; font-weight: 400; font-size: 34px; line-height: 1.35; }
+#tag { position: absolute; top: 680px; left: 110px; width: 860px; text-align: center; color: #FFF8EE; font-weight: 600; font-size: 56px; line-height: 1.18; }
+#tag em { font-style: normal; background: linear-gradient(115deg, #D99B43 0%, #F9D278 48%, #E8AD4F 100%); -webkit-background-clip: text; background-clip: text; color: transparent; }
+#foot { position: absolute; bottom: 92px; width: 100%; text-align: center; color: #D2BCCB; font-size: 26px; letter-spacing: .3em; text-indent: .3em; font-weight: 500; }
+</style></head><body>
+<div id="root" data-composition-id="main" data-start="0" data-width="1080" data-height="1080" data-duration="10" data-fps="30">
+  <div id="glow"></div>
+  <div id="bokeh"></div>
+  <div id="frame"></div>
+  <div id="lab">THE SIGNATURE METHOD</div>
+  <div id="row">
+    <div class="L"><b></b>P</div><div class="dot"></div>
+    <div class="L"><b></b>E</div><div class="dot"></div>
+    <div class="L"><b></b>A</div><div class="dot"></div>
+    <div class="L"><b></b>C</div><div class="dot"></div>
+    <div class="L"><b></b>E</div>
+  </div>
+  <div id="line"></div>
+  <div id="sub">RELATIONSHIP &amp; MIND MASTERY FRAMEWORK</div>
+  <div class="st"><div class="n">STEP 01</div><h3>Pause &amp; Recognize</h3><p>Notice the trigger and the emotion before you react.</p></div>
+  <div class="st"><div class="n">STEP 02</div><h3>Examine Your Thoughts</h3><p>Separate facts, assumptions and interpretations.</p></div>
+  <div class="st"><div class="n">STEP 03</div><h3>Acknowledge Emotional Needs</h3><p>Your needs, and the other person&rsquo;s perspective.</p></div>
+  <div class="st"><div class="n">STEP 04</div><h3>Communicate with Clarity</h3><p>Blame-free communication and healthy boundaries.</p></div>
+  <div class="st"><div class="n">STEP 05</div><h3>Establish Better Habits</h3><p>Reflection, stress management and consistent action.</p></div>
+  <div id="tag">From Emotional Reaction<br>to <em>Conscious Response.</em></div>
+  <div id="foot">SHASHI PALLAVA</div>
+</div>
+<script>
+  window.__timelines = window.__timelines || {};
+  const T = 10;
+  const tl = gsap.timeline({ paused: true });
+  const $ = s => document.querySelector(s), $$ = s => Array.from(document.querySelectorAll(s));
+
+  /* bokeh: a pure function of loop progress u, integer frequencies so frame 0 == frame T */
+  const bk = $('#bokeh'), B = [];
+  for (let i = 0; i < 14; i++) {
+    const e = document.createElement('i'), r = 30 + ((i * 37) % 70);
+    e.style.width = e.style.height = r + 'px'; bk.appendChild(e);
+    B.push({ e, x: (i * 173) % 1000 + 40, y: (i * 271) % 1000 + 40, ax: 20 + (i % 4) * 12, ay: 26 + (i % 3) * 14, k: 1 + (i % 2), p: i * 0.7, o: .18 + (i % 5) * .07 });
+  }
+  const P = { u: 0 };
+  const paint = () => {
+    const a = 2 * Math.PI * P.u;
+    B.forEach(b => { b.e.style.transform = `translate(${b.x + b.ax * Math.sin(a * b.k + b.p)}px, ${b.y + b.ay * Math.cos(a * b.k + b.p)}px)`;
+      b.e.style.opacity = b.o * (0.6 + 0.4 * Math.sin(a * 2 + b.p)); });
+    $('#glow').style.transform = `translate(${40 * Math.sin(a)}px, ${30 * Math.cos(a)}px) scale(${1 + .06 * Math.sin(a * 2)})`;
+  };
+  paint();
+  tl.fromTo(P, { u: 0 }, { u: 1, duration: T, ease: 'none', onUpdate: paint, immediateRender: false }, 0);
+
+  const L = $$('.L'), G = $$('.L b'), D = $$('.dot'), S = $$('.st');
+  /* build-in */
+  tl.fromTo('#frame', { opacity: 0 }, { opacity: 1, duration: .8, ease: 'power1.out' }, 0.1);
+  tl.fromTo('#lab', { opacity: 0, y: 18 }, { opacity: 1, y: 0, duration: .7, ease: 'power3.out' }, 0.3);
+  L.forEach((l, i) => tl.fromTo(l, { opacity: 0, y: 70, filter: 'blur(14px)', scale: 1 }, { opacity: 1, y: 0, filter: 'blur(0px)', scale: 1, duration: .75, ease: 'power3.out' }, 0.45 + i * .2));
+  D.forEach((d, i) => tl.fromTo(d, { opacity: 0, scale: 0 }, { opacity: 1, scale: 1, duration: .4, ease: 'back.out(3)' }, 0.75 + i * .2));
+  tl.fromTo('#line', { scaleX: 0, opacity: 1 }, { scaleX: 1, opacity: 1, duration: 1.0, ease: 'power2.inOut' }, 1.3);
+  tl.fromTo('#sub', { opacity: 0, y: 16 }, { opacity: 1, y: 0, duration: .7, ease: 'power3.out' }, 1.7);
+  tl.fromTo('#foot', { opacity: 0 }, { opacity: 1, duration: .8 }, 1.9);
+
+  /* steps: each letter lights in turn, its step text crossfades below */
+  const t0 = 2.55, step = 1.12;
+  const st = L.map(() => ({ o: 1, s: 1 })), gl = G.map(() => 0);
+  const to = (i, o, s, at, d = .35) => { tl.fromTo(L[i], { opacity: st[i].o, scale: st[i].s }, { opacity: o, scale: s, duration: d, ease: 'power2.out' }, at); st[i] = { o, s }; };
+  const glow = (i, v, at) => { tl.fromTo(G[i], { opacity: gl[i] }, { opacity: v, duration: .35, ease: 'power1.inOut' }, at); gl[i] = v; };
+  for (let k = 0; k < 5; k++) {
+    const at = t0 + k * step;
+    L.forEach((_, i) => to(i, i === k ? 1 : .28, i === k ? 1.1 : 1, at));
+    if (k > 0) glow(k - 1, 0, at);
+    glow(k, 1, at);
+    tl.fromTo(S[k], { opacity: 0, y: 26 }, { opacity: 1, y: 0, duration: .38, ease: 'power3.out' }, at + .05);
+    tl.fromTo(S[k], { opacity: 1, y: 0 }, { opacity: 0, y: -18, duration: .28, ease: 'power2.in', immediateRender: false }, at + step - .3);
+  }
+  /* resolve: all letters lit, the promise */
+  const tEnd = t0 + 5 * step;            /* 8.15 */
+  L.forEach((_, i) => to(i, 1, 1, tEnd, .4));
+  glow(4, 0, tEnd);
+  tl.fromTo('#tag', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: .5, ease: 'power3.out' }, tEnd + .1);
+
+  /* out: back to the empty frame so the loop is seamless */
+  const tOut = 9.35;
+  ['#tag', '#sub', '#lab', '#foot', '#frame'].forEach(s => tl.fromTo(s, { opacity: 1 }, { opacity: 0, duration: .5, ease: 'power1.in', immediateRender: false }, tOut));
+  tl.fromTo('#line', { scaleX: 1, opacity: 1 }, { scaleX: 0, opacity: 0, duration: .5, ease: 'power2.in', immediateRender: false }, tOut);
+  L.forEach((l, i) => tl.fromTo(l, { opacity: 1, y: 0, filter: 'blur(0px)' }, { opacity: 0, y: -30, filter: 'blur(10px)', duration: .45, ease: 'power2.in', immediateRender: false }, tOut + i * .03));
+  D.forEach(d => tl.fromTo(d, { opacity: 1, scale: 1 }, { opacity: 0, scale: 0, duration: .35, immediateRender: false }, tOut));
+  tl.set({}, {}, T);
+  window.__timelines["main"] = tl;
+</script>
+</body></html>

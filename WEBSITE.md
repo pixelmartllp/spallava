@@ -1290,6 +1290,17 @@ Shashi in the purple kurta (`Sample/Shashi Pallava Purple Kurta.jpg`,
 - Pay-step heading is "Complete Your Payment" (was "Almost there, <first name>"). webinar.js v20.
 - Backups: `~/sp-backups/jan27-english/*-before-who.*` on the server.
 
+### 7ac. Shorter page + HyperFrames motion (29 Dec 2026)
+
+- Owner asked for a shorter page with irrelevant sections removed. Removed: "Understand the pattern",
+  "Introducing", "From Confusion to Clarity", Gallery, "Why this masterclass is different", "What you
+  take home". 18 sections -> 12. The countdown band stays (webinar.js reads `data-start` from `#clock`).
+  "Masterclass" nav now points at the pain-points section (`id="intro"`); Gallery nav link removed.
+- P.E.A.C.E. title block is now a HyperFrames-rendered loop (`.m-mo`, `vid/peace-720.mp4`, 312 KB,
+  poster `img/peace-poster.webp`); the heading text stays in a visually hidden `h2.m-sr`. Source and
+  render commands: `website/tools/motion/peace/`. mc.js v4.
+- Backups: `~/sp-backups/jan27-english/*-before-short.*`.
+
 ## 8. Sharing
 
 There were **no Open Graph tags at all**, which is why WhatsApp showed no
