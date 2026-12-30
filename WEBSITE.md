@@ -1583,9 +1583,10 @@ with one link to /webinar/ and one to /programme/, no register form on home; kar
   - `#next` band before the footer with both buttons.
 - The masterclass card says "₹499" and "2 live sessions" in plain text: change it when the webinar format or fee changes.
 - Backup of the previous content: scratchpad `home/home-before-funnel.html`, and WordPress keeps page revisions.
-- **Leads in piXelmart (written 30 Dec 2026, NOT live yet):** section CRM of `sp-capi.php`, notice `2026-12-30b`. Publish only after
-  piXelmart (HISTORY 2kf) is live on pixelmart.in, in this order: notice (page 171) and `SP_G_NOTICE`, then `push_seo.py`, then the
-  address in option `sp_capi` key `crm`. No address = nothing goes to piXelmart.
+- **Leads in piXelmart (live 30 Dec 2026):** section CRM of `sp-capi.php`, notice `2026-12-30b`. New webinar registrations,
+  popup, call-back and 1:1 requests go to Shashi's Leads on pixelmart.in (HISTORY 2kf there), where Qualified / Lost tells this
+  pixel. The address is in option `sp_capi` key `crm` (it holds her key; never print it); removing it stops this.
+  Backups: `~/sp-backups/crm-20261230/`.
 - Mobile hero, rev 2 (owner, same day): below 900px the "Welcome to" pill is hidden, Revive, Rise & Relive is
   13vw / 800 weight, the intro drops to .8rem, the three pills sit in one row of three, and the photo is
   min(76vw, 310px) - so on a 390x750 phone the whole photo ends above the bottom tab bar (measured: photo 390-687,
