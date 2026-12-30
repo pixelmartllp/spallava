@@ -12,8 +12,8 @@
  *   Purchase  WooCommerce order          sp-px-wc-<order id>    (UTR sent, or order confirmed)
  *   Purchase  webinar paid without Woo   webinar-<registration id>
  *
- * The privacy notice (page 171) promises that name, number, email and answers are not sent
- * to Meta, that nothing is sent for anyone logged in, and that tracking protection in the
+ * The privacy notice (page 171) says what goes to Meta: this server sends no name, number or email
+ * (only the browser pixel may, hashed), nothing for anyone logged in, and tracking protection in the
  * browser limits it. So: only Meta's own cookies, the IP address, the browser and the sale;
  * and nothing at all when Meta's cookies are not there. Change the notice before this.
  *
