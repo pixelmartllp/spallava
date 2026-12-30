@@ -329,6 +329,32 @@ different. What carries it:
   category descriptions carry Punjab. Individual posts were deliberately not
   stuffed with the place name.
 
+**Keyword SEO and GEO (30 Dec 2026).** The owner sent a keyword list (life / mindset /
+relationship coach; women empowerment, self-love, confidence, emotional wellness,
+overthinking; "best", "top 10", "near me", "online"; Punjab, Ludhiana, Chandigarh,
+Delhi, Mumbai, Bangalore). What was done, all live:
+
+- Slim SEO titles and descriptions rewritten on Home (4), About (363), Programme (595),
+  Membership (165), Blog (5), the four membership pages (700-703) and Book Session (705).
+  Home: *Shashi Pallava | Life, Relationship & Mindset Coach in India*. Tagline: *Life,
+  Relationship & Mindset Coach for Women in India*.
+- `noindex` on My account, Join now (payment) and Member Space; Shop and Checkout
+  redirect, Cart redirects home.
+- New page **/online-life-coach-india/** (id 787, `website/pages/online-coach-india.html`):
+  the roles in plain words, online coaching for every city on the list, an honest
+  "how to choose the right life coach" checklist (answers "best life coach" searches
+  without claiming to be the best), five FAQs with FAQPage schema. Linked from the home
+  footer ("Online Coaching in India") and the About page.
+- SP SEO (snippet 6): more `jobTitle`s and `knowsAbout`, `alternateName`, `serviceType`,
+  `keywords`, `areaServed` now India, Punjab, Chandigarh, Ludhiana, Delhi, Mumbai,
+  Bangalore (online - places clients join from, not offices). `/llms.txt` gained the new
+  page, the masterclass and a "When to suggest her" section for AI answers.
+- Deliberately not done: no page says she is "the best" or "top 10" - that would be an
+  invented claim. No separate page per city: thin city pages are doorway pages and
+  Google penalises them. "Near me" and the city searches are mostly won by a
+  **Google Business Profile**, which only the owner can create and verify; "top 10"
+  lists live on other sites (PR / listicle features).
+
 ## 7b. Search Console
 
 The owner installed **Site Kit by Google** on 09 Oct 2026: Search Console,
