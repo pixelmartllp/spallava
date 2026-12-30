@@ -362,6 +362,7 @@ the order: his Google result's coaches first, Shashi at #4 (gold row in the tabl
 each with a public-profile link; a disclosure line at the top says the list is by Shashi's team and the
 numbers are not a ranking - keep it. ItemList + FAQPage schema. The blog's closing box on every post
 now offers "See the Programme" instead of WhatsApp (single template, live and local).
+Companion post 800, `/best-life-relationship-mindset-coach-india/` (source `website/blog/drafts/best-life-relationship-mindset-coach-india.html`): "best coach by need", Shashi first as best for women, same disclosure, linked both ways with the Top 10 post so the two do not compete for one query.
 
 ## 7b. Search Console
 
