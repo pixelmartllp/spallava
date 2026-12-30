@@ -17,6 +17,9 @@
  * browser limits it. So: only Meta's own cookies, the IP address, the browser and the sale;
  * and nothing at all when Meta's cookies are not there. Change the notice before this.
  *
+ * The same forms, and the call-back / 1:1 requests, also go to piXelmart Leads (section CRM below),
+ * where marking one Qualified or Lost tells this pixel.
+ *
  * Token: wp-admin -> Settings -> Meta Conversions API (option sp_capi). No token, nothing sent.
  */
 
@@ -132,6 +135,46 @@ add_filter( 'rest_request_after_callbacks', function ( $res, $handler, $req ) {
 	}
 	return $res;
 }, 10, 3 );
+
+/* ---- CRM: every new enquiry goes to Shashi's Leads in piXelmart, in the background ----
+   Address in option sp_capi 'crm' (it holds her key: never printed). Name, number, email, city and
+   which form - never her answers, age, concern or message. 'answered': this site writes to the
+   person itself, so piXelmart sends no reply of its own. */
+add_filter( 'rest_request_after_callbacks', function ( $res, $handler, $req ) {
+	$conf  = (array) get_option( 'sp_capi', array() );
+	$route = $req->get_route();
+	if ( empty( $conf['crm'] ) || ! is_array( $res ) || empty( $res['ok'] ) || empty( $res['id'] ) || ! empty( $res['again'] ) || $req->get_param( 'dry' ) ) {
+		return $res;
+	}
+	$from = array( '/sp/v1/webinar/register' => 'sp_g_webinar_regs', '/sp/v1/lead' => 'sp_g_visitors', '/sp/v1/contact' => 'sp_g_leads' );
+	foreach ( isset( $from[ $route ] ) ? (array) get_option( $from[ $route ], array() ) : array() as $r ) {
+		if ( $r['id'] !== $res['id'] ) {
+			continue;
+		}
+		$what = '/sp/v1/lead' === $route ? 'Asked for the webinar invite'
+			: ( '/sp/v1/contact' === $route ? ( 'book' === $r['kind'] ? '1:1 session request' . ( $r['date'] ? ' for ' . $r['date'] : '' ) : 'Call-back request' )
+			: 'Webinar registration: ' . $r['webinar'] );
+		$who  = sp_capi_who();
+		wp_schedule_single_event( time(), 'sp_capi_crm', array( array(
+			'name' => isset( $r['name'] ) ? $r['name'] : trim( $r['first'] . ' ' . $r['last'] ), 'phone' => $r['phone'], 'email' => $r['email'],
+			'city' => isset( $r['city'] ) ? $r['city'] : '', 'message' => $what . ' (' . $r['id'] . ')', 'answered' => 1,
+			'fbp'  => isset( $who['fbp'] ) ? $who['fbp'] : '', 'fbc' => isset( $who['fbc'] ) ? $who['fbc'] : '',
+		), 1 ) );
+		break;
+	}
+	return $res;
+}, 20, 3 );
+add_action( 'sp_capi_crm', function ( $lead, $try = 1 ) {
+	$conf = (array) get_option( 'sp_capi', array() );
+	if ( empty( $conf['crm'] ) ) {
+		return;
+	}
+	$res = wp_remote_post( $conf['crm'], array( 'timeout' => 20, 'redirection' => 0, 'headers' => array( 'Content-Type' => 'application/json' ), 'body' => wp_json_encode( $lead ) ) );
+	$j   = is_wp_error( $res ) ? null : json_decode( wp_remote_retrieve_body( $res ), true );
+	if ( empty( $j['ok'] ) && $try < 6 ) {
+		wp_schedule_single_event( time() + $try * HOUR_IN_SECONDS, 'sp_capi_crm', array( $lead, $try + 1 ) );
+	}
+}, 10, 2 );
 
 /* ---- WooCommerce: kept on the order at checkout, told once the UTR is in or the order is confirmed ---- */
 add_action( 'woocommerce_checkout_create_order', function ( $order ) {

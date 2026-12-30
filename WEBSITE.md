@@ -1583,3 +1583,6 @@ with one link to /webinar/ and one to /programme/, no register form on home; kar
   - `#next` band before the footer with both buttons.
 - The masterclass card says "₹499" and "2 live sessions" in plain text: change it when the webinar format or fee changes.
 - Backup of the previous content: scratchpad `home/home-before-funnel.html`, and WordPress keeps page revisions.
+- **Leads in piXelmart (written 30 Dec 2026, NOT live yet):** section CRM of `sp-capi.php`, notice `2026-12-30b`. Publish only after
+  piXelmart (HISTORY 2kf) is live on pixelmart.in, in this order: notice (page 171) and `SP_G_NOTICE`, then `push_seo.py`, then the
+  address in option `sp_capi` key `crm`. No address = nothing goes to piXelmart.
