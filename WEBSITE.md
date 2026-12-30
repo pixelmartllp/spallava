@@ -1586,3 +1586,7 @@ with one link to /webinar/ and one to /programme/, no register form on home; kar
 - **Leads in piXelmart (written 30 Dec 2026, NOT live yet):** section CRM of `sp-capi.php`, notice `2026-12-30b`. Publish only after
   piXelmart (HISTORY 2kf) is live on pixelmart.in, in this order: notice (page 171) and `SP_G_NOTICE`, then `push_seo.py`, then the
   address in option `sp_capi` key `crm`. No address = nothing goes to piXelmart.
+- Mobile hero, rev 2 (owner, same day): below 900px the "Welcome to" pill is hidden, Revive, Rise & Relive is
+  13vw / 800 weight, the intro drops to .8rem, the three pills sit in one row of three, and the photo is
+  min(76vw, 310px) - so on a 390x750 phone the whole photo ends above the bottom tab bar (measured: photo 390-687,
+  tabs from 691). CSS block is marked `hero mobile (30 Dec 2026, rev 2)` in page 4's first style block.
