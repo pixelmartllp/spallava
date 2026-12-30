@@ -355,6 +355,14 @@ Delhi, Mumbai, Bangalore). What was done, all live:
   **Google Business Profile**, which only the owner can create and verify; "top 10"
   lists live on other sites (PR / listicle features).
 
+**"Top 10" blog post (30 Dec 2026).** Post 792, `/top-life-relationship-mindset-coaches-india/`,
+source `website/blog/drafts/top-10-mindset-relationship-coaches-india.html` (made over REST, not
+through posts.json / seo.json, so `seo_sync.py` does not know it - edit it directly). The owner chose
+the order: his Google result's coaches first, Shashi at #4 (gold row in the table). All ten are real,
+each with a public-profile link; a disclosure line at the top says the list is by Shashi's team and the
+numbers are not a ranking - keep it. ItemList + FAQPage schema. The blog's closing box on every post
+now offers "See the Programme" instead of WhatsApp (single template, live and local).
+
 ## 7b. Search Console
 
 The owner installed **Site Kit by Google** on 09 Oct 2026: Search Console,
