@@ -1553,7 +1553,7 @@ to pixel 855731983067648 as well; Meta counts the pair once because both carry o
 - Ids: `lead-<registration id>` (webinar page v22 and the homepage form, page 4), the `px` in the `/lead`
   answer (popup), `sp-px-wc-<order>` (WooCommerce), `webinar-<registration id>` (paid without WooCommerce).
 - Purchase goes when the UTR is in, as in the browser; it is still the customer's claim.
-- As the privacy notice promises: no name, number, email or answers; nothing for anyone logged in;
+- The server sends no name, number, email or answers; nothing for anyone logged in;
   nothing when Meta's own cookies are missing (tracking protection).
 - **Token: wp-admin -> Settings -> Meta Conversions API.** Checked with Meta before it is saved, never shown
   again. No token = nothing sent. The page shows how many went and Meta's last refusal.
@@ -1561,3 +1561,7 @@ to pixel 855731983067648 as well; Meta counts the pair once because both carry o
 - The live `webinar.js` was ahead of this repo (struck-out usual price, `WAS`); only the three event lines
   were changed in both. Bring that change back here before the next scp.
 - Backups: `~/sp-backups/capi-20261230/`.
+- **Privacy notice 2026-12-30** (owner, "notice badal do"): Automatic website matching stays **on** at Meta, so the
+  notice, the popup's note and `SP_G_NOTICE` now say that the pixel may send name, email, phone, city, gender and
+  birth date in hashed form. Turning matching off, or having the server send them too, means changing it again.
+  `build_policy.py` was brought level with the page. Backups: `~/sp-backups/notice-20261230/`.

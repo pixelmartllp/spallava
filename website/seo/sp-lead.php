@@ -126,7 +126,7 @@ add_action( 'wp_footer', function () {
           </span>
         </label>
         <div class="spx-hp" aria-hidden="true"><input type="text" name="hp_x7" tabindex="-1" autocomplete="off"></div>
-        <p class="spx-note">Shashi Pallava uses these details only for what you agree to below, keeps them for up to 2 years, and never sells them. You can withdraw any time. <a href="/policy/" target="_blank" rel="noopener">Privacy notice</a></p>
+        <p class="spx-note">Shashi Pallava uses these details for what you agree to below and, in scrambled form, to measure our ads on Facebook and Instagram, keeps them for up to 2 years, and never sells them. You can withdraw any time. <a href="/policy/" target="_blank" rel="noopener">Privacy notice</a></p>
         <label class="spx-ok"><input type="checkbox" name="consent" value="1"><span>I am 18 or older, and I agree that Shashi Pallava may use my details to send me the webinar invite, contact me about it on WhatsApp and email, and send me news about Shashi's programs and offers.</span></label>
         <button type="submit" class="spx-go">Send me the invite</button>
         <p class="spx-err" role="alert"></p>

@@ -744,7 +744,7 @@ add_action( 'clear_auth_cookie', function () {
    and under which version of the privacy notice (Section 6(10)). Bump
    SP_G_NOTICE whenever the policy page changes what we collect or why. */
 if ( ! defined( 'SP_G_NOTICE' ) ) {
-	define( 'SP_G_NOTICE', '2026-12-16' );
+	define( 'SP_G_NOTICE', '2026-12-30' );
 }
 /* above this a membership is paid by bank transfer: most UPI apps stop at Rs 1 lakh a day */
 if ( ! defined( 'SP_G_UPI_MAX' ) ) {
