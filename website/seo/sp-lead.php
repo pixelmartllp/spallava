@@ -13,8 +13,8 @@
  * Admin, with a CSV download.
  *
  * When it shows: once per visit, after 25 seconds, half-way down the page, or
- * when a desktop visitor moves to leave - whichever comes first. Never to
- * signed-in members, never on the policy page. "Not now" rests it for 3 days;
+ * when a desktop visitor moves to leave - whichever comes first. Home page
+ * only (owner, 30 Dec 2026); never to signed-in members. "Not now" rests it for 3 days;
  * a sent form stops it for good on that browser. window.SPLead.open() opens it
  * from any button.
  */
@@ -24,7 +24,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 add_action( 'wp_footer', function () {
-	if ( is_admin() || is_user_logged_in() || is_page( 'policy' ) ) {
+	// Home page only (owner, 30 Dec 2026): every other page already leads somewhere specific.
+	if ( is_admin() || is_user_logged_in() || ! is_front_page() ) {
 		return;
 	}
 	$api = esc_url_raw( rest_url( 'sp/v1/lead' ) );

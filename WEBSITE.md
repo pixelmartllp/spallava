@@ -1565,3 +1565,21 @@ to pixel 855731983067648 as well; Meta counts the pair once because both carry o
   notice, the popup's note and `SP_G_NOTICE` now say that the pixel may send name, email, phone, city, gender and
   birth date in hashed form. Turning matching off, or having the server send them too, means changing it again.
   `build_policy.py` was brought level with the page. Backups: `~/sp-backups/notice-20261230/`.
+
+### 7am. Homepage as a funnel; lead popup on the home page only (30 Dec 2026)
+Owner: popup only on the home page; Revive, Rise & Relive and its introduction before the photo; home is a funnel
+with one link to /webinar/ and one to /programme/, no register form on home; karizmaticu.com as the reference.
+- **SP Lead popup** (snippet 8, `website/seo/sp-lead.php`): now `! is_front_page()` returns early, so it renders
+  nowhere else (it also no longer needs the policy-page exception).
+- **Page 4**, edited live from the REST copy (the local `website/page.html` is stale - do not push it):
+  - hero opens with "Welcome to / Revive, Rise & Relive", a one-paragraph introduction (6 months, WhatsApp community,
+    live webinars, Mentie Go challenges, one 1:1 session), three REVIVE / RISE / RELIVE pills (the webinar page's own
+    lines), then the photo, name, H1 and the two CTAs, then the 1500+ / 4+ / 200+ stats (`.kpis`);
+  - **removed** `#register` (the webinar form - its script is null-guarded) and `#shift` (Before & After: decision
+    making, leadership, business vision - off-topic for this audience);
+  - `#community` panel replaced by `#paths` "Choose Your Path": Live Relationship Masterclass card (2 live sessions on
+    Zoom, ₹499, -> /webinar/) and Programmes & Memberships card (One-to-One, Silver, Gold, Diamond, no prices ->
+    /programme/); menu "Community" now "Start Here" -> `#paths`;
+  - `#next` band before the footer with both buttons.
+- The masterclass card says "₹499" and "2 live sessions" in plain text: change it when the webinar format or fee changes.
+- Backup of the previous content: scratchpad `home/home-before-funnel.html`, and WordPress keeps page revisions.
