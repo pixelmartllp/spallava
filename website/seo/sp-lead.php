@@ -220,7 +220,7 @@ add_action( 'wp_footer', function () {
 				wrap.querySelector('.spx-form').hidden = true;
 				wrap.querySelector('.spx-done').hidden = false;
 				if (window.gtag) { window.gtag('event', 'generate_lead', { method: 'webinar_popup' }); }
-				if (window.fbq) { window.fbq('track', 'Lead', { content_name: 'Webinar invite (popup)' }); }
+				if (window.fbq) { window.fbq('track', 'Lead', { content_name: 'Webinar invite (popup)' }, res.j.px ? { eventID: res.j.px } : {}); }
 			})
 			.catch(function (x) { err.textContent = x.message; })
 			.then(function () { btn.disabled = false; btn.textContent = 'Send me the invite'; });

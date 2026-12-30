@@ -24,6 +24,7 @@ SNIPPETS = [
     ("sp-seo.php", "SP SEO", "Entity schema and /llms.txt."),
     ("sp-lang.php", "SP Lang", "English / Hindi switch on every page."),
     ("sp-lead.php", "SP Lead", "Website visitor lead form (name, city, WhatsApp, email)."),
+    ("sp-capi.php", "SP CAPI", "Meta Conversions API: Lead and Purchase from the server."),
 ]
 
 

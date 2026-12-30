@@ -1543,3 +1543,21 @@ He was told it is still QR + 12-digit UTR + Shashi checks the bank by hand (no a
 - mc.js (v3): any `a[href="#register"]` click scrolls so the whole ticket, **Pay Now included**, is on
   screen (owner: the CTA was off-screen on phones after tapping Reserve My Seat). webinar.js has
   already added the seat to the cart on that click.
+
+### 7al. Meta Conversions API (30 Dec 2026)
+
+Owner: "shashipallava ke liye pixel conversion api set kar do". Snippet **SP CAPI** (id 10,
+`website/seo/sp-capi.php`, published by `push_seo.py`) sends **Lead** and **Purchase** from the server
+to pixel 855731983067648 as well; Meta counts the pair once because both carry one event id.
+
+- Ids: `lead-<registration id>` (webinar page v22 and the homepage form, page 4), the `px` in the `/lead`
+  answer (popup), `sp-px-wc-<order>` (WooCommerce), `webinar-<registration id>` (paid without WooCommerce).
+- Purchase goes when the UTR is in, as in the browser; it is still the customer's claim.
+- As the privacy notice promises: no name, number, email or answers; nothing for anyone logged in;
+  nothing when Meta's own cookies are missing (tracking protection).
+- **Token: wp-admin -> Settings -> Meta Conversions API.** Checked with Meta before it is saved, never shown
+  again. No token = nothing sent. The page shows how many went and Meta's last refusal.
+- PageView, AddToCart and InitiateCheckout stay browser only.
+- The live `webinar.js` was ahead of this repo (struck-out usual price, `WAS`); only the three event lines
+  were changed in both. Bring that change back here before the next scp.
+- Backups: `~/sp-backups/capi-20261230/`.

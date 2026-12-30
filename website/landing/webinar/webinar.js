@@ -22,7 +22,7 @@
   /* ---- Meta Pixel (only when an ID is set) ---- */
   /* Meta events (29 Dec): every money event carries the product; Purchase goes once per registration
      (eventID + a flag), whichever way she paid - PhonePe confirmed, or UPI with her transaction ID */
-  function track(ev, data) {
+  function track(ev, data, id) {
     if (!window.fbq) return;
     data = data || {};
     if (data.value !== undefined) { data.content_type = 'product'; data.content_ids = ['webinar']; data.num_items = 1; }
@@ -31,7 +31,7 @@
       try { if (localStorage.getItem('sp-px-' + id)) return; localStorage.setItem('sp-px-' + id, '1'); } catch (x) {}
       window.fbq('track', ev, data, { eventID: id }); return;
     }
-    window.fbq('track', ev, data);
+    window.fbq('track', ev, data, id ? { eventID: id } : {});
   }
   if (META_PIXEL_ID) {
     !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments); };
@@ -178,7 +178,7 @@
       var ab = $('ab').elements;
       if (d.age && !ab.age.value) ab.age.value = d.age;
       if (d.challenge) Array.prototype.forEach.call($('ab').querySelectorAll('[name=topics]'), function (c) { if (c.value === d.challenge) c.checked = true; });
-      if (r.again) { REG.yay = true; } else { track('Lead', { content_name: W.title, value: r.fee || 0, currency: 'INR' }); }
+      if (r.again) { REG.yay = true; } else { track('Lead', { content_name: W.title, value: r.fee || 0, currency: 'INR' }, r.id && 'lead-' + r.id); }
       // already registered: her details, never an error. With the about form still empty (and the key) she can fill it in
       if (r.again && (r.about || !r.key) && !(r.fee > 0 && !REG.paid)) { showAlready(r); return; }
       if (r.fee > 0 && !REG.paid) { if (pm === 'phonepe' && W.phonepe) { goPhonePe(); } else { showPay(); if (REG.key) location.href = buyUrl(); } } else { showAbout(); }
