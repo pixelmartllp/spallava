@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Live Masterclass for Women: Relationships, Stress &amp; Overthinking | Shashi Pallava</title>
 <meta name="description" content="A live 2-session masterclass on Zoom with Shashi Pallava: understand your relationship patterns, manage stress, move from overthinking to clarity. Sat 9 Jan 8-10 PM and Sun 10 Jan 11 AM-1 PM IST. Rs 99 for a limited time.">
-<meta name="robots" content="noindex, follow">
-<link rel="canonical" href="https://shashipallava.com/webinar/">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<link rel="canonical" href="https://shashipallava.com/masterclass/">
 <meta name="theme-color" content="#14040F">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Care for your relationships, without losing your Inner Peace.">
@@ -31,6 +31,7 @@ img{max-width:100%;display:block}
 .btn:hover{transform:translateY(-2px);box-shadow:0 18px 50px -8px rgba(217,71,126,.7)}
 .btn svg{width:18px;height:18px}
 .btn small{font-weight:600;opacity:.75}
+.nw{white-space:nowrap}
 .eyebrow{font:600 .72rem/1 Poppins,sans-serif;letter-spacing:.22em;text-transform:uppercase;color:var(--gold)}
 .sec{padding:96px 0}
 .sec-h{text-align:center;max-width:760px;margin:0 auto 46px}
@@ -206,11 +207,49 @@ footer{background:var(--ink);color:#A48E9C;text-align:center;padding:34px 20px 1
 footer b{color:#fff;font-family:Poppins,sans-serif}
 footer a{color:var(--gold);text-decoration:none}
 /* ---------- sticky bar ---------- */
-.sticky{position:fixed;left:12px;right:12px;bottom:12px;z-index:50;display:flex;align-items:center;justify-content:space-between;gap:12px;background:rgba(20,4,15,.92);backdrop-filter:blur(10px);color:#fff;border:1px solid rgba(232,190,92,.35);border-radius:18px;padding:10px 10px 10px 16px;transform:translateY(140%);transition:transform .35s;max-width:760px;margin:0 auto}
-.sticky.show{transform:none}
-.sticky .s1{font:600 .9rem/1.2 Poppins,sans-serif}
-.sticky .s1 small{display:block;font:400 .72rem Inter,sans-serif;color:#BFA9B8}
-.sticky .btn{padding:13px 18px;font-size:.88rem}
+.sticky{position:fixed;left:50%;bottom:14px;z-index:60;width:min(1240px,calc(100% - 28px));display:flex;align-items:center;gap:18px;color:#fff;
+ background:radial-gradient(120% 180% at 0% 50%,rgba(194,24,91,.28),transparent 45%),radial-gradient(90% 160% at 100% 50%,rgba(232,190,92,.18),transparent 50%),#150410;
+ border:1px solid rgba(232,190,92,.32);border-radius:999px;padding:9px 9px 9px 22px;box-shadow:0 18px 50px -12px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);
+ transform:translate(-50%,160%);transition:transform .4s cubic-bezier(.2,.8,.2,1)}
+.sticky.show{transform:translate(-50%,0)}
+.sticky:before{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:.35;background-image:radial-gradient(rgba(255,255,255,.14) 1px,transparent 1px);background-size:10px 10px;-webkit-mask:linear-gradient(90deg,#000,transparent 30%,transparent 70%,#000);mask:linear-gradient(90deg,#000,transparent 30%,transparent 70%,#000)}
+.sb-live{width:12px;height:12px;border-radius:50%;background:#FF2D4B;flex:none;box-shadow:0 0 0 0 rgba(255,45,75,.7);animation:sbp 1.6s infinite}
+@keyframes sbp{0%{box-shadow:0 0 0 0 rgba(255,45,75,.65)}70%{box-shadow:0 0 0 10px rgba(255,45,75,0)}100%{box-shadow:0 0 0 0 rgba(255,45,75,0)}}
+.sb-brand{font:800 1.28rem/1 Poppins,sans-serif;letter-spacing:-.03em;white-space:nowrap}
+.sb-brand em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sb-tag{font:500 .95rem/1 Poppins,sans-serif;color:#CDB8C6;white-space:nowrap;padding-right:18px;border-right:1px solid rgba(255,255,255,.14)}
+.sb-when{display:flex;align-items:center;gap:14px;font:600 .98rem/1.1 Poppins,sans-serif;white-space:nowrap}
+.sb-when span{display:inline-flex;align-items:center;gap:8px}
+.sb-when svg{width:18px;height:18px;color:var(--gold);flex:none}
+.sb-when i{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.3)}
+.sb-price{margin-left:auto;font:500 .92rem/1.1 Poppins,sans-serif;color:#CDB8C6;white-space:nowrap;text-align:right}
+.sb-price b{color:#fff;font-weight:800;font-size:1.05rem}
+.sb-price s{opacity:.6}
+.sb-price small{display:block;font-size:.85rem;margin-top:3px}
+.sticky .btn{padding:15px 26px;font-size:1rem;flex:none}
+.sb-m{display:none}
+body{padding-bottom:96px}
+.sticky>*{position:relative}
+@media (max-width:1500px){.sb-tag{display:none}}
+@media (max-width:1000px){.sb-brand{display:none}}
+@media (min-width:641px) and (max-width:900px){.sb-price{display:none}}
+@media (max-width:640px){
+ .sticky{bottom:10px;width:calc(100% - 20px);border-radius:22px;padding:10px 10px 10px 16px;gap:8px 12px;flex-wrap:wrap}
+ .sb-when{display:none}
+ .sb-m{display:flex;order:-1;width:100%;justify-content:center;align-items:center;gap:8px;padding:2px 0 8px;border-bottom:1px solid rgba(255,255,255,.1);font:600 .8rem/1.2 Poppins,sans-serif;white-space:nowrap;color:#F3E9EF}
+ .sb-m span{display:inline-flex;align-items:center;gap:5px}
+ .sb-m svg{width:14px;height:14px;color:var(--gold);flex:none}
+ .sb-m i{width:3px;height:3px;border-radius:50%;background:rgba(255,255,255,.35)}
+ .sb-price{display:block;margin-left:0;margin-right:auto;text-align:left;font-size:.74rem;line-height:1.25}
+ .sb-price br{display:none}
+ .sb-price b{font-size:1.12rem;display:inline}
+ .sb-price small{display:block;color:#CDB8C6}
+ .sb-live{width:10px;height:10px}
+ .sticky .btn{padding:13px 18px;font-size:.9rem;gap:6px}
+ .sticky .btn svg{width:15px;height:15px}
+ body{padding-bottom:124px}
+}
+@media (max-width:380px){.sb-m{font-size:.74rem;gap:6px}.sticky{padding-left:14px;gap:8px 10px}.sticky .btn{padding:12px 14px;font-size:.86rem}.sticky .btn .my{display:none}}
 /* ---------- reveal ---------- */
 .js .rv{opacity:0;transform:translateY(24px);transition:opacity .7s ease,transform .7s ease}
 .js .rv.in{opacity:1;transform:none}
@@ -244,7 +283,9 @@ footer a{color:var(--gold);text-decoration:none}
  .brand{margin-top:-26px}
  .strip{margin-top:40px}
  .chip{padding:12px}
- .chip b{font-size:.82rem}
+ .chip b{font-size:.82rem;line-height:1.3}
+ .chip b .cs{display:none}
+ .chip b .nw{display:block}
  .grid3,.ages{grid-template-columns:1fr}
  .hc{padding:18px 18px 16px}
  .tally{padding:18px}
@@ -287,10 +328,10 @@ footer a{color:var(--gold);text-decoration:none}
  </div>
  <div class="strip">
   <div class="wrap">
-   <div class="chip"><span class="ic"><svg><use href="#cal"/></svg></span><div><small>Session 1</small><b>Sat, 9 Jan · 8–10 PM IST</b></div></div>
-   <div class="chip"><span class="ic"><svg><use href="#clk"/></svg></span><div><small>Session 2</small><b>Sun, 10 Jan · 11 AM–1 PM IST</b></div></div>
-   <div class="chip"><span class="ic"><svg><use href="#cam"/></svg></span><div><small>Where</small><b>Live on Zoom, from anywhere</b></div></div>
-   <div class="chip"><span class="ic"><svg><use href="#tag"/></svg></span><div><small>Limited-time offer</small><b><s style="opacity:.6">₹499</s> ₹99, both sessions</b></div></div>
+   <div class="chip"><span class="ic"><svg><use href="#cal"/></svg></span><div><small>Session 1</small><b>Sat, 9 Jan<span class="cs"> · </span><span class="nw">8–10 PM IST</span></b></div></div>
+   <div class="chip"><span class="ic"><svg><use href="#clk"/></svg></span><div><small>Session 2</small><b>Sun, 10 Jan<span class="cs"> · </span><span class="nw">11 AM–1 PM IST</span></b></div></div>
+   <div class="chip"><span class="ic"><svg><use href="#cam"/></svg></span><div><small>Where</small><b>Live on Zoom<span class="cs">, </span><span class="nw">from anywhere</span></b></div></div>
+   <div class="chip"><span class="ic"><svg><use href="#tag"/></svg></span><div><small>Limited-time offer</small><b><s style="opacity:.6">₹499</s> ₹99<span class="cs">, </span><span class="nw">both sessions</span></b></div></div>
   </div>
  </div>
 </header>
@@ -447,7 +488,7 @@ footer a{color:var(--gold);text-decoration:none}
    <p>Two live sessions. One clear step towards what YOU truly need.</p>
    <p class="gold">Revive. Rise. Relive.</p>
    <a class="btn" href="/webinar/#register">Yes, I'm ready <small>· <s>₹499</s> ₹99</small><svg><use href="#arr"/></svg></a>
-   <p class="fine">Live on Zoom · Sat 9 Jan 8–10 PM &amp; Sun 10 Jan 11 AM–1 PM IST · One seat covers both sessions</p>
+   <p class="fine">Live on Zoom · <span class="nw">Sat 9 Jan 8–10 PM</span> &amp; <span class="nw">Sun 10 Jan 11 AM–1 PM IST</span> · One seat covers both sessions</p>
   </div>
  </div>
 </section>
@@ -472,7 +513,15 @@ footer a{color:var(--gold);text-decoration:none}
  <a href="https://shashipallava.com/">www.ShashiPallava.com</a> · <a href="/policy/">Privacy</a>
 </footer>
 
-<div class="sticky" id="sticky"><div class="s1">Live masterclass · <s style="opacity:.6;font-weight:400">₹499</s> ₹99<small>Sat 9 &amp; Sun 10 Jan · Zoom</small></div><a class="btn" href="/webinar/#register">Reserve seat<svg><use href="#arr"/></svg></a></div>
+<div class="sticky" id="sticky" role="region" aria-label="Reserve your seat">
+ <span class="sb-live" aria-hidden="true"></span>
+ <span class="sb-brand">Shashi Pallava <em>Live</em></span>
+ <span class="sb-tag">Live masterclass on Zoom</span>
+ <span class="sb-when"><span><svg><use href="#cal"/></svg>Sat 9 &amp; Sun 10 Jan</span><i></i><span><svg><use href="#clk"/></svg>8 PM &amp; 11 AM IST</span></span>
+ <span class="sb-m"><span><svg><use href="#cal"/></svg>Sat 9 &amp; Sun 10 Jan</span><i></i><span><svg><use href="#clk"/></svg>8 PM &amp; 11 AM IST</span></span>
+ <span class="sb-price"><s>₹499</s> <b>₹99</b><small>limited-time offer</small></span>
+ <a class="btn" href="/webinar/#register"><span>Reserve <span class="my">my </span>seat</span><svg><use href="#arr"/></svg></a>
+</div>
 
 <script>
 (function(){
@@ -486,7 +535,7 @@ var fc=document.getElementById('fcard');
 document.getElementById('play').addEventListener('click',function(){fc.classList.add('on');var v=fc.querySelector('video');v.play();});
 var st=document.getElementById('sticky'),hero=document.querySelector('.hero');
 function onScroll(){var y=window.scrollY,h=hero.offsetHeight,bot=document.documentElement.scrollHeight-innerHeight-y;
- st.classList.toggle('show',y>h*0.8&&bot>500);}
+ st.classList.toggle('show',y>Math.min(h*0.5,420)&&bot>380);}
 window.addEventListener('scroll',onScroll,{passive:true});onScroll();
 })();
 </script>

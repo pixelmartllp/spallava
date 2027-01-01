@@ -1654,3 +1654,11 @@ Owner: "499/- ko 99/- me denge as a limited time offer".
 - No end date is claimed anywhere. When the offer ends: set `Fee: 499`, and revert the
   strings above (the SEO snippet switches back by itself once fee >= 499).
 - `tools/webinar_fee.py` still only knows free / 499.
+
+### 7n-update (1 Jan 2027): /masterclass/ published
+- Now indexable (`index, follow`), canonical to itself. It is a static file, not a WP page, so it is
+  not in the Slim SEO sitemap.
+- New bold sticky bar (reference: builditlive): live dot, "Shashi Pallava Live", dates, times,
+  ₹499 struck / ₹99, "Reserve my seat" -> /webinar/#register. Desktop one line; tablet drops brand
+  and price; mobile (<=640px) is two rows: dates/times on top, price + button below.
+- Hero chips break on purpose on mobile (date on one line, time on the next).
