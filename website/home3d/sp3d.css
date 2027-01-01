@@ -1,0 +1,14 @@
+/* Shashi Pallava - 3D layer styles. Everything is scoped to html.sp3d. */
+/* sections rise in with perspective */
+.sp3d .sp.js .rv{transform:perspective(900px) rotateX(18deg) translateY(34px) scale(.97);transform-origin:50% 100%;transition:opacity .8s ease,transform .9s cubic-bezier(.2,.75,.2,1)}
+.sp3d .sp.js .rv.in{transform:none}
+
+/* pointer tilt on cards and the portrait (desktop) */
+.sp3d .sp.js .card.rv.in,.sp3d .sp.js .pcard.rv.in,.sp3d .sp .pcard,.sp3d .sp.js .hero-ph.rv.in{transform:perspective(1000px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .35s cubic-bezier(.2,.75,.2,1),box-shadow .35s,opacity .8s ease;will-change:transform}
+.sp3d .sp .card.sp3d-t,.sp3d .sp .pcard.sp3d-t{transition:transform .08s linear,box-shadow .2s;box-shadow:0 26px 50px -24px rgba(60,35,10,.45);background-image:radial-gradient(circle at var(--mx,50%) var(--my,50%),rgba(255,236,190,.35),transparent 55%)}
+.sp3d .sp .hero-ph.sp3d-t{transition:transform .08s linear}
+.sp3d .sp .hero-ph{box-shadow:0 30px 60px -28px rgba(60,35,10,.55),0 0 0 6px rgba(232,190,92,.12)}
+
+@media (prefers-reduced-motion:reduce){
+ .sp3d .sp.js .rv{transform:none!important}
+}

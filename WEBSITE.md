@@ -1662,3 +1662,16 @@ Owner: "499/- ko 99/- me denge as a limited time offer".
   ₹499 struck / ₹99, "Reserve my seat" -> /webinar/#register. Desktop one line; tablet drops brand
   and price; mobile (<=640px) is two rows: dates/times on top, price + button below.
 - Hero chips break on purpose on mobile (date on one line, time on the next).
+
+## 7p. Homepage 3D layer (1 Jan 2027, preview only)
+
+Owner: "main website ko 3d website banao". A WebGL gold lotus behind the portrait and
+3D gold-depth headline text were built and shown, then he said: "lotus nahi chahiye text
+bhi simple chahiye jaise pahle tha". Both removed (do not re-add without asking).
+
+What stays, in `website/home3d/` -> server `public_html/sp3d/`:
+- `sp3d.js` (loaded by `<script src="/sp3d/sp3d.js?v=9" defer>` at the end of page 4) and `sp3d.css`.
+- Sections rise in with a perspective tilt; cards, programme cards and the portrait tilt
+  with the mouse on desktop. Everything scoped to `html.sp3d`; honours reduced motion.
+- **Gate:** off for visitors. `?3d=1` turns it on for that browser, `?3d=0` off.
+  `LIVE = true` in sp3d.js shows it to everyone (then bump `?v=` on page 4).
