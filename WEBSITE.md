@@ -1675,3 +1675,15 @@ What stays, in `website/home3d/` -> server `public_html/sp3d/`:
   with the mouse on desktop. Everything scoped to `html.sp3d`; honours reduced motion.
 - **Live:** `LIVE = true` since 1 Jan 2027 (owner said yes), page 4 loads `?v=10`. `?3d=1` / `?3d=0` only matter if LIVE goes back to false.
   `LIVE = true` in sp3d.js shows it to everyone (then bump `?v=` on page 4).
+
+## 7q. New portraits (1 Jan 2027)
+
+Owner sent new photos (cream kurta, purple dupatta): "ye photo lagao - old photo hata do,
+masterclass and webinar and home page par bhi".
+- Home (page 4): hero circle -> media 835 `2027/01/shashi-pallava-hero-2027.jpg` (arms crossed);
+  About avatar -> media 836 `shashi-pallava-about-2027.jpg` (chin on hand, cut-out on cream).
+  The assistant avatar (`headshot-purple`) and the share card are unchanged.
+- /webinar/: both arch photos and the cart thumbnail -> `img/shashi-new-*.webp` (3:4 crop).
+- /masterclass/: hero cut-out -> `img/shashi-cut2-*.webp` (owner's own transparent PNG).
+  The desk (namaste) and mic photos lower on that page were left as they are.
+- The two New Year 2027 posters he sent carry text, so they were not used as page photos.
