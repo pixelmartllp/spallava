@@ -1627,3 +1627,14 @@ with one link to /webinar/ and one to /programme/, no register form on home; kar
   13vw / 800 weight, the intro drops to .8rem, the three pills sit in one row of three, and the photo is
   min(76vw, 310px) - so on a 390x750 phone the whole photo ends above the bottom tab bar (measured: photo 390-687,
   tabs from 691). CSS block is marked `hero mobile (30 Dec 2026, rev 2)` in page 4's first style block.
+
+## 7n. /masterclass/ - new landing design (1 Jan 2027, preview)
+
+Owner asked for a landing page like builditlive.ai/tagmango, font included. Static files in
+`website/landing/masterclass/` (scp to `public_html/masterclass/`), Poppins + Inter, brand plum / magenta /
+gold. Sections follow the reference: spotlight hero with a gold ring behind Shashi's cut-out (BiRefNet,
+ghost-editor matte venv, from `webinar/img/shashi-purple-938.webp`), date strip, film card (plays
+`/webinar/vid/about-film-720.mp4`), tap-to-select "how many of these are you", 2-session blueprint,
+P.E.A.C.E., ages, "why listen" timeline, "why only Rs 499", final CTA, FAQ, sticky bar. Copy is the
+/webinar/ page's own, nothing new claimed. Every CTA goes to `/webinar/#register` - the real checkout.
+`noindex` and canonical to /webinar/ while it is a preview; no Meta pixel yet.
