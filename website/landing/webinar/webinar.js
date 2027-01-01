@@ -14,6 +14,7 @@
   var W = { title: '', fee: 0, usual: 0, upi: 'shashipallav@ybl', payee: 'Shashi Pallava', whatsapp: '919876732099', phonepe: false };
   var PP = new URLSearchParams(location.search).get('pp'); // back from PhonePe with this registration
   if (PP && history.replaceState) history.replaceState(null, '', location.pathname + '#register');
+  var WAS = 499; // the usual price, struck out while the fee on the details page is lower (29 Dec 2026)
   var REG = null, STEP = 'reg';
   var $ = function (id) { return document.getElementById(id); };
   var START = Number($('clock').getAttribute('data-start')) || 0;
@@ -51,6 +52,10 @@
     return parts.join(' / ').slice(0, 120);
   }
   function inr(n) { return '₹' + Number(n).toLocaleString('en-IN'); }
+  function priced(e) { // "₹499 ₹99" with the usual price struck out
+    e.textContent = inr(W.fee);
+    if (W.fee < WAS) { var s = document.createElement('s'); s.textContent = inr(WAS); e.insertBefore(document.createTextNode(' '), e.firstChild); e.insertBefore(s, e.firstChild); }
+  }
   function api(path, body) {
     return fetch(API + path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : {})
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (j) { if (!r.ok) throw new Error(j.message || 'Something went wrong. Please try again.'); return j; }); });
@@ -114,6 +119,7 @@
       all('[data-span]', t(Number(w.start)) + ' \u2013 ' + t(Number(w.start) + mins * 60) + ' IST');
     } else if (w.time) all('[data-span]', w.time);
     all('[data-feetxt]', w.fee > 0 ? inr(w.fee) : 'FREE');
+    if (W.fee > 0) document.querySelectorAll('[data-was]').forEach(priced);
     $('f-dur').textContent = w.duration || '';
     if (w.start !== undefined) START = Number(w.start) || 0;
     tick();
@@ -123,7 +129,7 @@
     });
     document.querySelectorAll('[data-fee]').forEach(function (b) {
       b.textContent = '';
-      if (W.fee > 0) { b.textContent = inr(W.fee); }
+      if (W.fee > 0) { priced(b); }
       else if (W.usual) { var s = document.createElement('s'); s.textContent = inr(W.usual); b.appendChild(s); }
     });
     $('w-offer').hidden = W.fee > 0; $('w-offer').textContent = W.usual ? 'Free for a limited time' : 'Free to join';

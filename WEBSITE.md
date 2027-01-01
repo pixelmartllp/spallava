@@ -1638,3 +1638,19 @@ ghost-editor matte venv, from `webinar/img/shashi-purple-938.webp`), date strip,
 P.E.A.C.E., ages, "why listen" timeline, "why only Rs 499", final CTA, FAQ, sticky bar. Copy is the
 /webinar/ page's own, nothing new claimed. Every CTA goes to `/webinar/#register` - the real checkout.
 `noindex` and canonical to /webinar/ while it is a preview; no Meta pixel yet.
+
+## 7o. Webinar ₹99 limited-time offer (1 Jan 2027)
+
+Owner: "499/- ko 99/- me denge as a limited time offer".
+
+- The charge itself comes from page 76 `webinar-details`, line `Fee: 99`. Keep that line
+  digits only: `sp_g_webinar()` joins every digit, so "Fee: 99 (usually 499)" would read as 99499.
+  Registration, PhonePe and the WooCommerce seat follow it automatically.
+- /webinar/ shows `<s>₹499</s> ₹99` (`WAS = 499` and `priced()` in webinar.js). This was
+  hand-edited on the server on 30 Dec; the repo copy is now synced from live.
+- Also says ₹99 (usually ₹499): home path card (page 4), the assistant (page 4 + home /
+  single / archive / page templates), About (363), Member Space (405), /masterclass/,
+  and the SP SEO snippet 6 (`sp_seo_webinar_fee()` -> llms.txt and schema).
+- No end date is claimed anywhere. When the offer ends: set `Fee: 499`, and revert the
+  strings above (the SEO snippet switches back by itself once fee >= 499).
+- `tools/webinar_fee.py` still only knows free / 499.

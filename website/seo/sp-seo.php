@@ -22,7 +22,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 function sp_seo_webinar_fee() {
 	$w = function_exists( 'sp_g_webinar' ) ? sp_g_webinar() : array( 'fee' => 499, 'usual' => 0 );
 	if ( $w['fee'] > 0 ) {
-		return 'Rs ' . $w['fee'];
+		// limited-time offer (owner, 1 Jan 2027): Rs 99 instead of the usual Rs 499
+		return $w['fee'] < 499 ? 'Rs ' . $w['fee'] . ' for a limited time (usually Rs 499)' : 'Rs ' . $w['fee'];
 	}
 	return empty( $w['usual'] ) ? 'free' : 'free for a limited time, usually Rs ' . $w['usual'];
 }
