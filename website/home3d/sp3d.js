@@ -5,7 +5,7 @@
    Preview gate: ?3d=1 turns it on for this browser, ?3d=0 turns it off.
    Set LIVE = true to show it to every visitor. */
 (function () {
-  var LIVE = false;
+  var LIVE = true;
   var q = location.search, ls = window.localStorage;
   try {
     if (/[?&]3d=1/.test(q)) ls.setItem('sp3d', '1');
@@ -17,7 +17,7 @@
 
   var root = document.documentElement;
   root.classList.add('sp3d');
-  var base = '/sp3d/', ver = "?v=9";
+  var base = '/sp3d/', ver = "?v=10";
   var css = document.createElement('link');
   css.rel = 'stylesheet'; css.href = base + 'sp3d.css' + ver;
   document.head.appendChild(css);
