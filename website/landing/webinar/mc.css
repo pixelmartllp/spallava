@@ -604,3 +604,18 @@ html.lt .mc .m-age .yr{background:linear-gradient(115deg,#8A4B10,#B8741F);-webki
   .m-who .m-cards{gap:10px}
 }
 .m-mo.wide{max-width:720px;aspect-ratio:27/16;margin-top:30px;background-image:url(/webinar/img/rrr-poster.webp)}
+.mc .m-reg .paytot b{color:var(--accent)}
+[data-was] s{font-size:.62em;font-weight:600;color:var(--muted);margin-right:2px}
+.sum [data-was] s{font-size:.9em}
+/* ---- Blender silk (2 Jan 2027): plum satin rendered in Blender 5.3 (Cycles) behind the plum bands,
+   a faint cream satin behind the hero. Static WebP, no WebGL; the plum wash on top keeps the type readable. ---- */
+.mc .m-band,html:not(.lt) .mc .m-band,.mc #clock.m-band{background:linear-gradient(180deg,rgba(30,5,25,.62),rgba(40,6,33,.38) 50%,rgba(30,5,25,.66)),url(/webinar/img/silk-plum-1920.webp) var(--silk-at,50% 50%)/cover no-repeat,#26051F}
+.mc .m-peace{--silk-at:0% 40%}
+.mc .m-reg{--silk-at:100% 30%}
+.mc .m-end{--silk-at:30% 70%}
+.mc #clock{--silk-at:60% 20%}
+@media (max-width:760px){.mc .m-band,html:not(.lt) .mc .m-band,.mc #clock.m-band{background-image:linear-gradient(180deg,rgba(30,5,25,.62),rgba(40,6,33,.38) 50%,rgba(30,5,25,.66)),url(/webinar/img/silk-plum-960.webp)}}
+.m-hero::before{content:"";position:absolute;inset:0;z-index:0;pointer-events:none;background:url(/webinar/img/silk-cream-1920.webp) 70% 40%/cover no-repeat;opacity:.32;-webkit-mask:linear-gradient(180deg,#000 55%,transparent);mask:linear-gradient(180deg,#000 55%,transparent)}
+html:not(.lt) .m-hero::before{background-image:url(/webinar/img/silk-plum-1920.webp);opacity:.55}
+.m-hero .wrap{position:relative;z-index:1}
+@media (max-width:760px){.m-hero::before{background-image:url(/webinar/img/silk-cream-960.webp)}html:not(.lt) .m-hero::before{background-image:url(/webinar/img/silk-plum-960.webp)}}

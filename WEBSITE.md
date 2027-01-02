@@ -1687,3 +1687,17 @@ masterclass and webinar and home page par bhi".
 - /masterclass/: hero cut-out -> `img/shashi-cut2-*.webp` (owner's own transparent PNG).
   The desk (namaste) and mic photos lower on that page were left as they are.
 - The two New Year 2027 posters he sent carry text, so they were not used as page photos.
+
+## 7r. Blender satin on /webinar/ (2 Jan 2027)
+
+Owner: "blender app use karke is webinarpage ko improve karo". Blender 5.3 is installed on this PC.
+- `website/tools/blender_silk.py` renders a procedural satin cloth in Cycles: a plum/magenta/gold
+  version and a warm cream version. No lotus (he rejected the lotus on the homepage).
+- Saved as `webinar/img/silk-plum-{1920,960}.webp` (8-23 KB) and `silk-cream-{1920,960}.webp`.
+- mc.css (end): every plum band (countdown, intro, P.E.A.C.E., registration, close) now has the
+  plum satin under a plum wash, each band cropped at a different spot (`--silk-at`). The countdown
+  needed `.mc #clock.m-band` to beat landing.css's `#clock{background:#1F0F2A}`. The hero carries
+  the cream satin at opacity .32 (plum satin at .55 in dark mode), fading out at the bottom.
+- The 3 rules the live page had and mc.css lacked (`.paytot b`, `[data-was] s`) were added to
+  mc.css, so build_webinar.py no longer drops them.
+- Static images only: no WebGL, no script. Live backup: `webinar/.index.bak-1798884400`.
