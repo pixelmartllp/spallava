@@ -1701,3 +1701,20 @@ Owner: "blender app use karke is webinarpage ko improve karo". Blender 5.3 is in
 - The 3 rules the live page had and mc.css lacked (`.paytot b`, `[data-was] s`) were added to
   mc.css, so build_webinar.py no longer drops them.
 - Static images only: no WebGL, no script. Live backup: `webinar/.index.bak-1798884400`.
+
+## 7s. Blender layer on the homepage + one-line titles on mobile (2 Jan 2027)
+
+Owner: "home page ko bhi improve karo through blender" and "home page par mobile view me RRR and
+unlock your highest ko 1 single line me karo".
+- `website/tools/blender_ring.py` renders a metallic gold ring (transparent PNG) that now sits around
+  the hero portrait (`.hero-ph::after`, inset -10%; the photo's own border is gone, the img is
+  rounded instead, so the ring is not clipped and tilts with the 3D layer).
+- Light theme: cream satin (`hero-silk-*`, already blended onto #FDFAF4 and faded at the bottom)
+  behind the hero. "Your Next Step" band: plum satin in both themes, white text, gold YOU.
+- Mobile (max-width 899px): "Revive, Rise and Relive" `min(9.2vw,3.3rem)`, "Unlock Your Highest Self"
+  `min(7.7vw,2.7rem)` with the span inline, both nowrap. Measured to fit 320-899px with 0 overflow.
+- Images live on the server in `public_html/sp3d/img/` (copies in `website/home3d/img/`). The CSS is
+  appended to the last `<style>` in page 4; a copy is `website/home3d/blender-home.css`.
+  Backup of page 4 before this: scratchpad `lp/bak/page4-before-blender.html`.
+- Testing tip: the site's service worker bypasses Puppeteer request interception; use
+  `page.setBypassServiceWorker(true)` when mapping local files.
